@@ -22,7 +22,6 @@
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_wallpaper_clear"
         style="@style/SettingsItem"
-        app:settingInfo="@string/settings_info_wallpaper_clear"
         app:settingTitle="@string/settings_wallpaper_clear_title" />
 
     <View
@@ -32,19 +31,16 @@
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_wallpaper_interval"
         style="@style/SettingsItem"
-        app:settingInfo="@string/settings_info_wallpaper_interval"
         app:settingTitle="@string/settings_wallpaper_interval_title" />
 
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_wallpaper_order"
         style="@style/SettingsItem"
-        app:settingInfo="@string/settings_info_wallpaper_order"
         app:settingTitle="@string/settings_wallpaper_order_title" />
 
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_wallpaper_next"
         style="@style/SettingsItem"
-        app:settingInfo="@string/settings_info_wallpaper_next"
         app:settingTitle="@string/settings_wallpaper_next_title" />
 
     <View
@@ -60,7 +56,6 @@
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_wallpaper_dim"
         style="@style/SettingsItem"
-        app:settingInfo="@string/settings_info_wallpaper_dim"
         app:settingTitle="@string/settings_wallpaper_dim_title" />
 
 </LinearLayout>

@@ -14,6 +14,12 @@
         app:settingTitle="@string/settings_icon_pack_title" />
 
     <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_icon_pack_file"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_icon_pack_file"
+        app:settingTitle="@string/settings_icon_pack_file_title" />
+
+    <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_icon_shape"
         style="@style/SettingsItem"
         app:settingInfo="@string/settings_info_icon_shape"
@@ -22,7 +28,6 @@
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_icon_reset"
         style="@style/SettingsItem"
-        app:settingInfo="@string/settings_info_icon_reset"
         app:settingTitle="@string/settings_icon_reset_title" />
 
 </LinearLayout>

@@ -15,8 +15,8 @@ object SettingInfoDialog {
         val dialog = Dialog(context, R.style.Theme_Fliplauncher_RetroPopup)
         dialog.setContentView(R.layout.dialog_setting_info)
         LauncherPopup.attach(dialog)
-        dialog.findViewById<TextView>(R.id.setting_info_title).text = title
-        dialog.findViewById<View>(R.id.setting_info_stripes).background = StripesDrawable(context.resources.displayMetrics.density)
+        dialog.findViewById<TextView>(R.id.retro_title).text = title
+        dialog.findViewById<View>(R.id.retro_title_stripes).background = StripesDrawable(context.resources.displayMetrics.density)
         val textView: TextView = dialog.findViewById(R.id.setting_info_text)
         textView.text = text
         textView.setOnClickListener { dialog.dismiss() }

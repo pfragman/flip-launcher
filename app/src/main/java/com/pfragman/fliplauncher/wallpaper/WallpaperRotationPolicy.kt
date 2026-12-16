@@ -6,7 +6,7 @@ import kotlin.random.Random
 object WallpaperRotationPolicy {
     const val MIN_TICK_MS = 60_000L
 
-    /** A zero interval means "on home open", so time alone never makes a change due after the first. */
+    /** A zero interval means "on home open" and a negative one "never", so time alone never makes a change due after the first. */
     fun isDue(lastChangeMs: Long, nowMs: Long, intervalMinutes: Int): Boolean {
         if (lastChangeMs <= 0L) {
             return true

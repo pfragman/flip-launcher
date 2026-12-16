@@ -12,6 +12,7 @@ import androidx.core.content.res.ResourcesCompat
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.AppChanges
 import com.pfragman.fliplauncher.data.AppRepository
+import com.pfragman.fliplauncher.data.IconSettings
 import org.xmlpull.v1.XmlPullParser
 import java.io.Closeable
 import java.util.Locale
@@ -29,6 +30,9 @@ data class IconPackInfo(val packageName: String, val label: String)
 object IconPacks {
     const val RETRO = "builtin.retro"
     const val RETRO_BUTTONS = "builtin.retro.buttons"
+
+    /** The user's own pack, unpacked from a .zip; see [CustomIconPack]. */
+    const val CUSTOM = "custom.file"
 
     /** Where a pack's files are: another app's resources, or for a built-in pack the launcher's own. */
     private class Source(val resources: Resources, val resourcePackage: String, val builtIn: Boolean) {
@@ -89,9 +93,24 @@ object IconPacks {
         val all = listOf(
             IconPackInfo(RETRO, context.getString(R.string.icon_pack_retro)),
             IconPackInfo(RETRO_BUTTONS, context.getString(R.string.icon_pack_retro_buttons))
-        ) + packs
+        ) + listOfNotNull(customPack(context)) + packs
         installed = all
         return all
+    }
+
+    private fun customPack(context: Context): IconPackInfo? {
+        if (!CustomIconPack.exists(context)) {
+            return null
+        }
+        return IconPackInfo(CUSTOM, IconSettings(context).customPackName ?: context.getString(R.string.settings_icon_pack_custom))
+    }
+
+    /** The user loaded another pack file: forget what was read from the old one. */
+    fun customPackChanged() {
+        installed = null
+        if (loaded?.packageName == CUSTOM) {
+            loaded = null
+        }
     }
 
     /** The installed packs if they are already known; never touches the package manager. */
@@ -132,6 +151,10 @@ object IconPacks {
     }
 
     private fun readFilter(context: Context, packageName: String, wantsPackage: (String) -> Boolean): IconPackFilter? {
+        if (packageName == CUSTOM) {
+            val custom = IconPackFilter.Builder(wantsPackage)
+            return if (CustomIconPack.feed(context, custom, wantsPackage)) custom.build() else null
+        }
         val source = sourceOf(context, packageName) ?: return null
         val builder = IconPackFilter.Builder(wantsPackage)
         if (!readXml(source, source.filterFile, builder::add)) {
@@ -150,6 +173,9 @@ object IconPacks {
      * names. Names without a drawable behind them are dropped. Slow on big packs; call off the main thread.
      */
     fun drawableNames(context: Context, packageName: String): List<String> {
+        if (packageName == CUSTOM) {
+            return CustomIconPack.names(context)
+        }
         val source = sourceOf(context, packageName) ?: return emptyList()
         val names = LinkedHashSet<String>()
         readXml(source, source.listFile) { tag, attributes ->
@@ -163,6 +189,9 @@ object IconPacks {
 
     /** A pack icon by name as a [sizePx] square; null when the pack has no such drawable. */
     fun loadIcon(context: Context, packageName: String, name: String, sizePx: Int): Bitmap? {
+        if (packageName == CUSTOM) {
+            return runCatching { CustomIconPack.load(context, name, sizePx) }.getOrNull()?.also { usedPacks.add(packageName) }
+        }
         val source = sourceOf(context, packageName) ?: return null
         val id = drawableId(source, name)
         if (id == 0) {
@@ -206,6 +235,16 @@ object IconPacks {
     private fun readXml(source: Source, name: String, onElement: (String, Map<String, String>) -> Unit): Boolean {
         val (parser, file) = openXml(source.resources, source.resourcePackage, name) ?: return false
         try {
+            readElements(parser, onElement)
+        } finally {
+            runCatching { file.close() }
+        }
+        return true
+    }
+
+    /** Hand-written pack files are often slightly broken; a file that breaks halfway keeps what was read. */
+    internal fun readElements(parser: XmlPullParser, onElement: (String, Map<String, String>) -> Unit) {
+        try {
             while (true) {
                 when (parser.next()) {
                     XmlPullParser.START_TAG -> onElement(parser.name, attributesOf(parser))
@@ -213,11 +252,7 @@ object IconPacks {
                 }
             }
         } catch (_: Exception) {
-            // Hand-written pack files are often slightly broken; use the part that parsed.
-        } finally {
-            runCatching { file.close() }
         }
-        return true
     }
 
     private fun openXml(resources: Resources, packageName: String, name: String): Pair<XmlPullParser, Closeable>? {

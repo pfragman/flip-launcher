@@ -5,22 +5,26 @@ import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.IconSettings
 import com.pfragman.fliplauncher.icons.IconPacks
 import com.pfragman.fliplauncher.ui.AppIconCache
-import com.pfragman.fliplauncher.ui.ChoiceDialog
+import com.pfragman.fliplauncher.ui.IconPackFilePicker
+import com.pfragman.fliplauncher.ui.RetroListDialog
 import com.pfragman.fliplauncher.ui.SettingsItemView
 
 /** Picks the icon pack, and what happens to icons the pack does not cover. */
 class IconsSettingsSection(
     override val root: View,
+    private val filePicker: IconPackFilePicker,
     private val onChanged: () -> Unit
 ) : SettingsSection {
     private val context = root.context
     private val settings = IconSettings(context)
     private val packRow: SettingsItemView = root.findViewById(R.id.setting_icon_pack)
+    private val packFileRow: SettingsItemView = root.findViewById(R.id.setting_icon_pack_file)
     private val shapeRow: SettingsItemView = root.findViewById(R.id.setting_icon_shape)
     private val resetRow: SettingsItemView = root.findViewById(R.id.setting_icon_reset)
 
     init {
         packRow.setOnClickListener { pickPack() }
+        packFileRow.setOnClickListener { filePicker.pick() }
         shapeRow.setOnClickListener {
             settings.shapeOtherIcons = !settings.shapeOtherIcons
             iconsChanged()
@@ -39,8 +43,9 @@ class IconsSettingsSection(
     override fun render() {
         packRow.setValue(packLabel())
         shapeRow.setChecked(settings.shapeOtherIcons)
-        // Plain Retro has no background to give, so there is nothing to switch.
-        val canRestyle = settings.packPackage != null && settings.packPackage != IconPacks.RETRO
+        packFileRow.setValue(IconPacks.installed(context).firstOrNull { it.packageName == IconPacks.CUSTOM }?.label)
+        // Plain Retro and a pack file have no background to give, so there is nothing to switch.
+        val canRestyle = settings.packPackage != null && settings.packPackage !in setOf(IconPacks.RETRO, IconPacks.CUSTOM)
         shapeRow.visibility = if (canRestyle) View.VISIBLE else View.GONE
         val picked = settings.overrideCount()
         resetRow.setValue(context.resources.getQuantityString(R.plurals.settings_icon_reset_count, picked, picked))
@@ -57,12 +62,15 @@ class IconsSettingsSection(
         val packs = IconPacks.installed(context)
         val current = settings.packPackage
         val inUse = context.getString(R.string.settings_icon_pack_in_use)
-        val system = ChoiceDialog.Choice(context.getString(R.string.settings_icon_pack_system), inUse.takeIf { current == null }) { use(null) }
-        val choices = listOf(system) + packs.map { pack ->
-            ChoiceDialog.Choice(pack.label, inUse.takeIf { pack.packageName == current }) { use(pack.packageName) }
+        val window = RetroListDialog(context)
+        window.setTitle(context.getString(R.string.settings_section_icons))
+        fun row(label: String, packPackage: String?) = window.addRow(label, inUse.takeIf { packPackage == current }) {
+            window.dialog.dismiss()
+            use(packPackage)
         }
-        val focus = packs.indexOfFirst { it.packageName == current } + 1
-        ChoiceDialog(context, context.getString(R.string.settings_icon_pack_title), choices).show(focus)
+        val rows = listOf(row(context.getString(R.string.settings_icon_pack_system), null)) + packs.map { row(it.label, it.packageName) }
+        window.show()
+        rows[packs.indexOfFirst { it.packageName == current } + 1].requestFocus()
     }
 
     private fun use(packPackage: String?) {

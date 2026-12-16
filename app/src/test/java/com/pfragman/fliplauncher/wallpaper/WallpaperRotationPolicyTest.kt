@@ -68,9 +68,17 @@ class WallpaperRotationPolicyTest {
     }
 
     @Test
+    fun never_isNotDueByTimeAndHasNoTimer() {
+        assertFalse(WallpaperRotationPolicy.isDue(1_000L, Long.MAX_VALUE / 2, WallpaperOptions.NEVER))
+        assertNull(WallpaperRotationPolicy.delayUntilDue(1_000L, 2_000L, WallpaperOptions.NEVER))
+        assertFalse(WallpaperOptions(intervalMinutes = WallpaperOptions.NEVER).rotatesOnHomeOpen)
+    }
+
+    @Test
     fun nextInterval_cyclesThroughChoicesAndRecoversFromUnknownValues() {
         assertEquals(1, WallpaperOptions.nextInterval(WallpaperOptions.ON_HOME_OPEN))
-        assertEquals(WallpaperOptions.ON_HOME_OPEN, WallpaperOptions.nextInterval(1440))
+        assertEquals(WallpaperOptions.NEVER, WallpaperOptions.nextInterval(1440))
+        assertEquals(WallpaperOptions.ON_HOME_OPEN, WallpaperOptions.nextInterval(WallpaperOptions.NEVER))
         assertEquals(WallpaperOptions.ON_HOME_OPEN, WallpaperOptions.nextInterval(7))
     }
 

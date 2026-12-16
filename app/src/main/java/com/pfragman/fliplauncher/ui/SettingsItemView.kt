@@ -7,6 +7,7 @@ import android.util.AttributeSet
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -29,6 +30,13 @@ class SettingsItemView @JvmOverloads constructor(
     private val checkView: ImageView
     private var value: CharSequence? = null
     private var onStep: ((Int) -> Unit)? = null
+
+    /** True inside a grey window, where the text is dark; false on the wallpaper. */
+    var onWindow: Boolean = false
+        set(value) {
+            field = value
+            applyLook()
+        }
 
     /** What the Info soft key explains about this line. */
     var info: CharSequence? = null
@@ -71,6 +79,10 @@ class SettingsItemView @JvmOverloads constructor(
         }
     }
 
+    fun setTitle(text: CharSequence) {
+        titleView.text = text
+    }
+
     fun setValue(text: CharSequence?) {
         value = text
         checkView.visibility = View.GONE
@@ -106,7 +118,18 @@ class SettingsItemView @JvmOverloads constructor(
             step(if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else -1)
             return true
         }
+        if (wrapAround(keyCode)) {
+            return true
+        }
         return super.onKeyDown(keyCode, event)
+    }
+
+    /** UP on the first line of its list goes to the last one, DOWN on the last to the first. */
+    private fun wrapAround(keyCode: Int): Boolean {
+        val list = parent as? ViewGroup ?: return false
+        val lines = (0 until list.childCount).map(list::getChildAt).filter { it is SettingsItemView && it.visibility == View.VISIBLE }
+        val target = WrapAround.listTarget(lines.indexOf(this), lines.size, keyCode) ?: return false
+        return lines[target].requestFocus()
     }
 
     override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
@@ -124,12 +147,13 @@ class SettingsItemView @JvmOverloads constructor(
         }
     }
 
-    /** White with a hard black shadow on the wallpaper; plain black on the focus bar. */
+    /** White with a hard black shadow on the wallpaper; plain dark text on the focus bar and in a window. */
     private fun applyLook() {
-        val focused = isFocused
-        listOf(titleView to Color.WHITE, valueView to VALUE_COLOR).forEach { (view, color) ->
-            view.setTextColor(if (focused) Color.BLACK else color)
-            if (focused) {
+        val plain = isFocused || onWindow
+        val valueColor = if (onWindow && !isFocused) WINDOW_VALUE_COLOR else VALUE_COLOR
+        listOf(titleView to Color.WHITE, valueView to valueColor).forEach { (view, color) ->
+            view.setTextColor(if (isFocused || (onWindow && view === titleView)) Color.BLACK else color)
+            if (plain) {
                 view.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
             } else {
                 view.setShadowLayer(1f, dp(1).toFloat(), dp(1).toFloat(), Color.BLACK)
@@ -143,5 +167,6 @@ class SettingsItemView @JvmOverloads constructor(
         private const val MIN_HEIGHT_DP = 32
         private const val ICON_DP = 32
         private const val VALUE_COLOR = 0xFFD8DCF0.toInt()
+        private const val WINDOW_VALUE_COLOR = 0xFF505050.toInt()
     }
 }

@@ -17,6 +17,11 @@ class IconSettings(context: Context) {
         get() = preferences.getBoolean(KEY_SHAPE_OTHERS, true)
         set(value) = preferences.edit().putBoolean(KEY_SHAPE_OTHERS, value).apply()
 
+    /** The file name of the user's own pack, shown as the pack's name. */
+    var customPackName: String?
+        get() = preferences.getString(KEY_CUSTOM_PACK_NAME, null)
+        set(value) = preferences.edit().putString(KEY_CUSTOM_PACK_NAME, value).apply()
+
     fun overrideFor(componentKey: String): IconOverride? {
         return IconOverride.decode(preferences.getString(OVERRIDE_PREFIX + componentKey, null))
     }
@@ -37,6 +42,7 @@ class IconSettings(context: Context) {
         private const val PREFS_NAME = "fliplauncher_icons"
         private const val KEY_PACK = "icon_pack"
         private const val KEY_SHAPE_OTHERS = "shape_other_icons"
+        private const val KEY_CUSTOM_PACK_NAME = "custom_pack_name"
         private const val OVERRIDE_PREFIX = "icon:"
     }
 }

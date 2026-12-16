@@ -3,6 +3,7 @@ package com.pfragman.fliplauncher.ui.settings
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.ui.SettingsItemView
@@ -91,17 +92,29 @@ class WallpaperSettingsSection(
     private fun updateOptions(change: (WallpaperOptions) -> WallpaperOptions) {
         settings.setWallpaperOptions(change(settings.getWallpaperOptions()))
         render()
+        showOnScreen()
     }
 
     private fun showNextPicture() {
         val folder = settings.getWallpaperSource() as? WallpaperSource.Folder ?: return
         Thread {
             WallpaperRotator(settings).advance(scanner.listImages(folder), System.currentTimeMillis())
-            mainHandler.post { if (root.isAttachedToWindow) render() }
+            mainHandler.post {
+                if (root.isAttachedToWindow) {
+                    render()
+                    showOnScreen()
+                }
+            }
         }.start()
     }
 
+    /** The wallpaper is visible behind the settings, so a change shows right away. */
+    private fun showOnScreen() {
+        (context as? MainActivity)?.refreshWallpaper()
+    }
+
     private fun intervalLabel(minutes: Int): String = when {
+        minutes == WallpaperOptions.NEVER -> context.getString(R.string.settings_interval_never)
         minutes == WallpaperOptions.ON_HOME_OPEN -> context.getString(R.string.settings_interval_home_open)
         minutes < 60 -> context.getString(R.string.settings_interval_minutes, minutes)
         minutes < 1440 -> context.getString(R.string.settings_interval_hours, minutes / 60)

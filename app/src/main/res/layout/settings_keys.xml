@@ -28,7 +28,6 @@
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_keys_reset"
         style="@style/SettingsItem"
-        app:settingInfo="@string/settings_info_keys_reset"
         app:settingTitle="@string/settings_keys_reset_title" />
 
 </LinearLayout>

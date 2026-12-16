@@ -15,8 +15,8 @@ import com.pfragman.fliplauncher.icons.IconBitmaps
 import com.pfragman.fliplauncher.ui.settings.ClockSettingsSection
 import com.pfragman.fliplauncher.ui.settings.IconsSettingsSection
 import com.pfragman.fliplauncher.ui.settings.KeysSettingsSection
-import com.pfragman.fliplauncher.ui.settings.NotificationSettingsSection
 import com.pfragman.fliplauncher.ui.settings.SettingsSection
+import com.pfragman.fliplauncher.ui.settings.SetupSettingsSection
 import com.pfragman.fliplauncher.ui.settings.WallpaperSettingsSection
 
 /**
@@ -27,6 +27,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
     private lateinit var settingsRepository: SettingsRepository
     private lateinit var wallpaperPicker: WallpaperSourcePicker
     private lateinit var clockFontPicker: ClockFontPicker
+    private lateinit var iconPackPicker: IconPackFilePicker
 
     private lateinit var titleView: TextView
     private lateinit var titleIconView: ImageView
@@ -46,7 +47,15 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         super.onCreate(savedInstanceState)
         settingsRepository = SettingsRepository(requireContext())
         // Activity result launchers must be registered before the fragment starts.
-        wallpaperPicker = WallpaperSourcePicker(this, settingsRepository, ::renderState)
+        wallpaperPicker = WallpaperSourcePicker(this, settingsRepository) {
+            renderState()
+            // The page is see-through, so the new picture shows behind it at once.
+            (activity as? MainActivity)?.refreshWallpaper()
+        }
+        iconPackPicker = IconPackFilePicker(this) {
+            AppIconCache.clear()
+            renderState()
+        }
         clockFontPicker = ClockFontPicker(this, settingsRepository, ::renderState)
     }
 
@@ -110,21 +119,21 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         ),
         MenuEntry(
             view.findViewById(R.id.menu_icons),
-            IconsSettingsSection(view.findViewById(R.id.section_icons), ::renderState),
+            IconsSettingsSection(view.findViewById(R.id.section_icons), iconPackPicker, ::renderState),
             R.string.settings_section_icons,
             R.drawable.retro_icons
-        ),
-        MenuEntry(
-            view.findViewById(R.id.menu_notifications),
-            NotificationSettingsSection(view.findViewById(R.id.section_notifications)),
-            R.string.settings_section_notifications,
-            R.drawable.retro_alert
         ),
         MenuEntry(
             view.findViewById(R.id.menu_keys),
             KeysSettingsSection(view.findViewById(R.id.section_keys), settingsRepository),
             R.string.settings_section_keys,
             R.drawable.retro_keyboard
+        ),
+        MenuEntry(
+            view.findViewById(R.id.menu_setup),
+            SetupSettingsSection(view.findViewById(R.id.section_setup)),
+            R.string.settings_section_setup,
+            R.drawable.retro_computer
         )
     )
 
@@ -142,7 +151,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         openEntry = null
         entries.forEach { it.section.root.visibility = View.GONE }
         menuView.visibility = View.VISIBLE
-        showTitle(R.string.settings_title, R.drawable.retro_settings)
+        showTitle(R.string.page_settings, R.drawable.retro_settings)
         renderMenu()
         focusRow.requestFocus()
         scrollToTop()

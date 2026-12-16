@@ -17,19 +17,16 @@
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_clock_enabled"
         style="@style/SettingsItem"
-        app:settingInfo="@string/settings_info_clock_enabled"
         app:settingTitle="@string/settings_clock_enabled_title" />
 
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_clock_date"
         style="@style/SettingsItem"
-        app:settingInfo="@string/settings_info_clock_date"
         app:settingTitle="@string/settings_clock_date_title" />
 
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_clock_size"
         style="@style/SettingsItem"
-        app:settingInfo="@string/settings_info_clock_size"
         app:settingTitle="@string/settings_clock_size_title" />
 
     <com.pfragman.fliplauncher.ui.SettingsItemView
@@ -41,7 +38,6 @@
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_clock_font"
         style="@style/SettingsItem"
-        app:settingInfo="@string/settings_info_clock_font"
         app:settingTitle="@string/settings_clock_font_title" />
 
     <com.pfragman.fliplauncher.ui.SettingsItemView

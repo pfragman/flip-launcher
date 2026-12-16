@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The title bar of a small grey window: a name, then stripes to the right edge. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#808080"
+    android:gravity="center_vertical"
+    android:minHeight="22dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="5dp"
+    android:paddingVertical="3dp">
+
+    <TextView
+        android:id="@+id/retro_title"
+        style="@style/SettingsTitleText" />
+
+    <View
+        android:id="@+id/retro_title_stripes"
+        style="@style/SettingsTitleStripes" />
+</LinearLayout>

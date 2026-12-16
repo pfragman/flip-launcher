@@ -1,0 +1,60 @@
+package com.pfragman.fliplauncher.ui.settings
+
+import android.app.NotificationManager
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.Settings
+import android.view.View
+import android.widget.Toast
+import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.notifications.NotificationAccess
+import com.pfragman.fliplauncher.ui.SettingsItemView
+
+/** What the phone has to allow for the launcher to do its job; every row opens the phone's own settings. */
+class SetupSettingsSection(override val root: View) : SettingsSection {
+    private val context = root.context
+    private val homeRow: SettingsItemView = root.findViewById(R.id.setting_setup_home)
+    private val notificationsRow: SettingsItemView = root.findViewById(R.id.setting_setup_notifications)
+    private val dndRow: SettingsItemView = root.findViewById(R.id.setting_setup_dnd)
+
+    init {
+        homeRow.setOnClickListener { open(Settings.ACTION_HOME_SETTINGS) }
+        notificationsRow.setOnClickListener { open(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }
+        dndRow.setOnClickListener { open(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS) }
+    }
+
+    override fun firstRow(): View = homeRow
+
+    /** Do not disturb is optional, so it does not count as something left to do. */
+    override fun summary(): String {
+        val open = listOf(isDefaultHome(), NotificationAccess.isEnabled(context)).count { !it }
+        return if (open == 0) context.getString(R.string.settings_setup_done) else context.getString(R.string.settings_setup_todo, open)
+    }
+
+    override fun render() {
+        homeRow.setValue(context.getString(if (isDefaultHome()) R.string.settings_yes else R.string.settings_no))
+        notificationsRow.setValue(allowed(NotificationAccess.isEnabled(context)))
+        dndRow.setValue(allowed(canSetDoNotDisturb()))
+    }
+
+    private fun allowed(allowed: Boolean): String {
+        return context.getString(if (allowed) R.string.settings_notification_summary_allowed else R.string.settings_notification_summary_missing)
+    }
+
+    private fun isDefaultHome(): Boolean {
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val resolved = context.packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)
+        return resolved?.activityInfo?.packageName == context.packageName
+    }
+
+    private fun canSetDoNotDisturb(): Boolean {
+        return context.getSystemService(NotificationManager::class.java)?.isNotificationPolicyAccessGranted == true
+    }
+
+    private fun open(action: String) {
+        val intent = Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(intent) }.onFailure {
+            Toast.makeText(context, R.string.settings_open_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+}

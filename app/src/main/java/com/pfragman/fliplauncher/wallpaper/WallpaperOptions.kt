@@ -41,8 +41,11 @@ data class WallpaperOptions(
     companion object {
         /** Interval value meaning "change each time the home screen opens" instead of on a timer. */
         const val ON_HOME_OPEN = 0
+
+        /** Interval value meaning "only when the user asks for the next picture". */
+        const val NEVER = -1
         const val DEFAULT_INTERVAL_MINUTES = 60
-        val INTERVAL_CHOICES = listOf(ON_HOME_OPEN, 1, 5, 15, 30, 60, 180, 360, 720, 1440)
+        val INTERVAL_CHOICES = listOf(ON_HOME_OPEN, 1, 5, 15, 30, 60, 180, 360, 720, 1440, NEVER)
 
         fun nextInterval(current: Int): Int {
             val index = INTERVAL_CHOICES.indexOf(current)

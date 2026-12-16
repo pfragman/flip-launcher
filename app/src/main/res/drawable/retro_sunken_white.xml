@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The white list area of a 90s window, shaded on the top and left so it looks set in. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="#808080" /></item>
+    <item android:left="1dp" android:top="1dp"><color android:color="#FFFFFF" /></item>
+</layer-list>

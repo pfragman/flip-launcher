@@ -52,11 +52,12 @@ class MainNavigationTest {
 
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_UP)
         LauncherUiAssertions.assertSettingsPageVisible()
-        // Walk down through every settings row; one more DOWN at the last row falls back to Main.
-        LauncherUiTestHelper.pressDpadUntil(activityRule.scenario, KeyEvent.KEYCODE_DPAD_DOWN, maxPresses = 20) {
-            // Home stays in the hierarchy (hidden) behind other pages, so wait for it to be shown.
-            it.findViewById<android.view.View>(R.id.main_page_root)?.isShown == true
-        }
+        // UP at the first row wraps to the last one and DOWN there wraps back; Back is the way home.
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_UP)
+        onView(withId(R.id.menu_setup)).check(matches(hasFocus()))
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_DOWN)
+        onView(withId(R.id.menu_clock)).check(matches(hasFocus()))
+        pressBack()
         LauncherUiAssertions.assertMainPageVisible()
     }
 

@@ -1,15 +1,11 @@
 package com.pfragman.fliplauncher.ui
 
-import android.app.Dialog
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
 import android.view.KeyEvent
-import android.view.ViewGroup
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.wallpaper.FolderEntry
@@ -42,9 +38,7 @@ class FolderBrowserDialog(
     private val steps = ArrayList<Step>()
     private var outcome: (() -> Unit)? = null
     private var generation = 0
-    private lateinit var dialog: Dialog
-    private lateinit var titleView: TextView
-    private lateinit var rows: LinearLayout
+    private lateinit var window: RetroListDialog
 
     /** Opens at [startDocumentId] (the folder in use) or at the top of the granted storage. */
     fun show(startDocumentId: String?) {
@@ -54,16 +48,9 @@ class FolderBrowserDialog(
             return
         }
         WallpaperFolderPaths.ancestors(rootId, startDocumentId).forEach { steps.add(Step(it, labeler.folderName(treeUri, it))) }
-        dialog = Dialog(context, R.style.Theme_Fliplauncher_Popup)
-        LauncherPopup.attach(dialog, onBack = ::handleBack)
-        dialog.setContentView(R.layout.dialog_folder_browser)
-        titleView = dialog.findViewById(R.id.folder_browser_title)
-        rows = dialog.findViewById(R.id.folder_browser_rows)
-        dialog.setOnDismissListener { (outcome ?: listener::onClosedWithoutChoice).invoke() }
-        dialog.show()
-        // Fixed width, so the popup does not jump in size between folders.
-        val width = (context.resources.displayMetrics.widthPixels * WIDTH_FRACTION).toInt()
-        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+        window = RetroListDialog(context, onBack = ::handleBack)
+        window.dialog.setOnDismissListener { (outcome ?: listener::onClosedWithoutChoice).invoke() }
+        window.show()
         showLevel(focusDocumentId = null)
     }
 
@@ -81,33 +68,30 @@ class FolderBrowserDialog(
     private fun showLevel(focusDocumentId: String?) {
         val level = steps.last()
         val requestId = ++generation
-        titleView.text = steps.joinToString(" / ") { it.name }
-        rows.removeAllViews()
-        val useRow = addRow(context.getString(R.string.folder_browser_use), context.getString(R.string.folder_browser_counting)) {}
+        window.setTitle(level.name)
+        window.clearRows()
+        val useRow = window.addRow(context.getString(R.string.folder_browser_use), context.getString(R.string.folder_browser_counting)) {}
         useRow.requestFocus()
         Thread {
             val children = scanner.listChildren(treeUri, level.documentId)
             mainHandler.post {
-                if (requestId == generation && dialog.isShowing) fillLevel(level, children, useRow, focusDocumentId)
+                if (requestId == generation && window.dialog.isShowing) fillLevel(level, children, useRow, focusDocumentId)
             }
         }.start()
     }
 
-    private fun fillLevel(level: Step, children: List<FolderEntry>, useRow: SettingRowView, focusDocumentId: String?) {
+    private fun fillLevel(level: Step, children: List<FolderEntry>, useRow: SettingsItemView, focusDocumentId: String?) {
         val pictures = children.count { it.isImage }
         useRow.setValue(picturesLabel(pictures))
         useRow.setOnClickListener { choose(level, pictures) }
         children.filter { it.isFolder }.forEach { entry ->
-            val row = addRow(entry.name, null) { open(entry) }
+            val row = window.addRow(entry.name) { open(entry) }
             if (entry.documentId == focusDocumentId) {
                 row.requestFocus()
             }
         }
         if (steps.size == 1) {
-            addRow(
-                context.getString(R.string.folder_browser_other_storage),
-                context.getString(R.string.folder_browser_other_storage_value)
-            ) { finish { listener.onOtherStorageRequested() } }
+            window.addRow(context.getString(R.string.folder_browser_other_storage)) { finish { listener.onOtherStorageRequested() } }
         }
     }
 
@@ -133,21 +117,6 @@ class FolderBrowserDialog(
 
     private fun finish(action: () -> Unit) {
         outcome = action
-        dialog.dismiss()
-    }
-
-    private fun addRow(title: String, value: String?, onClick: () -> Unit): SettingRowView {
-        val row = SettingRowView(context)
-        row.setTitle(title)
-        row.setValue(value)
-        row.setOnClickListener { onClick() }
-        val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        params.topMargin = context.resources.getDimensionPixelSize(R.dimen.favorite_slot_margin)
-        rows.addView(row, params)
-        return row
-    }
-
-    companion object {
-        private const val WIDTH_FRACTION = 0.92f
+        window.dialog.dismiss()
     }
 }
