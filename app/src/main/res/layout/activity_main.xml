@@ -12,6 +12,12 @@
         android:importantForAccessibility="no"
         android:scaleType="centerCrop" />
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:background="@drawable/status_bar_fade"
+        android:importantForAccessibility="no" />
+
     <LinearLayout
         android:id="@+id/content_column"
         android:layout_width="match_parent"

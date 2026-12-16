@@ -34,7 +34,7 @@ data class WallpaperOptions(
     val intervalMinutes: Int = DEFAULT_INTERVAL_MINUTES,
     val order: WallpaperOrder = WallpaperOrder.IN_ORDER,
     val fit: WallpaperFit = WallpaperFit.FILL,
-    val dim: WallpaperDim = WallpaperDim.MEDIUM
+    val dim: WallpaperDim = WallpaperDim.OFF
 ) {
     val rotatesOnHomeOpen: Boolean get() = intervalMinutes == ON_HOME_OPEN
 

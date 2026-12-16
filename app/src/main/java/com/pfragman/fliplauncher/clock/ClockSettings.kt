@@ -1,9 +1,9 @@
 package com.pfragman.fliplauncher.clock
 
 enum class ClockSize(val timeSp: Float, val dateSp: Float) {
-    SMALL(34f, 12f),
-    MEDIUM(48f, 13f),
-    LARGE(64f, 15f);
+    SMALL(34f, 14f),
+    MEDIUM(48f, 17f),
+    LARGE(64f, 20f);
 
     fun next(): ClockSize = entries[(ordinal + 1) % entries.size]
 }

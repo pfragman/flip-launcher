@@ -172,7 +172,8 @@ class SettingsRepository(context: Context) {
         private const val KEY_CLOCK_SIZE = "clock_size"
         private const val KEY_CLOCK_TIME_FORMAT = "clock_time_format"
         private const val KEY_CLOCK_SHOW_DATE = "clock_show_date"
-        private const val KEY_CLOCK_FONT_FAMILY = "clock_font_family"
+        // "_v2" keys: the default changed to match the stock launcher, and values saved under the old default are dropped.
+        private const val KEY_CLOCK_FONT_FAMILY = "clock_font_family_v2"
         private const val KEY_CLOCK_FONT_PATH = "clock_font_path"
         private const val KEY_CLOCK_FONT_NAME = "clock_font_name"
         private const val KEY_APP_DRAWER_SHOW_ICONS = "app_drawer_show_icons"
@@ -188,7 +189,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_WALLPAPER_INTERVAL_MINUTES = "wallpaper_interval_minutes"
         private const val KEY_WALLPAPER_ORDER = "wallpaper_order"
         private const val KEY_WALLPAPER_FIT = "wallpaper_fit"
-        private const val KEY_WALLPAPER_DIM = "wallpaper_dim"
+        private const val KEY_WALLPAPER_DIM = "wallpaper_dim_v2"
         private const val KEY_WALLPAPER_MODE = "wallpaper_mode"
         private const val KEY_WALLPAPER_URI = "wallpaper_uri"
         private const val KEY_WALLPAPER_FOLDER_DOCUMENT = "wallpaper_folder_document"

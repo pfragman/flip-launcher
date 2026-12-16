@@ -8,7 +8,8 @@ import java.io.File
  * A custom .ttf/.otf copied into app storage is offered on top of them.
  */
 object ClockTypefaces {
-    const val DEFAULT_FAMILY = "sans-serif-light"
+    /** The regular system font, as on the stock home screen's clock. */
+    const val DEFAULT_FAMILY = "sans-serif"
     const val CUSTOM = "custom"
 
     /** family name to label key; order is the cycle order in Settings. */
