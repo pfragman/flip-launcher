@@ -120,4 +120,25 @@ class IconPackFilterTest {
         assertEquals(320, IconDensity.forSize(84))
         assertEquals(640, IconDensity.forSize(500))
     }
+
+    @Test
+    fun wholeAppEntry_coversEveryActivity_butAnExactEntryWins() {
+        val filter = filterOf(
+            item("ComponentInfo{com.clock/*}", "alarm"),
+            item("ComponentInfo{com.clock/com.clock.Timer}", "timer"),
+            "calendar" to mapOf("component" to "ComponentInfo{com.cal/*}", "prefix" to "day_")
+        )
+        assertEquals("alarm", filter.drawableFor("com.clock/com.clock.Alarm"))
+        assertEquals("timer", filter.drawableFor("com.clock/com.clock.Timer"))
+        assertNull(filter.drawableFor("com.other/com.other.Main"))
+        assertEquals(listOf("day_7"), filter.drawablesFor("com.cal/com.cal.Month") { 7 })
+    }
+
+    @Test
+    fun framingPackIcons_isOffUnlessAsked() {
+        assertFalse(filterOf().framesPackIcons)
+        val builder = IconPackFilter.Builder()
+        builder.framePackIcons()
+        assertTrue(builder.build().framesPackIcons)
+    }
 }

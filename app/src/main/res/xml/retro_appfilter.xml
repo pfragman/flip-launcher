@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The built-in Retro pack, in the same format as any icon pack's appfilter.xml.
+  One addition: "package/*" covers every activity of an app; an entry for an exact activity wins.
+-->
+<resources>
+    <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.StopwatchActivity}" drawable="retro_stopwatch" />
+    <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.TimerListActivity}" drawable="retro_timer" />
+    <item component="ComponentInfo{jp.kyocera.settings.nfp/jp.kyocera.settings.nfp.core.Settings$TetherSettingsActivity}" drawable="retro_network" />
+    <item component="ComponentInfo{com.android.dialer/*}" drawable="retro_phone" />
+    <item component="ComponentInfo{com.google.android.dialer/*}" drawable="retro_phone" />
+    <item component="ComponentInfo{com.android.contacts/*}" drawable="retro_contacts" />
+    <item component="ComponentInfo{com.google.android.contacts/*}" drawable="retro_contacts" />
+    <item component="ComponentInfo{jp.kyocera.fpmail/*}" drawable="retro_mail" />
+    <item component="ComponentInfo{com.android.email/*}" drawable="retro_mail" />
+    <item component="ComponentInfo{com.google.android.gm/*}" drawable="retro_mail" />
+    <item component="ComponentInfo{org.thoughtcrime.securesms/*}" drawable="retro_chat_blue" />
+    <item component="ComponentInfo{com.android.messaging/*}" drawable="retro_chat_blue" />
+    <item component="ComponentInfo{com.google.android.apps.messaging/*}" drawable="retro_chat_blue" />
+    <item component="ComponentInfo{com.whatsapp/*}" drawable="retro_chat_green" />
+    <item component="ComponentInfo{com.android.browser/*}" drawable="retro_browser" />
+    <item component="ComponentInfo{de.baumann.browser/*}" drawable="retro_browser" />
+    <item component="ComponentInfo{jp.kyocera.browser.menu/*}" drawable="retro_browser" />
+    <item component="ComponentInfo{com.android.chrome/*}" drawable="retro_browser" />
+    <item component="ComponentInfo{org.mozilla.firefox/*}" drawable="retro_browser" />
+    <item component="ComponentInfo{org.mozilla.fennec_fdroid/*}" drawable="retro_browser" />
+    <item component="ComponentInfo{com.android.calendar/*}" drawable="retro_calendar" />
+    <item component="ComponentInfo{com.google.android.calendar/*}" drawable="retro_calendar" />
+    <item component="ComponentInfo{com.android.deskclock/*}" drawable="retro_alarm" />
+    <item component="ComponentInfo{com.google.android.deskclock/*}" drawable="retro_alarm" />
+    <item component="ComponentInfo{com.kyocera.calculator2/*}" drawable="retro_calculator" />
+    <item component="ComponentInfo{com.android.calculator2/*}" drawable="retro_calculator" />
+    <item component="ComponentInfo{com.google.android.calculator/*}" drawable="retro_calculator" />
+    <item component="ComponentInfo{jp.kyocera.camera/*}" drawable="retro_camera" />
+    <item component="ComponentInfo{com.android.camera2/*}" drawable="retro_camera" />
+    <item component="ComponentInfo{com.android.camera/*}" drawable="retro_camera" />
+    <item component="ComponentInfo{com.google.android.GoogleCamera/*}" drawable="retro_camera" />
+    <item component="ComponentInfo{jp.kyocera.datafolder/*}" drawable="retro_folder" />
+    <item component="ComponentInfo{com.android.documentsui/*}" drawable="retro_folder" />
+    <item component="ComponentInfo{com.google.android.documentsui/*}" drawable="retro_folder" />
+    <item component="ComponentInfo{jp.kyocera.documentsui/*}" drawable="retro_folder" />
+    <item component="ComponentInfo{com.google.android.apps.docs/*}" drawable="retro_folder" />
+    <item component="ComponentInfo{com.mobisystems.office.kyocera/*}" drawable="retro_document" />
+    <item component="ComponentInfo{jp.kyocera.settings.nfp/*}" drawable="retro_settings" />
+    <item component="ComponentInfo{com.android.settings/*}" drawable="retro_settings" />
+    <item component="ComponentInfo{app.comaps.fdroid/*}" drawable="retro_maps" />
+    <item component="ComponentInfo{app.organicmaps/*}" drawable="retro_maps" />
+    <item component="ComponentInfo{com.google.android.apps.maps/*}" drawable="retro_maps" />
+    <item component="ComponentInfo{de.grobox.liberario/*}" drawable="retro_bus" />
+    <item component="ComponentInfo{in.krosbits.musicolet/*}" drawable="retro_music" />
+    <item component="ComponentInfo{com.eddyizm.degoogled.tempus/*}" drawable="retro_music" />
+    <item component="ComponentInfo{com.android.music/*}" drawable="retro_music" />
+    <item component="ComponentInfo{jp.kyocera.kc_fmradio/*}" drawable="retro_radio" />
+    <item component="ComponentInfo{jp.kyocera.kc_soundrecorder/*}" drawable="retro_microphone" />
+    <item component="ComponentInfo{jp.kyocera.memo/*}" drawable="retro_notepad" />
+    <item component="ComponentInfo{jp.kyocera.weather/*}" drawable="retro_weather" />
+    <item component="ComponentInfo{org.fdroid.fdroid/*}" drawable="retro_package" />
+    <item component="ComponentInfo{com.aurora.store/*}" drawable="retro_package" />
+    <item component="ComponentInfo{com.android.vending/*}" drawable="retro_package" />
+    <item component="ComponentInfo{com.beemdevelopment.aegis/*}" drawable="retro_key" />
+    <item component="ComponentInfo{com.wireguard.android/*}" drawable="retro_lock" />
+    <item component="ComponentInfo{io.github.sds100.keymapper/*}" drawable="retro_keyboard" />
+    <item component="ComponentInfo{io.github.sspanak.tt9/*}" drawable="retro_keyboard" />
+    <item component="ComponentInfo{io.github.doubi88.slideshowwallpaper/*}" drawable="retro_picture" />
+    <item component="ComponentInfo{com.google.android.apps.photos/*}" drawable="retro_picture" />
+    <item component="ComponentInfo{com.android.gallery3d/*}" drawable="retro_picture" />
+    <item component="ComponentInfo{com.android.cellbroadcastreceiver/*}" drawable="retro_alert" />
+    <item component="ComponentInfo{com.pfragman.fliplauncher/*}" drawable="retro_computer" />
+
+    <!-- Calendar apps show today's date: retro_calendar_1 to retro_calendar_31. -->
+    <calendar component="ComponentInfo{com.android.calendar/*}" prefix="retro_calendar_" />
+    <calendar component="ComponentInfo{com.google.android.calendar/*}" prefix="retro_calendar_" />
+</resources>

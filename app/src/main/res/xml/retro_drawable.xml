@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icons the picker offers for single apps. -->
+<resources>
+    <item drawable="retro_alarm" />
+    <item drawable="retro_alert" />
+    <item drawable="retro_browser" />
+    <item drawable="retro_bus" />
+    <item drawable="retro_calculator" />
+    <item drawable="retro_calendar" />
+    <item drawable="retro_camera" />
+    <item drawable="retro_chat_blue" />
+    <item drawable="retro_chat_green" />
+    <item drawable="retro_computer" />
+    <item drawable="retro_contacts" />
+    <item drawable="retro_document" />
+    <item drawable="retro_folder" />
+    <item drawable="retro_key" />
+    <item drawable="retro_keyboard" />
+    <item drawable="retro_lock" />
+    <item drawable="retro_mail" />
+    <item drawable="retro_maps" />
+    <item drawable="retro_microphone" />
+    <item drawable="retro_music" />
+    <item drawable="retro_network" />
+    <item drawable="retro_notepad" />
+    <item drawable="retro_package" />
+    <item drawable="retro_phone" />
+    <item drawable="retro_picture" />
+    <item drawable="retro_radio" />
+    <item drawable="retro_settings" />
+    <item drawable="retro_stopwatch" />
+    <item drawable="retro_timer" />
+    <item drawable="retro_trash" />
+    <item drawable="retro_weather" />
+</resources>

@@ -11,7 +11,9 @@ class IconPackFilter private constructor(
     private val backs: List<String>,
     val mask: String?,
     val upon: String?,
-    val scale: Float
+    val scale: Float,
+    /** True when the pack's own icons sit on its background too, not only the icons it lacks. */
+    val framesPackIcons: Boolean
 ) {
     /** True when the pack can restyle an icon it has no drawable for. */
     val shapesOtherIcons: Boolean
@@ -22,13 +24,18 @@ class IconPackFilter private constructor(
      * (prefix + day of month) ahead of its plain one; [dayOfMonth] is only asked for such apps.
      */
     fun drawablesFor(componentKey: String, dayOfMonth: () -> Int): List<String> {
-        val themed = icons[componentKey]
-        val prefix = calendars[componentKey] ?: return listOfNotNull(themed)
+        val themed = lookUp(icons, componentKey)
+        val prefix = lookUp(calendars, componentKey) ?: return listOfNotNull(themed)
         return listOfNotNull(prefix + dayOfMonth(), themed)
     }
 
     /** The pack's plain drawable for an app, ignoring dated calendar icons. */
-    fun drawableFor(componentKey: String): String? = icons[componentKey]
+    fun drawableFor(componentKey: String): String? = lookUp(icons, componentKey)
+
+    /** An entry for the exact activity wins over one for the whole app, written "package/\*". */
+    private fun lookUp(entries: Map<String, String>, componentKey: String): String? {
+        return entries[componentKey] ?: entries[componentKey.substringBefore('/') + "/*"]
+    }
 
     /** Packs may ship several backgrounds; an app always gets the same one. */
     fun backFor(componentKey: String): String? {
@@ -48,6 +55,11 @@ class IconPackFilter private constructor(
         private var mask: String? = null
         private var upon: String? = null
         private var scale = 1f
+        private var framesPackIcons = false
+
+        fun framePackIcons() {
+            framesPackIcons = true
+        }
 
         fun add(tag: String, attributes: Map<String, String>) {
             when (tag) {
@@ -62,7 +74,7 @@ class IconPackFilter private constructor(
             }
         }
 
-        fun build() = IconPackFilter(icons, calendars, backs, mask, upon, scale)
+        fun build() = IconPackFilter(icons, calendars, backs, mask, upon, scale, framesPackIcons)
 
         /** The first entry for a component wins, as in other launchers. */
         private fun addComponent(target: MutableMap<String, String>, attributes: Map<String, String>, valueName: String) {

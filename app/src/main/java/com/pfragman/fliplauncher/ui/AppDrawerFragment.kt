@@ -161,7 +161,7 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
 
     /** The installed packs once they are known; the first ask looks them up in the background. */
     private fun iconPacks(): List<IconPackInfo> {
-        IconPacks.installedIfKnown()?.let { return it }
+        IconPacks.installedIfKnown()?.let { return IconPacks.forPicking(it) }
         if (!lookingForIconPacks) {
             lookingForIconPacks = true
             val appContext = requireContext().applicationContext

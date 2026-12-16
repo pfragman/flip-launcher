@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Retro pack's icons are looked up by name, like any icon pack's, so the resource shrinker cannot see them being used. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/retro_*,@xml/retro_*" />

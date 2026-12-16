@@ -1,7 +1,6 @@
 package com.pfragman.fliplauncher.ui.settings
 
 import android.view.View
-import android.widget.Toast
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.IconSettings
 import com.pfragman.fliplauncher.icons.IconPacks
@@ -40,7 +39,9 @@ class IconsSettingsSection(
     override fun render() {
         packRow.setValue(packLabel())
         shapeRow.setValue(context.onOff(settings.shapeOtherIcons))
-        shapeRow.visibility = if (settings.packPackage == null) View.GONE else View.VISIBLE
+        // Plain Retro has no background to give, so there is nothing to switch.
+        val canRestyle = settings.packPackage != null && settings.packPackage != IconPacks.RETRO
+        shapeRow.visibility = if (canRestyle) View.VISIBLE else View.GONE
         val picked = settings.overrideCount()
         resetRow.setValue(context.resources.getQuantityString(R.plurals.settings_icon_reset_count, picked, picked))
         resetRow.visibility = if (picked == 0) View.GONE else View.VISIBLE
@@ -55,10 +56,6 @@ class IconsSettingsSection(
     private fun pickPack() {
         val packs = IconPacks.installed(context)
         val current = settings.packPackage
-        if (packs.isEmpty() && current == null) {
-            Toast.makeText(context, R.string.settings_icon_pack_none_installed, Toast.LENGTH_SHORT).show()
-            return
-        }
         val inUse = context.getString(R.string.settings_icon_pack_in_use)
         val system = ChoiceDialog.Choice(context.getString(R.string.settings_icon_pack_system), inUse.takeIf { current == null }) { use(null) }
         val choices = listOf(system) + packs.map { pack ->

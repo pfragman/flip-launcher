@@ -12,6 +12,7 @@ import com.pfragman.fliplauncher.icons.IconPacks
 import com.pfragman.fliplauncher.ui.AppIconCache
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -116,6 +117,52 @@ class IconPackInstrumentedTest {
         settings.setOverride(launcher.componentKey, IconOverride("no.such.icon.pack", "x"))
         AppIconCache.clear()
         assertEquals(own, centerOf(launcher))
+    }
+
+    @Test
+    fun builtInPacks_areListedFirst_andOfferTheirIcons() {
+        val packs = IconPacks.installed(context).map { it.packageName }
+        assertEquals(listOf(IconPacks.RETRO, IconPacks.RETRO_BUTTONS), packs.take(2))
+        assertTrue(IconPacks.RETRO_BUTTONS !in IconPacks.forPicking(IconPacks.installed(context)).map { it.packageName })
+
+        val names = IconPacks.drawableNames(context, IconPacks.RETRO)
+        assertTrue(names.containsAll(listOf("retro_phone", "retro_browser", "retro_trash")))
+        names.forEach { assertTrue(it, IconPacks.loadIcon(context, IconPacks.RETRO, it, SIZE) != null) }
+        (1..31).forEach { assertTrue(IconPacks.loadIcon(context, IconPacks.RETRO, "retro_calendar_$it", SIZE) != null) }
+    }
+
+    @Test
+    fun retro_drawsItsIconAtTheAskedSize_andLeavesOtherAppsAlone() {
+        val own = centerOf(launcher)
+        settings.packPackage = IconPacks.RETRO
+        AppIconCache.clear()
+        val icon = AppIconCache.get(context, launcher, 84)!!
+        assertEquals(84, icon.width)
+        // The retro computer has a black outline with clear corners around it.
+        assertEquals(Color.TRANSPARENT, icon.getPixel(0, 0))
+        assertNotEquals(own, centerOf(launcher))
+        assertEquals("retro_computer", IconPacks.filter(context, IconPacks.RETRO)!!.drawableFor(launcher.componentKey))
+        assertFalse(IconPacks.filter(context, IconPacks.RETRO)!!.shapesOtherIcons)
+    }
+
+    @Test
+    fun retroButtons_putsEveryIconOnTheGreyButton() {
+        settings.packPackage = IconPacks.RETRO_BUTTONS
+        AppIconCache.clear()
+        val button = Color.rgb(192, 192, 192)
+        // Just inside the bevel, the button's face shows around the icon.
+        assertEquals(button, AppIconCache.get(context, launcher, SIZE)!!.getPixel(5, 5))
+        assertEquals(button, AppIconCache.get(context, unlistedApp(), SIZE)!!.getPixel(5, 5))
+
+        settings.setOverride(launcher.componentKey, IconOverride(IconPacks.RETRO, "retro_trash"))
+        AppIconCache.clear()
+        assertEquals(button, AppIconCache.get(context, launcher, SIZE)!!.getPixel(5, 5))
+    }
+
+    /** An installed app the Retro pack has no icon for. */
+    private fun unlistedApp(): LaunchableApp {
+        val filter = IconPacks.filter(context, IconPacks.RETRO_BUTTONS)!!
+        return AppRepository().getLaunchableApps(context).first { filter.drawableFor(it.componentKey) == null }
     }
 
     companion object {

@@ -19,7 +19,6 @@ import com.pfragman.fliplauncher.data.LaunchableApp
 import com.pfragman.fliplauncher.icons.IconNames
 import com.pfragman.fliplauncher.icons.IconPackInfo
 import com.pfragman.fliplauncher.icons.IconPacks
-import com.pfragman.fliplauncher.icons.ThemedIcons
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -151,8 +150,7 @@ class IconGridDialog(
                 if (name != iconName) {
                     return@execute
                 }
-                val bitmap = IconPacks.loadDrawable(appContext, pack.packageName, iconName, iconSize)
-                    ?.let { runCatching { ThemedIcons.draw(it, iconSize) }.getOrNull() } ?: return@execute
+                val bitmap = IconPacks.loadIcon(appContext, pack.packageName, iconName, iconSize) ?: return@execute
                 mainHandler.post {
                     thumbnails.put(iconName, bitmap)
                     if (name == iconName) image.setImageBitmap(bitmap)
