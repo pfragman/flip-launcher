@@ -53,9 +53,6 @@
     <string name="settings_section_clock">Clock</string>
     <string name="settings_clock_enabled_title">Show clock</string>
     <string name="settings_clock_size_title">Size</string>
-    <string name="settings_clock_size_small">Small</string>
-    <string name="settings_clock_size_medium">Medium</string>
-    <string name="settings_clock_size_large">Large</string>
     <string name="settings_clock_format_title">Format</string>
     <string name="settings_clock_format_system">Phone</string>
     <string name="settings_clock_format_12">12h</string>
@@ -129,9 +126,6 @@
     <string name="settings_wallpaper_fit_fill">Fill</string>
     <string name="settings_wallpaper_fit_whole">Whole</string>
     <string name="settings_wallpaper_dim_title">Dim</string>
-    <string name="settings_dim_light">Light</string>
-    <string name="settings_dim_medium">Medium</string>
-    <string name="settings_dim_strong">Strong</string>
     <string name="settings_wallpaper_clear_title">Remove</string>
     <string name="settings_wallpaper_not_set">Off</string>
     <string name="settings_wallpaper_picker_failed">No file picker is available on this device.</string>

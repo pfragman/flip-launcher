@@ -27,6 +27,15 @@
         android:singleLine="true"
         android:textSize="15sp" />
 
+    <ProgressBar
+        android:id="@+id/settings_item_slider"
+        style="@android:style/Widget.ProgressBar.Horizontal"
+        android:layout_width="72dp"
+        android:layout_height="10dp"
+        android:layout_marginStart="8dp"
+        android:progressDrawable="@drawable/settings_slider"
+        android:visibility="gone" />
+
     <ImageView
         android:id="@+id/settings_item_check"
         android:layout_width="16dp"

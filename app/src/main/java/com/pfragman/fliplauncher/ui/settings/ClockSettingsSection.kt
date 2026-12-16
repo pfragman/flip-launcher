@@ -3,7 +3,6 @@ package com.pfragman.fliplauncher.ui.settings
 import android.view.View
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.clock.ClockSettings
-import com.pfragman.fliplauncher.clock.ClockSize
 import com.pfragman.fliplauncher.clock.ClockTypefaces
 import com.pfragman.fliplauncher.clock.TimeFormat
 import com.pfragman.fliplauncher.data.SettingsRepository
@@ -27,7 +26,7 @@ class ClockSettingsSection(
 
     init {
         enabledRow.setOnClickListener { update { it.copy(enabled = !it.enabled) } }
-        sizeRow.setOnStep { direction -> update { it.copy(size = stepped(it.size, direction) { size -> size.next() }) } }
+        sizeRow.setSlider(ClockSettings.MIN_TIME_SP, ClockSettings.MAX_TIME_SP, step = 1) { sp -> update { it.copy(timeSp = sp) } }
         formatRow.setOnStep { direction -> update { it.copy(timeFormat = stepped(it.timeFormat, direction) { format -> format.next() }) } }
         dateRow.setOnClickListener { update { it.copy(showDate = !it.showDate) } }
         fontRow.setOnStep(::cycleFont)
@@ -44,7 +43,7 @@ class ClockSettingsSection(
         val clock = settings.getClockSettings()
         preview.apply(clock)
         enabledRow.setChecked(clock.enabled)
-        sizeRow.setValue(context.getString(sizeLabel(clock.size)))
+        sizeRow.setSliderValue(clock.timeSp)
         formatRow.setValue(context.getString(formatLabel(clock.timeFormat)))
         dateRow.setChecked(clock.showDate)
         fontRow.setValue(fontLabel(clock))
@@ -64,12 +63,6 @@ class ClockSettingsSection(
             val hasFile = ClockTypefaces.loadFile(current.customFontPath) != null
             current.copy(fontFamily = stepped(current.fontFamily, direction) { ClockTypefaces.nextFamily(it, hasFile) })
         }
-    }
-
-    private fun sizeLabel(size: ClockSize): Int = when (size) {
-        ClockSize.SMALL -> R.string.settings_clock_size_small
-        ClockSize.MEDIUM -> R.string.settings_clock_size_medium
-        ClockSize.LARGE -> R.string.settings_clock_size_large
     }
 
     private fun formatLabel(format: TimeFormat): Int = when (format) {

@@ -104,7 +104,7 @@ class WallpaperController(
     /** The wallpaper dim and the page scrim are drawn as one foreground color on the wallpaper view. */
     private fun updateOverlay(options: WallpaperOptions) {
         val hasPicture = if (useSystem) settings.getWallpaperSource() != WallpaperSource.None else target.drawable != null
-        val dim = scrimFor(options.dim)?.color?.takeIf { hasPicture }
+        val dim = options.dimColor?.takeIf { hasPicture }
         target.foreground = ScrimColors.over(pageScrimColor, dim)?.let(::ColorDrawable)
         onBackdrop(
             when {
@@ -214,10 +214,6 @@ class WallpaperController(
         fun scaleTypeFor(fit: WallpaperFit): ImageView.ScaleType = when (fit) {
             WallpaperFit.FILL -> ImageView.ScaleType.CENTER_CROP
             WallpaperFit.FIT -> ImageView.ScaleType.FIT_CENTER
-        }
-
-        fun scrimFor(dim: WallpaperDim): ColorDrawable? {
-            return if (dim == WallpaperDim.OFF) null else ColorDrawable(dim.scrimColor)
         }
     }
 }

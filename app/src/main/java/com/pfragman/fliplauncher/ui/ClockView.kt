@@ -47,8 +47,8 @@ class ClockView @JvmOverloads constructor(
         val typeface = ClockTypefaces.resolve(settings)
         timeView.typeface = typeface
         dateView.typeface = typeface
-        timeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, settings.size.timeSp)
-        dateView.setTextSize(TypedValue.COMPLEX_UNIT_SP, settings.size.dateSp)
+        timeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, settings.timeSp.toFloat())
+        dateView.setTextSize(TypedValue.COMPLEX_UNIT_SP, settings.dateSp)
         dateView.visibility = if (settings.showDate) View.VISIBLE else View.GONE
         refresh()
     }

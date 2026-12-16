@@ -3,12 +3,10 @@ package com.pfragman.fliplauncher.data
 import android.content.Context
 import android.net.Uri
 import com.pfragman.fliplauncher.clock.ClockSettings
-import com.pfragman.fliplauncher.clock.ClockSize
 import com.pfragman.fliplauncher.clock.ClockTypefaces
 import com.pfragman.fliplauncher.clock.TimeFormat
 import com.pfragman.fliplauncher.ui.SoftKeyMap
 import com.pfragman.fliplauncher.ui.TimerMinutes
-import com.pfragman.fliplauncher.wallpaper.WallpaperDim
 import com.pfragman.fliplauncher.wallpaper.WallpaperFit
 import com.pfragman.fliplauncher.wallpaper.WallpaperOptions
 import com.pfragman.fliplauncher.wallpaper.WallpaperOrder
@@ -79,7 +77,9 @@ class SettingsRepository(context: Context) {
             intervalMinutes = sharedPreferences.getInt(KEY_WALLPAPER_INTERVAL_MINUTES, defaults.intervalMinutes),
             order = enumOrDefault(sharedPreferences.getString(KEY_WALLPAPER_ORDER, null), defaults.order),
             fit = enumOrDefault(sharedPreferences.getString(KEY_WALLPAPER_FIT, null), defaults.fit),
-            dim = enumOrDefault(sharedPreferences.getString(KEY_WALLPAPER_DIM, null), defaults.dim)
+            dimPercent = sharedPreferences.getInt(KEY_WALLPAPER_DIM_PERCENT, NOT_SET).takeIf { it != NOT_SET }
+                ?: WallpaperOptions.dimPercentOfLegacy(sharedPreferences.getString(KEY_WALLPAPER_DIM, null))
+                ?: defaults.dimPercent
         )
     }
 
@@ -88,7 +88,7 @@ class SettingsRepository(context: Context) {
             .putInt(KEY_WALLPAPER_INTERVAL_MINUTES, options.intervalMinutes)
             .putString(KEY_WALLPAPER_ORDER, options.order.name)
             .putString(KEY_WALLPAPER_FIT, options.fit.name)
-            .putString(KEY_WALLPAPER_DIM, options.dim.name)
+            .putInt(KEY_WALLPAPER_DIM_PERCENT, options.dimPercent)
             .apply()
     }
 
@@ -137,7 +137,9 @@ class SettingsRepository(context: Context) {
         val defaults = ClockSettings()
         return ClockSettings(
             enabled = sharedPreferences.getBoolean(KEY_CLOCK_ENABLED, defaults.enabled),
-            size = enumOrDefault(sharedPreferences.getString(KEY_CLOCK_SIZE, null), defaults.size),
+            timeSp = sharedPreferences.getInt(KEY_CLOCK_TIME_SP, NOT_SET).takeIf { it != NOT_SET }
+                ?: ClockSettings.timeSpOfLegacySize(sharedPreferences.getString(KEY_CLOCK_SIZE, null))
+                ?: defaults.timeSp,
             timeFormat = enumOrDefault(sharedPreferences.getString(KEY_CLOCK_TIME_FORMAT, null), defaults.timeFormat),
             showDate = sharedPreferences.getBoolean(KEY_CLOCK_SHOW_DATE, defaults.showDate),
             fontFamily = sharedPreferences.getString(KEY_CLOCK_FONT_FAMILY, null) ?: ClockTypefaces.DEFAULT_FAMILY,
@@ -148,7 +150,7 @@ class SettingsRepository(context: Context) {
     fun setClockSettings(settings: ClockSettings) {
         sharedPreferences.edit()
             .putBoolean(KEY_CLOCK_ENABLED, settings.enabled)
-            .putString(KEY_CLOCK_SIZE, settings.size.name)
+            .putInt(KEY_CLOCK_TIME_SP, settings.timeSp)
             .putString(KEY_CLOCK_TIME_FORMAT, settings.timeFormat.name)
             .putBoolean(KEY_CLOCK_SHOW_DATE, settings.showDate)
             .putString(KEY_CLOCK_FONT_FAMILY, settings.fontFamily)
@@ -169,7 +171,12 @@ class SettingsRepository(context: Context) {
     companion object {
         private const val PREFS_NAME = "fliplauncher_prefs"
         private const val KEY_CLOCK_ENABLED = "clock_enabled"
+        private const val NOT_SET = Int.MIN_VALUE
+
+        // Read only: what versions with three clock sizes and four dim strengths stored.
         private const val KEY_CLOCK_SIZE = "clock_size"
+        private const val KEY_CLOCK_TIME_SP = "clock_time_sp"
+        private const val KEY_WALLPAPER_DIM_PERCENT = "wallpaper_dim_percent"
         private const val KEY_CLOCK_TIME_FORMAT = "clock_time_format"
         private const val KEY_CLOCK_SHOW_DATE = "clock_show_date"
         // "_v2" keys: the default changed to match the stock launcher, and values saved under the old default are dropped.

@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.icons.IconBitmaps
@@ -28,6 +29,12 @@ class SettingsItemView @JvmOverloads constructor(
     private val titleView: TextView
     private val valueView: TextView
     private val checkView: ImageView
+    private val sliderView: ProgressBar
+    private var slider: Slider? = null
+
+    private class Slider(val min: Int, val max: Int, val step: Int, val onChange: (Int) -> Unit) {
+        var value = min
+    }
     private var value: CharSequence? = null
     private var onStep: ((Int) -> Unit)? = null
 
@@ -59,6 +66,7 @@ class SettingsItemView @JvmOverloads constructor(
         titleView = findViewById(R.id.settings_item_title)
         valueView = findViewById(R.id.settings_item_value)
         checkView = findViewById(R.id.settings_item_check)
+        sliderView = findViewById(R.id.settings_item_slider)
         readAttributes(attrs)
         applyLook()
     }
@@ -99,6 +107,32 @@ class SettingsItemView @JvmOverloads constructor(
         checkView.setImageResource(if (checked) R.drawable.settings_checkbox_on else R.drawable.settings_checkbox_off)
     }
 
+    /**
+     * Makes this a slider line: a bar and its number, which LEFT and RIGHT move by [step] between
+     * [min] and [max], also while the key is held. [onChange] gets every new value.
+     */
+    fun setSlider(min: Int, max: Int, step: Int, onChange: (Int) -> Unit) {
+        slider = Slider(min, max, step, onChange)
+        sliderView.max = max - min
+        sliderView.visibility = View.VISIBLE
+    }
+
+    fun setSliderValue(value: Int) {
+        val current = slider ?: return
+        current.value = value.coerceIn(current.min, current.max)
+        sliderView.progress = current.value - current.min
+        setValue(current.value.toString())
+    }
+
+    private fun nudgeSlider(direction: Int): Boolean {
+        val current = slider ?: return false
+        val moved = (current.value + direction * current.step).coerceIn(current.min, current.max)
+        if (moved != current.value) {
+            current.onChange(moved)
+        }
+        return true
+    }
+
     /** Center and RIGHT call [step] with 1, LEFT with -1. */
     fun setOnStep(step: (Int) -> Unit) {
         onStep = step
@@ -111,6 +145,14 @@ class SettingsItemView @JvmOverloads constructor(
         val isCenter = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
         if (isCenter && event.repeatCount == 0) {
             performClick()
+            return true
+        }
+        val sideways = when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> -1
+            KeyEvent.KEYCODE_DPAD_RIGHT -> 1
+            else -> 0
+        }
+        if (sideways != 0 && nudgeSlider(sideways)) {
             return true
         }
         val step = onStep

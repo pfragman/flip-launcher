@@ -8,7 +8,6 @@ import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.ui.SettingsItemView
 import com.pfragman.fliplauncher.ui.WallpaperSourcePicker
-import com.pfragman.fliplauncher.wallpaper.WallpaperDim
 import com.pfragman.fliplauncher.wallpaper.WallpaperFit
 import com.pfragman.fliplauncher.wallpaper.WallpaperFolderScanner
 import com.pfragman.fliplauncher.wallpaper.WallpaperOptions
@@ -47,7 +46,9 @@ class WallpaperSettingsSection(
         orderRow.setOnStep { direction -> updateOptions { it.copy(order = stepped(it.order, direction) { order -> order.next() }) } }
         nextRow.setOnClickListener { showNextPicture() }
         fitRow.setOnStep { direction -> updateOptions { it.copy(fit = stepped(it.fit, direction) { fit -> fit.next() }) } }
-        dimRow.setOnStep { direction -> updateOptions { it.copy(dim = stepped(it.dim, direction) { dim -> dim.next() }) } }
+        dimRow.setSlider(0, WallpaperOptions.MAX_DIM_PERCENT, WallpaperOptions.DIM_STEP_PERCENT) { percent ->
+            updateOptions { it.copy(dimPercent = percent) }
+        }
     }
 
     override fun firstRow(): View = imageRow
@@ -82,7 +83,7 @@ class WallpaperSettingsSection(
         intervalRow.setValue(intervalLabel(options.intervalMinutes))
         orderRow.setValue(context.getString(orderLabel(options.order)))
         fitRow.setValue(context.getString(fitLabel(options.fit)))
-        dimRow.setValue(context.getString(dimLabel(options.dim)))
+        dimRow.setSliderValue(options.dimPercent)
 
         // Rotation only means something for a folder, and the look only for a picture.
         listOf(rotationSeparator, intervalRow, orderRow, nextRow).forEach { it.visibility = visibleWhen(isFolder) }
@@ -129,13 +130,6 @@ class WallpaperSettingsSection(
     private fun fitLabel(fit: WallpaperFit): Int = when (fit) {
         WallpaperFit.FILL -> R.string.settings_wallpaper_fit_fill
         WallpaperFit.FIT -> R.string.settings_wallpaper_fit_whole
-    }
-
-    private fun dimLabel(dim: WallpaperDim): Int = when (dim) {
-        WallpaperDim.OFF -> R.string.settings_off
-        WallpaperDim.LIGHT -> R.string.settings_dim_light
-        WallpaperDim.MEDIUM -> R.string.settings_dim_medium
-        WallpaperDim.STRONG -> R.string.settings_dim_strong
     }
 
     private fun visibleWhen(visible: Boolean): Int = if (visible) View.VISIBLE else View.GONE
