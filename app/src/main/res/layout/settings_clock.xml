@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/section_clock"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+        <com.pfragman.fliplauncher.ui.ClockView
+            android:id="@+id/setting_clock_preview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="8dp"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/wallpaper_preview_frame"
+            android:paddingVertical="10dp" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_clock_enabled"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_clock_enabled_title" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_clock_size"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_clock_size_title" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_clock_format"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_clock_format_title" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_clock_date"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_clock_date_title" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_clock_font"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_clock_font_title" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_clock_font_file"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_clock_font_file_title" />
+
+</LinearLayout>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Like a phone's pulled-down shade: round icon tiles on top, the notifications below. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/quick_toggles_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingTop="12dp">
+
+    <LinearLayout
+        android:id="@+id/quick_tiles"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="horizontal">
+
+            <com.pfragman.fliplauncher.ui.QuickTileView
+                android:id="@+id/tile_wifi"
+                style="@style/QuickTile"
+                android:contentDescription="@string/quick_tile_wifi"
+                android:src="@drawable/ic_qs_wifi" />
+
+            <com.pfragman.fliplauncher.ui.QuickTileView
+                android:id="@+id/tile_bluetooth"
+                style="@style/QuickTile"
+                android:contentDescription="@string/quick_tile_bluetooth"
+                android:src="@drawable/ic_qs_bluetooth" />
+
+            <com.pfragman.fliplauncher.ui.QuickTileView
+                android:id="@+id/tile_hotspot"
+                style="@style/QuickTile"
+                android:contentDescription="@string/quick_tile_hotspot"
+                android:src="@drawable/ic_qs_wifi_tethering" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="horizontal">
+
+            <com.pfragman.fliplauncher.ui.QuickTileView
+                android:id="@+id/tile_sound"
+                style="@style/QuickTile"
+                android:contentDescription="@string/quick_tile_sound"
+                android:src="@drawable/ic_qs_volume_up" />
+
+            <com.pfragman.fliplauncher.ui.QuickTileView
+                android:id="@+id/tile_dnd"
+                style="@style/QuickTile"
+                android:contentDescription="@string/quick_tile_dnd"
+                android:src="@drawable/ic_qs_do_not_disturb_on" />
+
+            <com.pfragman.fliplauncher.ui.QuickTileView
+                android:id="@+id/tile_timer"
+                style="@style/QuickTile"
+                android:contentDescription="@string/quick_tile_timer"
+                android:src="@drawable/ic_qs_timer" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <com.pfragman.fliplauncher.ui.DpadScrollView
+        android:id="@+id/notification_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="8dp"
+        android:fillViewport="true"
+        android:focusable="false"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/notification_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="8dp"
+            android:paddingBottom="12dp" />
+
+    </com.pfragman.fliplauncher.ui.DpadScrollView>
+
+</LinearLayout>

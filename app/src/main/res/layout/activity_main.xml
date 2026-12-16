@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- The dim and the dark scrim of pages other than home are drawn as this view's foreground. -->
+    <ImageView
+        android:id="@+id/wallpaper_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <LinearLayout
+        android:id="@+id/content_column"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/page_container"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Shown on every page except home, like the stock launcher's soft-key bar. -->
+        <com.pfragman.fliplauncher.ui.SoftKeyBar
+            android:id="@+id/soft_key_bar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/soft_key_bar_height"
+            android:visibility="gone" />
+    </LinearLayout>
+
+</FrameLayout>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/section_wallpaper"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+        <TextView
+            style="@style/SettingsHint"
+            android:layout_marginBottom="6dp"
+            android:text="@string/settings_wallpaper_hint" />
+
+        <ImageView
+            android:id="@+id/setting_wallpaper_preview"
+            android:layout_width="81dp"
+            android:layout_height="144dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/wallpaper_preview_frame"
+            android:contentDescription="@string/settings_wallpaper_preview"
+            android:padding="2dp"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_wallpaper_image"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_wallpaper_image_title" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_wallpaper_folder"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_wallpaper_folder_title" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_wallpaper_clear"
+            style="@style/SettingsRow"
+            android:visibility="gone"
+            app:settingTitle="@string/settings_wallpaper_clear_title" />
+
+        <TextView
+            style="@style/SettingsSectionHeader"
+            android:text="@string/settings_wallpaper_rotation_header" />
+
+        <TextView
+            android:id="@+id/setting_wallpaper_rotation_hint"
+            style="@style/SettingsHint"
+            android:layout_marginBottom="2dp"
+            android:text="@string/settings_wallpaper_rotation_hint" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_wallpaper_interval"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_wallpaper_interval_title" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_wallpaper_order"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_wallpaper_order_title" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_wallpaper_next"
+            style="@style/SettingsRow"
+            android:visibility="gone"
+            app:settingTitle="@string/settings_wallpaper_next_title" />
+
+        <TextView
+            android:id="@+id/setting_wallpaper_look_header"
+            style="@style/SettingsSectionHeader"
+            android:text="@string/settings_wallpaper_look_header"
+            android:visibility="gone" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_wallpaper_fit"
+            style="@style/SettingsRow"
+            android:visibility="gone"
+            app:settingTitle="@string/settings_wallpaper_fit_title" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_wallpaper_dim"
+            style="@style/SettingsRow"
+            android:visibility="gone"
+            app:settingTitle="@string/settings_wallpaper_dim_title" />
+
+</LinearLayout>

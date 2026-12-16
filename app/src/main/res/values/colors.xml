@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="launcher_bg">#101418</color>
+    <color name="launcher_text_primary">#F2F5F7</color>
+    <color name="launcher_text_secondary">#BAC4CC</color>
+    <color name="launcher_accent">#6EA8D7</color>
+    <color name="page_scrim">#BF000000</color>
+    <color name="favorite_star">#FFD54F</color>
+    <!-- Measured from the stock launcher's soft-key bar. -->
+    <color name="soft_key_bar">#5F696D</color>
+</resources>

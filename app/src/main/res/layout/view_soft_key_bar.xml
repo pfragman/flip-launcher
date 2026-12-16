@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <TextView
+        android:id="@+id/soft_key_left"
+        style="@style/SoftKeyLabel" />
+
+    <View style="@style/SoftKeyDivider" />
+
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+
+        <View
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:background="@android:color/white" />
+    </FrameLayout>
+
+    <View style="@style/SoftKeyDivider" />
+
+    <TextView
+        android:id="@+id/soft_key_right"
+        style="@style/SoftKeyLabel" />
+
+</merge>

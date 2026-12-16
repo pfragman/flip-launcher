@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/section_keys"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+        <TextView
+            style="@style/SettingsHint"
+            android:layout_marginBottom="6dp"
+            android:text="@string/settings_keys_hint" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_key_left"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_key_left_title" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_key_right"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_key_right_title" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_key_center"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_key_center_title" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/setting_keys_reset"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_keys_reset_title" />
+
+</LinearLayout>

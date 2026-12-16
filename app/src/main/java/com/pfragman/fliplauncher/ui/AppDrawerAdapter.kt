@@ -1,0 +1,93 @@
+package com.pfragman.fliplauncher.ui
+
+import android.view.KeyEvent
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.data.LaunchableApp
+
+/** Rows of the app list; key handling beyond launch is delegated to [Callbacks]. */
+class AppDrawerAdapter(
+    private val callbacks: Callbacks
+) : ListAdapter<LaunchableApp, AppDrawerAdapter.AppViewHolder>(DiffCallback) {
+
+    interface Callbacks {
+        fun onAppSelected(app: LaunchableApp)
+
+        /** Keys a row does not handle itself (RIGHT to the rail, letter jumps); true when consumed. */
+        fun onCellKey(position: Int, keyCode: Int): Boolean
+    }
+
+    private var showIcons: Boolean = true
+
+    fun updateShowIcons(enabled: Boolean) {
+        if (enabled == showIcons) {
+            return
+        }
+        showIcons = enabled
+        notifyDataSetChanged()
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AppViewHolder {
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_app_row, parent, false)
+        return AppViewHolder(view, callbacks)
+    }
+
+    override fun onBindViewHolder(holder: AppViewHolder, position: Int) {
+        val app = getItem(position)
+        holder.bind(app, showIcons = showIcons)
+    }
+
+    class AppViewHolder(
+        itemView: View,
+        private val callbacks: Callbacks
+    ) : RecyclerView.ViewHolder(itemView) {
+        private val iconSize = itemView.resources.getDimensionPixelSize(R.dimen.list_icon_size)
+        private val iconView: ImageView = itemView.findViewById(R.id.app_icon)
+        private val nameView: TextView = itemView.findViewById(R.id.app_name)
+        private var currentApp: LaunchableApp? = null
+
+        init {
+            itemView.setOnClickListener { currentApp?.let(callbacks::onAppSelected) }
+            itemView.setOnKeyListener(::handleKey)
+        }
+
+        fun bind(item: LaunchableApp, showIcons: Boolean) {
+            currentApp = item
+            nameView.text = item.label
+            iconView.visibility = if (showIcons) View.VISIBLE else View.GONE
+            if (showIcons) {
+                iconView.setImageBitmap(AppIconCache.get(itemView.context, item, iconSize))
+            }
+        }
+
+        private fun handleKey(view: View, keyCode: Int, event: KeyEvent): Boolean {
+            if (event.action != KeyEvent.ACTION_DOWN) {
+                return false
+            }
+            if (currentApp == null) {
+                return false
+            }
+            return when (keyCode) {
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> view.performClick()
+                else -> callbacks.onCellKey(bindingAdapterPosition, keyCode)
+            }
+        }
+    }
+
+    private object DiffCallback : DiffUtil.ItemCallback<LaunchableApp>() {
+        override fun areItemsTheSame(oldItem: LaunchableApp, newItem: LaunchableApp): Boolean {
+            return oldItem.packageName == newItem.packageName && oldItem.className == newItem.className
+        }
+
+        override fun areContentsTheSame(oldItem: LaunchableApp, newItem: LaunchableApp): Boolean {
+            return oldItem == newItem
+        }
+    }
+}

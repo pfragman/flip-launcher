@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Soft dark gradient: cooler at the top, near-black at the bottom. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:startColor="#1C2633"
+        android:centerColor="#121920"
+        android:endColor="#0A0D11"
+        android:type="linear" />
+</shape>

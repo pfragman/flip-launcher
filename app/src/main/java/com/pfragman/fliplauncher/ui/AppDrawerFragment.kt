@@ -1,0 +1,183 @@
+package com.pfragman.fliplauncher.ui
+
+import android.os.Bundle
+import android.view.KeyEvent
+import android.view.View
+import android.widget.TextView
+import android.widget.Toast
+import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.pfragman.fliplauncher.MainActivity
+import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.data.AppLauncher
+import com.pfragman.fliplauncher.data.AppRepository
+import com.pfragman.fliplauncher.data.FavoritesRepository
+import com.pfragman.fliplauncher.data.LaunchableApp
+import com.pfragman.fliplauncher.data.SettingsRepository
+
+/**
+ * All apps as a list over the dimmed wallpaper, with a letter rail on the right that lists only
+ * letters some app starts with. RIGHT goes to the rail, LEFT from the rail comes back,
+ * LEFT from the list returns home. 2-9 jump by letter. Left soft key: View options.
+ * Opened from a favorites cell, center puts the app into that cell instead of launching it,
+ * the right soft key empties the cell and the left one cancels.
+ */
+class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapter.Callbacks,
+    SoftKeyPage, PageNavigationHandler {
+    private val appRepository = AppRepository()
+    private val appAdapter = AppDrawerAdapter(this)
+    private val railAdapter = AlphabetRailAdapter(
+        onEntrySelected = ::applySection,
+        onMoveLeftRequested = ::moveFocusToAppList
+    )
+    private val favoritesRepository by lazy { FavoritesRepository(requireContext()) }
+    private lateinit var settingsRepository: SettingsRepository
+    private lateinit var appList: RecyclerView
+    private lateinit var alphabetRail: RecyclerView
+    private lateinit var emptyText: TextView
+    private var allApps: List<LaunchableApp> = emptyList()
+    private var sections: List<AppSection> = emptyList()
+    private var currentSection: AppSection = AppSection.All
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        settingsRepository = SettingsRepository(requireContext())
+        appList = view.findViewById(R.id.app_list)
+        alphabetRail = view.findViewById(R.id.alphabet_rail)
+        emptyText = view.findViewById(R.id.empty_text)
+        appList.layoutManager = LinearLayoutManager(requireContext())
+        appList.adapter = appAdapter
+        alphabetRail.layoutManager = LinearLayoutManager(requireContext())
+        alphabetRail.adapter = railAdapter
+        loadApps()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::settingsRepository.isInitialized) {
+            appAdapter.updateShowIcons(settingsRepository.getAppDrawerShowIcons())
+        }
+    }
+
+    private fun loadApps() {
+        allApps = appRepository.getLaunchableApps(requireContext())
+        appAdapter.updateShowIcons(settingsRepository.getAppDrawerShowIcons())
+        sections = AlphabetSections.sectionsFor(allApps.map { it.label })
+        railAdapter.submitList(sections)
+
+        val hasApps = allApps.isNotEmpty()
+        appList.visibility = if (hasApps) View.VISIBLE else View.GONE
+        alphabetRail.visibility = if (hasApps) View.VISIBLE else View.GONE
+        emptyText.visibility = if (hasApps) View.GONE else View.VISIBLE
+        currentSection = AppSection.All
+        appAdapter.submitList(allApps) { focusAppAt(0) }
+        if (settingsRepository.getAppDrawerShowIcons()) {
+            AppIconCache.prefetch(requireContext(), allApps, resources.getDimensionPixelSize(R.dimen.list_icon_size))
+        }
+    }
+
+    private fun applySection(section: AppSection) {
+        currentSection = section
+        appAdapter.submitList(allApps.filter { AlphabetSections.matches(it.label, section) })
+    }
+
+    override fun onAppSelected(app: LaunchableApp) {
+        val slot = launcher()?.favoritePickSlot
+        if (slot != null) {
+            favoritesRepository.setSlot(slot, app.componentKey)
+            Toast.makeText(requireContext(), getString(R.string.favorite_added, app.label), Toast.LENGTH_SHORT).show()
+            launcher()?.endFavoritePick()
+            return
+        }
+        if (!AppLauncher.launch(requireContext(), app)) {
+            Toast.makeText(requireContext(), R.string.error_app_launch_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun softKeys(): SoftKeys {
+        if (!isAdded) {
+            return SoftKeys()
+        }
+        val slot = launcher()?.favoritePickSlot ?: return SoftKeys(left = getString(R.string.soft_key_view))
+        val canEmpty = favoritesRepository.getSlots().getOrNull(slot) != null
+        return SoftKeys(left = getString(R.string.soft_key_cancel), right = if (canEmpty) getString(R.string.soft_key_remove) else null)
+    }
+
+    override fun onSoftKey(key: SoftKey): Boolean {
+        val slot = launcher()?.favoritePickSlot
+        if (slot == null) {
+            if (key == SoftKey.LEFT) openPageSettings()
+            return key == SoftKey.LEFT
+        }
+        if (key == SoftKey.RIGHT) {
+            if (favoritesRepository.getSlots().getOrNull(slot) == null) {
+                return false
+            }
+            favoritesRepository.setSlot(slot, null)
+        }
+        launcher()?.endFavoritePick()
+        return true
+    }
+
+    /** BACK while picking a favorite returns to the favorites grid instead of home. */
+    override fun handleBack(): Boolean {
+        if (launcher()?.favoritePickSlot == null) {
+            return false
+        }
+        launcher()?.endFavoritePick()
+        return true
+    }
+
+    private fun openPageSettings() {
+        val show = PageSettingsDialog.Entry(
+            title = getString(R.string.page_setting_show),
+            value = { getString(if (settingsRepository.getAppDrawerShowIcons()) R.string.settings_mode_icons else R.string.settings_mode_text_only) },
+            onSelect = { settingsRepository.setAppDrawerShowIcons(!settingsRepository.getAppDrawerShowIcons()) }
+        )
+        PageSettingsDialog(requireContext(), getString(R.string.page_settings_app_list), listOf(show)) {
+            appAdapter.updateShowIcons(settingsRepository.getAppDrawerShowIcons())
+        }.show()
+    }
+
+    private fun launcher(): MainActivity? = activity as? MainActivity
+
+    override fun onCellKey(position: Int, keyCode: Int): Boolean {
+        if (position == RecyclerView.NO_POSITION) {
+            return false
+        }
+        if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            return moveFocusToAlphabetRail()
+        }
+        val letters = KeypadJump.lettersForKey(keyCode) ?: return false
+        val labels = appAdapter.currentList.map { it.label }
+        KeypadJump.nextMatch(labels, position, letters)?.let(::focusAppAt)
+        return true
+    }
+
+    private fun moveFocusToAlphabetRail(): Boolean {
+        val index = sections.indexOf(currentSection).coerceAtLeast(0)
+        return focusChild(alphabetRail, index)
+    }
+
+    private fun moveFocusToAppList(): Boolean {
+        val layoutManager = appList.layoutManager as LinearLayoutManager
+        val firstVisible = layoutManager.findFirstVisibleItemPosition().coerceAtLeast(0)
+        return focusAppAt(firstVisible)
+    }
+
+    private fun focusAppAt(position: Int): Boolean {
+        if (position !in 0 until appAdapter.itemCount) {
+            return false
+        }
+        return focusChild(appList, position)
+    }
+
+    /** Focuses a row, scrolling it into view first when it is not laid out yet. */
+    private fun focusChild(list: RecyclerView, position: Int): Boolean {
+        list.findViewHolderForAdapterPosition(position)?.itemView?.let { return it.requestFocus() }
+        list.scrollToPosition(position)
+        list.post { list.findViewHolderForAdapterPosition(position)?.itemView?.requestFocus() }
+        return true
+    }
+}
