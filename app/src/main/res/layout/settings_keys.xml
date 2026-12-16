@@ -7,29 +7,28 @@
     android:orientation="vertical"
     android:visibility="gone">
 
-        <TextView
-            style="@style/SettingsHint"
-            android:layout_marginBottom="6dp"
-            android:text="@string/settings_keys_hint" />
+    <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_key_left"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_keys"
+        app:settingTitle="@string/settings_key_left_title" />
 
-        <com.pfragman.fliplauncher.ui.SettingRowView
-            android:id="@+id/setting_key_left"
-            style="@style/SettingsRow"
-            app:settingTitle="@string/settings_key_left_title" />
+    <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_key_right"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_keys"
+        app:settingTitle="@string/settings_key_right_title" />
 
-        <com.pfragman.fliplauncher.ui.SettingRowView
-            android:id="@+id/setting_key_right"
-            style="@style/SettingsRow"
-            app:settingTitle="@string/settings_key_right_title" />
+    <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_key_center"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_key_center"
+        app:settingTitle="@string/settings_key_center_title" />
 
-        <com.pfragman.fliplauncher.ui.SettingRowView
-            android:id="@+id/setting_key_center"
-            style="@style/SettingsRow"
-            app:settingTitle="@string/settings_key_center_title" />
-
-        <com.pfragman.fliplauncher.ui.SettingRowView
-            android:id="@+id/setting_keys_reset"
-            style="@style/SettingsRow"
-            app:settingTitle="@string/settings_keys_reset_title" />
+    <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_keys_reset"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_keys_reset"
+        app:settingTitle="@string/settings_keys_reset_title" />
 
 </LinearLayout>

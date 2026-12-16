@@ -25,7 +25,7 @@ object LauncherUiAssertions {
     }
 
     fun assertSettingsPageVisible() {
-        onView(withId(R.id.page_title)).check(matches(withText(R.string.page_settings)))
-        onView(withId(R.id.page_title)).check(matches(isDisplayed()))
+        // The title bar names the open section, so the bar itself is what marks the page.
+        onView(withId(R.id.settings_title_bar)).check(matches(isDisplayed()))
     }
 }

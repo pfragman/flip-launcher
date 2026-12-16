@@ -7,9 +7,10 @@
     android:orientation="vertical"
     android:visibility="gone">
 
-        <com.pfragman.fliplauncher.ui.SettingRowView
-            android:id="@+id/setting_notification_access"
-            style="@style/SettingsRow"
-            app:settingTitle="@string/settings_notification_access_title" />
+    <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_notification_access"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_notification_access"
+        app:settingTitle="@string/settings_notification_access_title" />
 
 </LinearLayout>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The beige selection bar of a SerenityOS menu. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:endColor="#C4B3A5"
+        android:startColor="#E8DDD2" />
+    <stroke
+        android:width="1dp"
+        android:color="#5A4A40" />
+</shape>

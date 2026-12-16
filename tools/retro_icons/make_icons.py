@@ -386,6 +386,35 @@ def trash(c):
     c.part(lambda l: (l.rect(5, 6, 26, 8, "S"), l.hl(5, 26, 6, "W"), l.hl(5, 26, 8, "G")))
 
 
+def icons(c):
+    """Four tiny icons in a square: what the Icons settings are about."""
+    def mini_folder(l):
+        l.rect(3, 4, 7, 5, "y"), l.rect(3, 6, 14, 13, "Y"), l.hl(3, 14, 6, "C"), l.hl(3, 14, 13, "y")
+
+    def mini_page(l):
+        l.rect(18, 3, 27, 14, "W"), l.rect(25, 3, 27, 5, "S")
+        l.hl(20, 23, 6, "b"), l.hl(20, 25, 8, "G"), l.hl(20, 25, 10, "G"), l.hl(20, 25, 12, "G")
+
+    def mini_globe(l):
+        l.ellipse(8.5, 23, 5.5, 5.5, "b")
+        l.rect(6, 19, 8, 22, "e"), l.rect(10, 23, 12, 26, "e"), l.px(5, 21, "i"), l.px(6, 25, "N")
+
+    def mini_heart(l):
+        l.art(17, 18, [
+            "..RR...RR..",
+            ".RRRR.RRRR.",
+            "RRpRRRRRRRR",
+            "RRpRRRRRRRR",
+            "RRRRRRRRRRm",
+            ".RRRRRRRRm.",
+            "..RRRRRRm..",
+            "...RRRRm...",
+            "....RRm....",
+            ".....m.....",
+        ])
+    c.part(mini_folder), c.part(mini_page), c.part(mini_globe), c.part(mini_heart)
+
+
 def tile(c):
     """The raised grey button the "Retro buttons" pack puts behind every icon."""
     c.rect(0, 0, 31, 31, "K"), c.rect(0, 0, 30, 30, "W"), c.rect(1, 1, 30, 30, "G")
@@ -400,7 +429,7 @@ ICONS = {
     "notepad": notepad, "music": music, "radio": radio, "microphone": microphone,
     "weather": weather, "package": package, "key": key, "lock": lock, "keyboard": keyboard,
     "picture": picture, "alert": alert, "network": network, "bus": bus, "computer": computer,
-    "trash": trash,
+    "trash": trash, "icons": icons,
 }
 
 

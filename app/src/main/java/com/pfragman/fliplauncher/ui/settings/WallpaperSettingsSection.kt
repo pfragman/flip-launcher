@@ -3,11 +3,9 @@ package com.pfragman.fliplauncher.ui.settings
 import android.os.Handler
 import android.os.Looper
 import android.view.View
-import android.widget.ImageView
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
-import com.pfragman.fliplauncher.ui.SettingRowView
-import com.pfragman.fliplauncher.ui.WallpaperPreviewBinder
+import com.pfragman.fliplauncher.ui.SettingsItemView
 import com.pfragman.fliplauncher.ui.WallpaperSourcePicker
 import com.pfragman.fliplauncher.wallpaper.WallpaperDim
 import com.pfragman.fliplauncher.wallpaper.WallpaperFit
@@ -27,44 +25,37 @@ class WallpaperSettingsSection(
     private val labeler = WallpaperSourceLabeler(context)
     private val scanner = WallpaperFolderScanner(context.contentResolver)
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val preview = WallpaperPreviewBinder(
-        root.findViewById<ImageView>(R.id.setting_wallpaper_preview).apply { clipToOutline = true },
-        settings
-    )
-
-    private val imageRow: SettingRowView = root.findViewById(R.id.setting_wallpaper_image)
-    private val folderRow: SettingRowView = root.findViewById(R.id.setting_wallpaper_folder)
-    private val clearRow: SettingRowView = root.findViewById(R.id.setting_wallpaper_clear)
-    private val rotationHint: View = root.findViewById(R.id.setting_wallpaper_rotation_hint)
-    private val intervalRow: SettingRowView = root.findViewById(R.id.setting_wallpaper_interval)
-    private val orderRow: SettingRowView = root.findViewById(R.id.setting_wallpaper_order)
-    private val nextRow: SettingRowView = root.findViewById(R.id.setting_wallpaper_next)
-    private val lookHeader: View = root.findViewById(R.id.setting_wallpaper_look_header)
-    private val fitRow: SettingRowView = root.findViewById(R.id.setting_wallpaper_fit)
-    private val dimRow: SettingRowView = root.findViewById(R.id.setting_wallpaper_dim)
+    private val imageRow: SettingsItemView = root.findViewById(R.id.setting_wallpaper_image)
+    private val folderRow: SettingsItemView = root.findViewById(R.id.setting_wallpaper_folder)
+    private val clearRow: SettingsItemView = root.findViewById(R.id.setting_wallpaper_clear)
+    private val rotationSeparator: View = root.findViewById(R.id.setting_wallpaper_rotation_separator)
+    private val intervalRow: SettingsItemView = root.findViewById(R.id.setting_wallpaper_interval)
+    private val orderRow: SettingsItemView = root.findViewById(R.id.setting_wallpaper_order)
+    private val nextRow: SettingsItemView = root.findViewById(R.id.setting_wallpaper_next)
+    private val lookSeparator: View = root.findViewById(R.id.setting_wallpaper_look_separator)
+    private val fitRow: SettingsItemView = root.findViewById(R.id.setting_wallpaper_fit)
+    private val dimRow: SettingsItemView = root.findViewById(R.id.setting_wallpaper_dim)
 
     init {
         imageRow.setOnClickListener { picker.pickImage() }
         folderRow.setOnClickListener { picker.pickFolder() }
         clearRow.setOnClickListener { picker.clear() }
-        intervalRow.setOnClickListener { updateOptions { it.copy(intervalMinutes = WallpaperOptions.nextInterval(it.intervalMinutes)) } }
-        orderRow.setOnClickListener { updateOptions { it.copy(order = it.order.next()) } }
+        intervalRow.setOnStep { direction ->
+            updateOptions { it.copy(intervalMinutes = stepped(it.intervalMinutes, direction, WallpaperOptions::nextInterval)) }
+        }
+        orderRow.setOnStep { direction -> updateOptions { it.copy(order = stepped(it.order, direction) { order -> order.next() }) } }
         nextRow.setOnClickListener { showNextPicture() }
-        fitRow.setOnClickListener { updateOptions { it.copy(fit = it.fit.next()) } }
-        dimRow.setOnClickListener { updateOptions { it.copy(dim = it.dim.next()) } }
+        fitRow.setOnStep { direction -> updateOptions { it.copy(fit = stepped(it.fit, direction) { fit -> fit.next() }) } }
+        dimRow.setOnStep { direction -> updateOptions { it.copy(dim = stepped(it.dim, direction) { dim -> dim.next() }) } }
     }
 
     override fun firstRow(): View = imageRow
 
-    override fun summary(): String = when (val source = settings.getWallpaperSource()) {
-        WallpaperSource.None -> context.getString(R.string.settings_wallpaper_summary_none)
-        is WallpaperSource.SingleImage -> context.getString(R.string.settings_wallpaper_summary_image, labeler.imageName(source.uri))
-        is WallpaperSource.Folder -> context.getString(
-            R.string.settings_wallpaper_summary_folder,
-            labeler.folderName(source),
-            intervalLabel(settings.getWallpaperOptions().intervalMinutes)
-        )
-    }
+    override fun summary(): String = when (settings.getWallpaperSource()) {
+        WallpaperSource.None -> R.string.settings_wallpaper_summary_none
+        is WallpaperSource.SingleImage -> R.string.settings_wallpaper_summary_image
+        is WallpaperSource.Folder -> R.string.settings_wallpaper_summary_folder
+    }.let(context::getString)
 
     override fun render() {
         val source = settings.getWallpaperSource()
@@ -78,13 +69,9 @@ class WallpaperSettingsSection(
         val imageName = (source as? WallpaperSource.SingleImage)?.let { labeler.imageName(it.uri) }
         val folderName = (source as? WallpaperSource.Folder)?.let { labeler.folderName(it) }
 
-        imageRow.setValue(imageName?.let(::inUse) ?: notSet)
-        folderRow.setValue(folderName?.let(::inUse) ?: notSet)
+        imageRow.setValue(imageName ?: notSet)
+        folderRow.setValue(folderName ?: notSet)
         clearRow.visibility = visibleWhen(source != WallpaperSource.None)
-
-        preview.bind(source, settings.getWallpaperOptions()) { count ->
-            folderName?.let { folderRow.setValue(inUse(context.getString(R.string.settings_wallpaper_folder_count, it, count))) }
-        }
     }
 
     private fun renderOptions(source: WallpaperSource, options: WallpaperOptions) {
@@ -96,9 +83,9 @@ class WallpaperSettingsSection(
         fitRow.setValue(context.getString(fitLabel(options.fit)))
         dimRow.setValue(context.getString(dimLabel(options.dim)))
 
-        rotationHint.visibility = visibleWhen(!isFolder)
-        nextRow.visibility = visibleWhen(isFolder)
-        listOf(lookHeader, fitRow, dimRow).forEach { it.visibility = visibleWhen(hasPicture) }
+        // Rotation only means something for a folder, and the look only for a picture.
+        listOf(rotationSeparator, intervalRow, orderRow, nextRow).forEach { it.visibility = visibleWhen(isFolder) }
+        listOf(lookSeparator, fitRow, dimRow).forEach { it.visibility = visibleWhen(hasPicture) }
     }
 
     private fun updateOptions(change: (WallpaperOptions) -> WallpaperOptions) {
@@ -137,8 +124,6 @@ class WallpaperSettingsSection(
         WallpaperDim.MEDIUM -> R.string.settings_dim_medium
         WallpaperDim.STRONG -> R.string.settings_dim_strong
     }
-
-    private fun inUse(name: String): String = context.getString(R.string.settings_wallpaper_in_use, name)
 
     private fun visibleWhen(visible: Boolean): Int = if (visible) View.VISIBLE else View.GONE
 }

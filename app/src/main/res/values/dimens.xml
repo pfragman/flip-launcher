@@ -12,4 +12,5 @@
     <dimen name="icon_picker_cell_height">54dp</dimen>
     <dimen name="icon_picker_icon_size">40dp</dimen>
     <dimen name="icon_picker_grid_height">216dp</dimen>
+    <dimen name="settings_title_icon_size">16dp</dimen>
 </resources>

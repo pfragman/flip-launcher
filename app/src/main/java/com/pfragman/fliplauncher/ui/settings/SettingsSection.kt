@@ -8,13 +8,34 @@ import com.pfragman.fliplauncher.R
 interface SettingsSection {
     val root: View
 
-    /** Short line shown under this section's entry in the top menu. */
+    /** A word or two shown next to this section's entry in the top menu. */
     fun summary(): String
 
     fun render()
 
     fun firstRow(): View
 }
+
+/**
+ * The value after [current] for [direction] 1, the one before it for -1, in a cycle that only
+ * knows how to go forward: going back walks forward until the next step would be [current].
+ */
+internal fun <T> stepped(current: T, direction: Int, next: (T) -> T): T {
+    if (direction >= 0) {
+        return next(current)
+    }
+    var candidate = current
+    repeat(MAX_CYCLE) {
+        val following = next(candidate)
+        if (following == current) {
+            return candidate
+        }
+        candidate = following
+    }
+    return current
+}
+
+private const val MAX_CYCLE = 64
 
 internal fun Context.onOff(enabled: Boolean): String {
     return getString(if (enabled) R.string.settings_on else R.string.settings_off)

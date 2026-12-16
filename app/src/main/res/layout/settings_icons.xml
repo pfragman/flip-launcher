@@ -7,24 +7,22 @@
     android:orientation="vertical"
     android:visibility="gone">
 
-        <TextView
-            style="@style/SettingsHint"
-            android:layout_marginBottom="6dp"
-            android:text="@string/settings_icons_hint" />
+    <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_icon_pack"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_icon_pack"
+        app:settingTitle="@string/settings_icon_pack_title" />
 
-        <com.pfragman.fliplauncher.ui.SettingRowView
-            android:id="@+id/setting_icon_pack"
-            style="@style/SettingsRow"
-            app:settingTitle="@string/settings_icon_pack_title" />
+    <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_icon_shape"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_icon_shape"
+        app:settingTitle="@string/settings_icon_shape_title" />
 
-        <com.pfragman.fliplauncher.ui.SettingRowView
-            android:id="@+id/setting_icon_shape"
-            style="@style/SettingsRow"
-            app:settingTitle="@string/settings_icon_shape_title" />
-
-        <com.pfragman.fliplauncher.ui.SettingRowView
-            android:id="@+id/setting_icon_reset"
-            style="@style/SettingsRow"
-            app:settingTitle="@string/settings_icon_reset_title" />
+    <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_icon_reset"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_icon_reset"
+        app:settingTitle="@string/settings_icon_reset_title" />
 
 </LinearLayout>

@@ -6,7 +6,7 @@ import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.ui.KeyNames
-import com.pfragman.fliplauncher.ui.SettingRowView
+import com.pfragman.fliplauncher.ui.SettingsItemView
 import com.pfragman.fliplauncher.ui.SoftKeyMap
 
 /** Lets the user teach the launcher which keys are the soft keys and the center key. */
@@ -15,10 +15,10 @@ class KeysSettingsSection(
     private val settings: SettingsRepository
 ) : SettingsSection {
     private val context = root.context
-    private val leftRow: SettingRowView = root.findViewById(R.id.setting_key_left)
-    private val rightRow: SettingRowView = root.findViewById(R.id.setting_key_right)
-    private val centerRow: SettingRowView = root.findViewById(R.id.setting_key_center)
-    private val resetRow: SettingRowView = root.findViewById(R.id.setting_keys_reset)
+    private val leftRow: SettingsItemView = root.findViewById(R.id.setting_key_left)
+    private val rightRow: SettingsItemView = root.findViewById(R.id.setting_key_right)
+    private val centerRow: SettingsItemView = root.findViewById(R.id.setting_key_center)
+    private val resetRow: SettingsItemView = root.findViewById(R.id.setting_keys_reset)
 
     init {
         leftRow.setOnClickListener { capture(leftRow) { map, code -> map.copy(left = code) } }
@@ -43,11 +43,11 @@ class KeysSettingsSection(
     }
 
     private fun label(chosen: Int?, default: Int): String {
-        return chosen?.let(KeyNames::of) ?: context.getString(R.string.settings_key_default, KeyNames.of(default))
+        return KeyNames.of(chosen ?: default)
     }
 
     /** The next key pressed anywhere becomes this row's key; Back leaves the row as it was. */
-    private fun capture(row: SettingRowView, assign: (SoftKeyMap, Int) -> SoftKeyMap) {
+    private fun capture(row: SettingsItemView, assign: (SoftKeyMap, Int) -> SoftKeyMap) {
         val activity = context as? MainActivity ?: return
         row.setValue(context.getString(R.string.settings_key_press))
         activity.captureNextKey { code ->

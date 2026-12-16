@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sunken white box: black outline, grey shade on the top and left. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="#000000" /></item>
+    <item android:bottom="1dp" android:left="1dp" android:right="1dp" android:top="1dp"><color android:color="#808080" /></item>
+    <item android:bottom="1dp" android:left="2dp" android:right="1dp" android:top="2dp"><color android:color="#FFFFFF" /></item>
+</layer-list>

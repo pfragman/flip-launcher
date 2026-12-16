@@ -9,7 +9,7 @@ import com.pfragman.fliplauncher.clock.TimeFormat
 import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.ui.ClockFontPicker
 import com.pfragman.fliplauncher.ui.ClockView
-import com.pfragman.fliplauncher.ui.SettingRowView
+import com.pfragman.fliplauncher.ui.SettingsItemView
 
 class ClockSettingsSection(
     override val root: View,
@@ -18,41 +18,37 @@ class ClockSettingsSection(
 ) : SettingsSection {
     private val context = root.context
     private val preview: ClockView = root.findViewById(R.id.setting_clock_preview)
-    private val enabledRow: SettingRowView = root.findViewById(R.id.setting_clock_enabled)
-    private val sizeRow: SettingRowView = root.findViewById(R.id.setting_clock_size)
-    private val formatRow: SettingRowView = root.findViewById(R.id.setting_clock_format)
-    private val dateRow: SettingRowView = root.findViewById(R.id.setting_clock_date)
-    private val fontRow: SettingRowView = root.findViewById(R.id.setting_clock_font)
-    private val fontFileRow: SettingRowView = root.findViewById(R.id.setting_clock_font_file)
+    private val enabledRow: SettingsItemView = root.findViewById(R.id.setting_clock_enabled)
+    private val sizeRow: SettingsItemView = root.findViewById(R.id.setting_clock_size)
+    private val formatRow: SettingsItemView = root.findViewById(R.id.setting_clock_format)
+    private val dateRow: SettingsItemView = root.findViewById(R.id.setting_clock_date)
+    private val fontRow: SettingsItemView = root.findViewById(R.id.setting_clock_font)
+    private val fontFileRow: SettingsItemView = root.findViewById(R.id.setting_clock_font_file)
 
     init {
         enabledRow.setOnClickListener { update { it.copy(enabled = !it.enabled) } }
-        sizeRow.setOnClickListener { update { it.copy(size = it.size.next()) } }
-        formatRow.setOnClickListener { update { it.copy(timeFormat = it.timeFormat.next()) } }
+        sizeRow.setOnStep { direction -> update { it.copy(size = stepped(it.size, direction) { size -> size.next() }) } }
+        formatRow.setOnStep { direction -> update { it.copy(timeFormat = stepped(it.timeFormat, direction) { format -> format.next() }) } }
         dateRow.setOnClickListener { update { it.copy(showDate = !it.showDate) } }
-        fontRow.setOnClickListener { cycleFont() }
+        fontRow.setOnStep(::cycleFont)
         fontFileRow.setOnClickListener { fontPicker.pick() }
     }
 
     override fun firstRow(): View = enabledRow
 
     override fun summary(): String {
-        val clock = settings.getClockSettings()
-        if (!clock.enabled) {
-            return context.onOff(false)
-        }
-        return context.getString(R.string.settings_clock_summary, context.getString(sizeLabel(clock.size)), fontLabel(clock))
+        return context.onOff(settings.getClockSettings().enabled)
     }
 
     override fun render() {
         val clock = settings.getClockSettings()
         preview.apply(clock)
-        enabledRow.setValue(context.onOff(clock.enabled))
+        enabledRow.setChecked(clock.enabled)
         sizeRow.setValue(context.getString(sizeLabel(clock.size)))
         formatRow.setValue(context.getString(formatLabel(clock.timeFormat)))
-        dateRow.setValue(context.onOff(clock.showDate))
+        dateRow.setChecked(clock.showDate)
         fontRow.setValue(fontLabel(clock))
-        fontFileRow.setValue(fontPicker.currentFileName() ?: context.getString(R.string.settings_clock_font_file_value))
+        fontFileRow.setValue(fontPicker.currentFileName())
 
         val detailVisibility = if (clock.enabled) View.VISIBLE else View.GONE
         listOf(sizeRow, formatRow, dateRow, fontRow, fontFileRow).forEach { it.visibility = detailVisibility }
@@ -63,10 +59,10 @@ class ClockSettingsSection(
         render()
     }
 
-    private fun cycleFont() {
+    private fun cycleFont(direction: Int) {
         update { current ->
             val hasFile = ClockTypefaces.loadFile(current.customFontPath) != null
-            current.copy(fontFamily = ClockTypefaces.nextFamily(current.fontFamily, hasFile))
+            current.copy(fontFamily = stepped(current.fontFamily, direction) { ClockTypefaces.nextFamily(it, hasFile) })
         }
     }
 
@@ -84,8 +80,7 @@ class ClockSettingsSection(
 
     private fun fontLabel(clock: ClockSettings): String {
         if (clock.fontFamily == ClockTypefaces.CUSTOM) {
-            val name = fontPicker.currentFileName() ?: context.getString(R.string.settings_wallpaper_not_set)
-            return context.getString(R.string.settings_clock_font_custom, name)
+            return fontPicker.currentFileName() ?: context.getString(R.string.settings_wallpaper_not_set)
         }
         val labelRes = when (clock.fontFamily) {
             "sans-serif-light" -> R.string.settings_clock_font_light

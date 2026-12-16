@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A raised grey 90s window with a hard black shadow down and to the right. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:left="3dp" android:top="3dp"><color android:color="#000000" /></item>
+    <item android:bottom="3dp" android:right="3dp"><color android:color="#000000" /></item>
+    <item android:bottom="4dp" android:left="1dp" android:right="4dp" android:top="1dp"><color android:color="#808080" /></item>
+    <item android:bottom="5dp" android:left="1dp" android:right="5dp" android:top="1dp"><color android:color="#FFFFFF" /></item>
+    <item android:bottom="5dp" android:left="2dp" android:right="5dp" android:top="2dp"><color android:color="#C0C0C0" /></item>
+</layer-list>

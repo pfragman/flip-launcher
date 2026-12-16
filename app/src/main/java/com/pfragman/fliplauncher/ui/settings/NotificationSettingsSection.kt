@@ -6,11 +6,11 @@ import android.view.View
 import android.widget.Toast
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.notifications.NotificationAccess
-import com.pfragman.fliplauncher.ui.SettingRowView
+import com.pfragman.fliplauncher.ui.SettingsItemView
 
 class NotificationSettingsSection(override val root: View) : SettingsSection {
     private val context = root.context
-    private val accessRow: SettingRowView = root.findViewById(R.id.setting_notification_access)
+    private val accessRow: SettingsItemView = root.findViewById(R.id.setting_notification_access)
 
     init {
         accessRow.setOnClickListener { openAccessSettings() }
@@ -24,8 +24,7 @@ class NotificationSettingsSection(override val root: View) : SettingsSection {
     }
 
     override fun render() {
-        val allowed = NotificationAccess.isEnabled(context)
-        accessRow.setValue(context.getString(if (allowed) R.string.settings_notification_access_allowed else R.string.settings_notification_access_value))
+        accessRow.setValue(summary())
     }
 
     private fun openAccessSettings() {

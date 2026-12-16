@@ -1,0 +1,147 @@
+package com.pfragman.fliplauncher.ui
+
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Rect
+import android.util.AttributeSet
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.icons.IconBitmaps
+
+/**
+ * One line of the Settings page, drawn straight on the wallpaper: the name on the left and the
+ * current value, or a checkbox, on the right. The focused line gets a light bar and dark text.
+ * A line with steps also changes with LEFT and RIGHT, and shows arrows around its value to say so.
+ */
+class SettingsItemView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null
+) : LinearLayout(context, attrs) {
+
+    private val iconView: ImageView
+    private val titleView: TextView
+    private val valueView: TextView
+    private val checkView: ImageView
+    private var value: CharSequence? = null
+    private var onStep: ((Int) -> Unit)? = null
+
+    /** What the Info soft key explains about this line. */
+    var info: CharSequence? = null
+        private set
+
+    val title: CharSequence get() = titleView.text
+
+    init {
+        orientation = HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        isFocusable = true
+        isFocusableInTouchMode = false
+        isClickable = true
+        minimumHeight = dp(MIN_HEIGHT_DP)
+        setBackgroundResource(R.drawable.settings_row_background)
+        setPadding(dp(8), dp(3), dp(8), dp(3))
+
+        inflate(context, R.layout.view_settings_item, this)
+        iconView = findViewById(R.id.settings_item_icon)
+        titleView = findViewById(R.id.settings_item_title)
+        valueView = findViewById(R.id.settings_item_value)
+        checkView = findViewById(R.id.settings_item_check)
+        readAttributes(attrs)
+        applyLook()
+    }
+
+    private fun readAttributes(attrs: AttributeSet?) {
+        val typed = context.obtainStyledAttributes(attrs, R.styleable.SettingsItemView)
+        try {
+            titleView.text = typed.getString(R.styleable.SettingsItemView_settingTitle)
+            info = typed.getString(R.styleable.SettingsItemView_settingInfo)
+            val icon = typed.getResourceId(R.styleable.SettingsItemView_settingIcon, 0)
+            if (icon != 0) {
+                iconView.setImageBitmap(IconBitmaps.pixelArt(resources, icon, dp(ICON_DP)))
+                iconView.visibility = View.VISIBLE
+                setPadding(dp(3), dp(3), dp(8), dp(3))
+            }
+        } finally {
+            typed.recycle()
+        }
+    }
+
+    fun setValue(text: CharSequence?) {
+        value = text
+        checkView.visibility = View.GONE
+        valueView.visibility = View.VISIBLE
+        showValue()
+    }
+
+    /** Shows a checkbox in place of a value. */
+    fun setChecked(checked: Boolean) {
+        // The empty value stays in the row: it is what pushes the checkbox to the right edge.
+        value = null
+        showValue()
+        checkView.visibility = View.VISIBLE
+        checkView.setImageResource(if (checked) R.drawable.settings_checkbox_on else R.drawable.settings_checkbox_off)
+    }
+
+    /** Center and RIGHT call [step] with 1, LEFT with -1. */
+    fun setOnStep(step: (Int) -> Unit) {
+        onStep = step
+        setOnClickListener { step(1) }
+        showValue()
+    }
+
+    /** Acts on key down so the matching key up, which lands on whatever has focus next, does nothing. */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val isCenter = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
+        if (isCenter && event.repeatCount == 0) {
+            performClick()
+            return true
+        }
+        val step = onStep
+        if (step != null && (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
+            step(if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else -1)
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+        applyLook()
+        showValue()
+    }
+
+    private fun showValue() {
+        val text = value
+        valueView.text = if (onStep != null && isFocused && !text.isNullOrEmpty()) {
+            context.getString(R.string.settings_step_value, text)
+        } else {
+            text
+        }
+    }
+
+    /** White with a hard black shadow on the wallpaper; plain black on the focus bar. */
+    private fun applyLook() {
+        val focused = isFocused
+        listOf(titleView to Color.WHITE, valueView to VALUE_COLOR).forEach { (view, color) ->
+            view.setTextColor(if (focused) Color.BLACK else color)
+            if (focused) {
+                view.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
+            } else {
+                view.setShadowLayer(1f, dp(1).toFloat(), dp(1).toFloat(), Color.BLACK)
+            }
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    companion object {
+        private const val MIN_HEIGHT_DP = 32
+        private const val ICON_DP = 32
+        private const val VALUE_COLOR = 0xFFD8DCF0.toInt()
+    }
+}

@@ -3,32 +3,39 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:paddingTop="8dp">
+    android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/page_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="12dp"
-        android:text="@string/page_settings"
-        android:textColor="@color/launcher_text_primary"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+    <LinearLayout
+        android:id="@+id/settings_title_bar"
+        android:layout_width="match_parent"
+        android:layout_height="26dp"
+        android:background="@drawable/settings_title_bar"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="5dp">
 
-    <TextView
-        android:id="@+id/settings_hint"
-        style="@style/SettingsHint"
-        android:layout_marginHorizontal="12dp"
-        android:layout_marginTop="4dp"
-        android:text="@string/settings_hint" />
+        <ImageView
+            android:id="@+id/settings_title_icon"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginEnd="6dp"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/page_title"
+            style="@style/SettingsTitleText"
+            android:text="@string/settings_title" />
+
+        <View
+            android:id="@+id/settings_title_stripes"
+            style="@style/SettingsTitleStripes" />
+    </LinearLayout>
 
     <com.pfragman.fliplauncher.ui.DpadScrollView
         android:id="@+id/settings_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="6dp"
         android:fillViewport="true"
         android:focusable="false"
         android:scrollbars="none">
@@ -37,7 +44,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="12dp">
+        android:paddingTop="4dp"
+        android:paddingBottom="8dp">
 
         <LinearLayout
             android:id="@+id/settings_menu"
@@ -45,44 +53,47 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-        <com.pfragman.fliplauncher.ui.SettingRowView
+        <com.pfragman.fliplauncher.ui.SettingsItemView
             android:id="@+id/menu_clock"
-            style="@style/SettingsRow"
+            style="@style/SettingsItem"
+            app:settingIcon="@drawable/retro_alarm"
+            app:settingInfo="@string/settings_info_clock"
             app:settingTitle="@string/settings_section_clock" />
 
-        <com.pfragman.fliplauncher.ui.SettingRowView
+        <com.pfragman.fliplauncher.ui.SettingsItemView
             android:id="@+id/menu_wallpaper"
-            style="@style/SettingsRow"
+            style="@style/SettingsItem"
+            app:settingIcon="@drawable/retro_picture"
+            app:settingInfo="@string/settings_info_wallpaper"
             app:settingTitle="@string/settings_section_wallpaper" />
 
-        <com.pfragman.fliplauncher.ui.SettingRowView
+        <com.pfragman.fliplauncher.ui.SettingsItemView
             android:id="@+id/menu_icons"
-            style="@style/SettingsRow"
+            style="@style/SettingsItem"
+            app:settingIcon="@drawable/retro_icons"
+            app:settingInfo="@string/settings_info_icons"
             app:settingTitle="@string/settings_section_icons" />
 
-        <com.pfragman.fliplauncher.ui.SettingRowView
+        <com.pfragman.fliplauncher.ui.SettingsItemView
             android:id="@+id/menu_notifications"
-            style="@style/SettingsRow"
+            style="@style/SettingsItem"
+            app:settingIcon="@drawable/retro_alert"
+            app:settingInfo="@string/settings_info_notifications"
             app:settingTitle="@string/settings_section_notifications" />
 
-        <com.pfragman.fliplauncher.ui.SettingRowView
+        <com.pfragman.fliplauncher.ui.SettingsItemView
             android:id="@+id/menu_keys"
-            style="@style/SettingsRow"
+            style="@style/SettingsItem"
+            app:settingIcon="@drawable/retro_keyboard"
+            app:settingInfo="@string/settings_info_keys"
             app:settingTitle="@string/settings_section_keys" />
-
         </LinearLayout>
 
         <include layout="@layout/settings_clock" />
-
         <include layout="@layout/settings_wallpaper" />
-
         <include layout="@layout/settings_icons" />
-
         <include layout="@layout/settings_notifications" />
-
         <include layout="@layout/settings_keys" />
-
     </LinearLayout>
     </com.pfragman.fliplauncher.ui.DpadScrollView>
-
 </LinearLayout>

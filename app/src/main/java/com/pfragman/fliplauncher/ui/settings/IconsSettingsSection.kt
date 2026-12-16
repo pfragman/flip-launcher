@@ -6,7 +6,7 @@ import com.pfragman.fliplauncher.data.IconSettings
 import com.pfragman.fliplauncher.icons.IconPacks
 import com.pfragman.fliplauncher.ui.AppIconCache
 import com.pfragman.fliplauncher.ui.ChoiceDialog
-import com.pfragman.fliplauncher.ui.SettingRowView
+import com.pfragman.fliplauncher.ui.SettingsItemView
 
 /** Picks the icon pack, and what happens to icons the pack does not cover. */
 class IconsSettingsSection(
@@ -15,9 +15,9 @@ class IconsSettingsSection(
 ) : SettingsSection {
     private val context = root.context
     private val settings = IconSettings(context)
-    private val packRow: SettingRowView = root.findViewById(R.id.setting_icon_pack)
-    private val shapeRow: SettingRowView = root.findViewById(R.id.setting_icon_shape)
-    private val resetRow: SettingRowView = root.findViewById(R.id.setting_icon_reset)
+    private val packRow: SettingsItemView = root.findViewById(R.id.setting_icon_pack)
+    private val shapeRow: SettingsItemView = root.findViewById(R.id.setting_icon_shape)
+    private val resetRow: SettingsItemView = root.findViewById(R.id.setting_icon_reset)
 
     init {
         packRow.setOnClickListener { pickPack() }
@@ -38,7 +38,7 @@ class IconsSettingsSection(
 
     override fun render() {
         packRow.setValue(packLabel())
-        shapeRow.setValue(context.onOff(settings.shapeOtherIcons))
+        shapeRow.setChecked(settings.shapeOtherIcons)
         // Plain Retro has no background to give, so there is nothing to switch.
         val canRestyle = settings.packPackage != null && settings.packPackage != IconPacks.RETRO
         shapeRow.visibility = if (canRestyle) View.VISIBLE else View.GONE

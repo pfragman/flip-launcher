@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Etched line: black above, a faint light line below. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="#66FFFFFF" /></item>
+    <item android:bottom="1dp"><color android:color="#000000" /></item>
+</layer-list>
