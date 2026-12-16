@@ -1,6 +1,11 @@
 package com.pfragman.fliplauncher
 
+import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
+import android.provider.ContactsContract
+import android.provider.MediaStore
+import com.pfragman.fliplauncher.navigation.HomeKeys
 import android.graphics.drawable.ColorDrawable
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -258,9 +263,36 @@ class MainActivity : AppCompatActivity() {
                 if (handleDirectionalNavigationFallback(keyCode)) true else super.onKeyDown(keyCode, event)
             }
             else -> {
-                if (handleFavoriteNumberKey(keyCode)) true else super.onKeyDown(keyCode, event)
+                if (handleFavoriteNumberKey(keyCode) || handleDedicatedKey(keyCode, event)) true else super.onKeyDown(keyCode, event)
             }
         }
+    }
+
+    /**
+     * The camera key opens the camera from every page. On home, a keypad key opens the dialer with
+     * that digit already typed; the dialer then has the keys, so the rest of the number goes to it.
+     */
+    private fun handleDedicatedKey(keyCode: Int, event: KeyEvent): Boolean {
+        if (event.repeatCount > 0) {
+            return false
+        }
+        if (keyCode == KeyEvent.KEYCODE_CAMERA) {
+            return startOutside(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
+        }
+        if (currentPage != LauncherPageId.MAIN) {
+            return false
+        }
+        val digits = HomeKeys.dialText(keyCode) ?: return false
+        return startOutside(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", digits, null)))
+    }
+
+    /** DOWN on home with nothing below to move to opens the phone book, as the key's print says. */
+    private fun openContacts(): Boolean {
+        return startOutside(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI))
+    }
+
+    private fun startOutside(intent: Intent): Boolean {
+        return runCatching { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
     }
 
     fun showFavoritesGrid() {
@@ -306,6 +338,9 @@ class MainActivity : AppCompatActivity() {
             val mainFragment = supportFragmentManager.findFragmentByTag(LauncherPageId.MAIN.tag) as? MainPageFragment
             if (mainFragment?.handleDirectionKey(keyCode) == true) {
                 return true
+            }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                return !hasFocusableTargetInDirection(keyCode) && openContacts()
             }
             val targetPage = NavigationPolicy.edgeFallbackForDirection(currentPage, keyCode) ?: return false
             showPage(targetPage, addToBackStack = false)
