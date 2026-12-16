@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/speed_dial_title_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/settings_title_bar"
+        android:gravity="center_vertical"
+        android:minHeight="26dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="5dp"
+        android:paddingVertical="4dp">
+
+        <ImageView
+            android:id="@+id/speed_dial_title_icon"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginEnd="6dp"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            style="@style/SettingsTitleText"
+            android:text="@string/speed_dial_title" />
+
+        <View
+            android:id="@+id/speed_dial_title_stripes"
+            style="@style/SettingsTitleStripes" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/speed_dial_rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="4dp" />
+</LinearLayout>

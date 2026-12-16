@@ -30,6 +30,7 @@ import com.pfragman.fliplauncher.ui.MainPageFragment
 import com.pfragman.fliplauncher.ui.PageNavigationHandler
 import com.pfragman.fliplauncher.ui.QuickTogglesFragment
 import com.pfragman.fliplauncher.ui.SettingsFragment
+import com.pfragman.fliplauncher.ui.SpeedDialFragment
 import com.pfragman.fliplauncher.ui.SoftKeyBar
 import com.pfragman.fliplauncher.ui.SoftKeyCodes
 import com.pfragman.fliplauncher.ui.SoftKeyPage
@@ -269,8 +270,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * The camera key opens the camera from every page. On home, a keypad key opens the dialer with
-     * that digit already typed; the dialer then has the keys, so the rest of the number goes to it.
+     * The camera key opens the camera from every page. On home, the pick-up key opens the call
+     * favorites and a keypad key opens the dialer with that digit already typed; the dialer then
+     * has the keys, so the rest of the number goes to it. Other pages get the key themselves.
      */
     private fun handleDedicatedKey(keyCode: Int, event: KeyEvent): Boolean {
         if (event.repeatCount > 0) {
@@ -280,7 +282,11 @@ class MainActivity : AppCompatActivity() {
             return startOutside(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
         }
         if (currentPage != LauncherPageId.MAIN) {
-            return false
+            return currentPageHandler()?.handleKey(keyCode) == true
+        }
+        if (keyCode == KeyEvent.KEYCODE_CALL) {
+            showPage(LauncherPageId.SPEED_DIAL, addToBackStack = false)
+            return true
         }
         val digits = HomeKeys.dialText(keyCode) ?: return false
         return startOutside(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", digits, null)))
@@ -425,6 +431,7 @@ class MainActivity : AppCompatActivity() {
                 LauncherPageId.FAVORITES -> FavoritesFragment()
                 LauncherPageId.QUICK_TOGGLES -> QuickTogglesFragment()
                 LauncherPageId.APP_DRAWER -> AppDrawerFragment()
+                LauncherPageId.SPEED_DIAL -> SpeedDialFragment()
             }
     }
 
@@ -435,6 +442,7 @@ class MainActivity : AppCompatActivity() {
             LauncherPageId.FAVORITES -> "page_favorites"
             LauncherPageId.QUICK_TOGGLES -> "page_quick_toggles"
             LauncherPageId.APP_DRAWER -> "page_app_drawer"
+            LauncherPageId.SPEED_DIAL -> "page_speed_dial"
         }
 
     private fun fromName(name: String?): LauncherPageId {

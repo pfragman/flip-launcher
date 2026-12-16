@@ -7,7 +7,8 @@ enum class LauncherPageId {
     SETTINGS,
     FAVORITES,
     QUICK_TOGGLES,
-    APP_DRAWER
+    APP_DRAWER,
+    SPEED_DIAL
 }
 
 object NavigationPolicy {
@@ -34,6 +35,7 @@ object NavigationPolicy {
             LauncherPageId.FAVORITES -> if (keyCode == KeyEvent.KEYCODE_DPAD_UP) LauncherPageId.MAIN else null
             LauncherPageId.QUICK_TOGGLES -> if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) LauncherPageId.MAIN else null
             LauncherPageId.APP_DRAWER -> if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) LauncherPageId.MAIN else null
+            LauncherPageId.SPEED_DIAL -> null
             LauncherPageId.MAIN -> null
         }
     }

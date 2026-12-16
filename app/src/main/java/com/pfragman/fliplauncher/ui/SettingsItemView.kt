@@ -37,6 +37,7 @@ class SettingsItemView @JvmOverloads constructor(
     }
     private var value: CharSequence? = null
     private var onStep: ((Int) -> Unit)? = null
+    private var faded = false
 
     /** True inside a grey window, where the text is dark; false on the wallpaper. */
     var onWindow: Boolean = false
@@ -85,6 +86,20 @@ class SettingsItemView @JvmOverloads constructor(
         } finally {
             typed.recycle()
         }
+    }
+
+    /** A small keycap before the title, naming the key that picks this line. */
+    fun setBadge(text: CharSequence) {
+        findViewById<TextView>(R.id.settings_item_badge).apply {
+            this.text = text
+            visibility = View.VISIBLE
+        }
+    }
+
+    /** Greys the title of a line that holds nothing yet. */
+    fun setFaded(faded: Boolean) {
+        this.faded = faded
+        applyLook()
     }
 
     fun setTitle(text: CharSequence) {
@@ -193,7 +208,7 @@ class SettingsItemView @JvmOverloads constructor(
     private fun applyLook() {
         val plain = isFocused || onWindow
         val valueColor = if (onWindow && !isFocused) WINDOW_VALUE_COLOR else VALUE_COLOR
-        listOf(titleView to Color.WHITE, valueView to valueColor).forEach { (view, color) ->
+        listOf(titleView to (if (faded) VALUE_COLOR else Color.WHITE), valueView to valueColor).forEach { (view, color) ->
             view.setTextColor(if (isFocused || (onWindow && view === titleView)) Color.BLACK else color)
             if (plain) {
                 view.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
