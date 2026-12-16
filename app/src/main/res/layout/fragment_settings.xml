@@ -56,6 +56,11 @@
             app:settingTitle="@string/settings_section_wallpaper" />
 
         <com.pfragman.fliplauncher.ui.SettingRowView
+            android:id="@+id/menu_icons"
+            style="@style/SettingsRow"
+            app:settingTitle="@string/settings_section_icons" />
+
+        <com.pfragman.fliplauncher.ui.SettingRowView
             android:id="@+id/menu_notifications"
             style="@style/SettingsRow"
             app:settingTitle="@string/settings_section_notifications" />
@@ -70,6 +75,8 @@
         <include layout="@layout/settings_clock" />
 
         <include layout="@layout/settings_wallpaper" />
+
+        <include layout="@layout/settings_icons" />
 
         <include layout="@layout/settings_notifications" />
 

@@ -1,0 +1,124 @@
+package com.pfragman.fliplauncher
+
+import android.content.Context
+import android.graphics.Color
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.pfragman.fliplauncher.data.AppRepository
+import com.pfragman.fliplauncher.data.IconSettings
+import com.pfragman.fliplauncher.data.LaunchableApp
+import com.pfragman.fliplauncher.icons.IconOverride
+import com.pfragman.fliplauncher.icons.IconPacks
+import com.pfragman.fliplauncher.ui.AppIconCache
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Uses the test APK itself as the icon pack: see its manifest, res/xml/appfilter.xml and drawables. */
+@RunWith(AndroidJUnit4::class)
+class IconPackInstrumentedTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context: Context = instrumentation.targetContext
+    private val pack: String = instrumentation.context.packageName
+    private val settings = IconSettings(context)
+    private val launcher = LaunchableApp("flip-launcher", context.packageName, MainActivity::class.java.name)
+
+    @Before
+    @After
+    fun resetIconSettings() {
+        settings.packPackage = null
+        settings.shapeOtherIcons = true
+        settings.clearOverrides()
+        AppIconCache.clear()
+    }
+
+    private fun otherApp(): LaunchableApp {
+        return AppRepository().getLaunchableApps(context).first { it.packageName != context.packageName }
+    }
+
+    private fun centerOf(app: LaunchableApp): Int = AppIconCache.get(context, app, SIZE)!!.getPixel(SIZE / 2, SIZE / 2)
+
+    private fun cornerOf(app: LaunchableApp): Int = AppIconCache.get(context, app, SIZE)!!.getPixel(1, 1)
+
+    @Test
+    fun installedPacks_includeTheTestPack_butNotTheLauncher() {
+        val packs = IconPacks.installed(context).map { it.packageName }
+        assertTrue(pack in packs)
+        assertTrue(context.packageName !in packs)
+    }
+
+    @Test
+    fun appfilter_isReadForInstalledAppsOnly() {
+        val filter = IconPacks.filter(context, pack)!!
+        assertEquals("pack_red", filter.drawableFor(launcher.componentKey))
+        assertNull(filter.drawableFor("not.installed.app/not.installed.app.Main"))
+        assertEquals(0.5f, filter.scale, 0f)
+        assertEquals("pack_back", filter.backFor(launcher.componentKey))
+    }
+
+    @Test
+    fun missingPack_hasNoFilter() {
+        assertNull(IconPacks.filter(context, "no.such.icon.pack"))
+    }
+
+    @Test
+    fun pickerList_comesFromDrawableXml_withoutMissingDrawables() {
+        assertEquals(listOf("pack_red", "pack_blue"), IconPacks.drawableNames(context, pack))
+    }
+
+    @Test
+    fun chosenPack_replacesTheIconItCovers() {
+        assertNotEquals(Color.RED, centerOf(launcher))
+        settings.packPackage = pack
+        AppIconCache.clear()
+        assertEquals(Color.RED, centerOf(launcher))
+    }
+
+    @Test
+    fun uncoveredIcon_getsThePacksBackground_unlessTurnedOff() {
+        val other = otherApp()
+        settings.packPackage = pack
+        AppIconCache.clear()
+        assertEquals(Color.GREEN, cornerOf(other))
+
+        settings.shapeOtherIcons = false
+        AppIconCache.clear()
+        assertNotEquals(Color.GREEN, cornerOf(other))
+    }
+
+    @Test
+    fun pickedIcon_winsOverThePack_andWorksWithoutOne() {
+        val other = otherApp()
+        settings.setOverride(other.componentKey, IconOverride(pack, "pack_blue"))
+        AppIconCache.evict(other)
+        assertEquals(Color.BLUE, centerOf(other))
+        assertEquals(1, settings.overrideCount())
+
+        settings.packPackage = pack
+        settings.setOverride(launcher.componentKey, IconOverride(pack, "pack_blue"))
+        AppIconCache.clear()
+        assertEquals(Color.BLUE, centerOf(launcher))
+
+        settings.clearOverrides()
+        AppIconCache.clear()
+        assertEquals(Color.RED, centerOf(launcher))
+    }
+
+    @Test
+    fun missingPack_fallsBackToTheAppsOwnIcon() {
+        val own = centerOf(launcher)
+        settings.packPackage = "no.such.icon.pack"
+        settings.setOverride(launcher.componentKey, IconOverride("no.such.icon.pack", "x"))
+        AppIconCache.clear()
+        assertEquals(own, centerOf(launcher))
+    }
+
+    companion object {
+        private const val SIZE = 48
+    }
+}

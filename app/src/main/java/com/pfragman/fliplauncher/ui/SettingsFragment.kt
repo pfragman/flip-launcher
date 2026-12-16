@@ -10,6 +10,7 @@ import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.ui.settings.ClockSettingsSection
+import com.pfragman.fliplauncher.ui.settings.IconsSettingsSection
 import com.pfragman.fliplauncher.ui.settings.KeysSettingsSection
 import com.pfragman.fliplauncher.ui.settings.NotificationSettingsSection
 import com.pfragman.fliplauncher.ui.settings.SettingsSection
@@ -90,6 +91,11 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
             view.findViewById(R.id.menu_wallpaper),
             WallpaperSettingsSection(view.findViewById(R.id.section_wallpaper), settingsRepository, wallpaperPicker),
             R.string.settings_section_wallpaper
+        ),
+        MenuEntry(
+            view.findViewById(R.id.menu_icons),
+            IconsSettingsSection(view.findViewById(R.id.section_icons), ::renderState),
+            R.string.settings_section_icons
         ),
         MenuEntry(
             view.findViewById(R.id.menu_notifications),

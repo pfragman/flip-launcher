@@ -8,6 +8,7 @@ import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.AppChanges
 import com.pfragman.fliplauncher.data.AppRepository
 import com.pfragman.fliplauncher.data.SettingsRepository
+import com.pfragman.fliplauncher.icons.IconPacks
 import java.util.concurrent.Executors
 
 /**
@@ -48,6 +49,8 @@ object AppListWarmUp {
     private fun submit(context: Context) {
         executor.execute {
             val apps = AppRepository().getLaunchableApps(context)
+            // Also reads the icon pack in use here, off the main thread, through the first icons below.
+            IconPacks.installed(context)
             if (SettingsRepository(context).getAppDrawerShowIcons()) {
                 val size = context.resources.getDimensionPixelSize(R.dimen.list_icon_size)
                 AppIconCache.prefetch(context, apps.take(FIRST_SCREEN_ROWS), size)

@@ -35,6 +35,14 @@ class AppDrawerAdapter(
         notifyDataSetChanged()
     }
 
+    /** Redraws one row's icon in place, so the row keeps focus. */
+    fun refreshIcon(app: LaunchableApp) {
+        val position = currentList.indexOf(app)
+        if (position >= 0) {
+            notifyItemChanged(position, ICON_CHANGED)
+        }
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AppViewHolder {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_app_row, parent, false)
         return AppViewHolder(view, callbacks)
@@ -80,6 +88,11 @@ class AppDrawerAdapter(
                 else -> callbacks.onCellKey(bindingAdapterPosition, keyCode, event.repeatCount > 0)
             }
         }
+    }
+
+    private companion object {
+        /** Any payload makes RecyclerView rebind the same row view instead of swapping in another. */
+        val ICON_CHANGED = Any()
     }
 
     private object DiffCallback : DiffUtil.ItemCallback<LaunchableApp>() {

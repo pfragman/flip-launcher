@@ -51,6 +51,22 @@
     <string name="settings_on">On</string>
     <string name="settings_off">Off</string>
     <string name="settings_section_wallpaper">Wallpaper</string>
+    <string name="settings_section_icons">Icons</string>
+    <string name="settings_icons_hint">An icon pack is an app that restyles app icons. Install one, then pick it here. To change a single app\'s icon, press the right soft key on it in the app list.</string>
+    <string name="settings_icon_pack_title">Icon pack</string>
+    <string name="settings_icon_pack_system">System icons</string>
+    <string name="settings_icon_pack_none_installed">No icon packs are installed.</string>
+    <string name="settings_icon_pack_missing">%1$s (not installed)</string>
+    <string name="settings_icon_pack_in_use">In use</string>
+    <string name="settings_icon_shape_title">Restyle icons the pack lacks</string>
+    <string name="settings_icon_reset_title">Reset icons picked for single apps</string>
+    <string name="soft_key_icon">Icon</string>
+    <string name="icon_picker_title">%1$s · %2$s</string>
+    <string name="icon_picker_pick">Pick an icon</string>
+    <string name="icon_picker_default">Use the default icon</string>
+    <string name="icon_picker_loading">Loading icons…</string>
+    <string name="icon_picker_empty">This pack lists no icons.</string>
+    <string name="icon_picker_hint">Center picks. Keys 2-9 jump by letter.</string>
     <string name="settings_section_notifications">Notifications</string>
     <string name="settings_section_keys">Keys</string>
     <string name="settings_keys_hint">If the bottom labels do not react to your phone\'s keys, pick a row and press the key to use.</string>
@@ -163,6 +179,10 @@
     <plurals name="folder_browser_pictures">
         <item quantity="one">%d picture</item>
         <item quantity="other">%d pictures</item>
+    </plurals>
+    <plurals name="settings_icon_reset_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
     </plurals>
     <plurals name="favorites_trimmed">
         <item quantity="one">%d favorite no longer fit and was removed.</item>

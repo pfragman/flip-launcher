@@ -13,14 +13,19 @@ import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.AppLauncher
 import com.pfragman.fliplauncher.data.AppRepository
 import com.pfragman.fliplauncher.data.FavoritesRepository
+import com.pfragman.fliplauncher.data.IconSettings
 import com.pfragman.fliplauncher.data.LaunchableApp
 import com.pfragman.fliplauncher.data.SettingsRepository
+import com.pfragman.fliplauncher.icons.IconOverride
+import com.pfragman.fliplauncher.icons.IconPackInfo
+import com.pfragman.fliplauncher.icons.IconPacks
 
 /**
  * All apps as a list over the dimmed wallpaper, with a letter rail on the right that lists only
  * letters some app starts with. RIGHT goes to the rail, LEFT from the rail comes back,
  * LEFT from the list returns home. UP on the first row goes to the last one and DOWN on the last
  * row to the first, in the list and in the rail. 2-9 jump by letter. Left soft key: View options.
+ * Right soft key, when an icon pack is installed: pick another icon for the focused app.
  * Opened from a favorites cell, center puts the app into that cell instead of launching it,
  * the right soft key empties the cell and the left one cancels.
  */
@@ -41,6 +46,7 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
     private var allApps: List<LaunchableApp> = emptyList()
     private var sections: List<AppSection> = emptyList()
     private var currentSection: AppSection = AppSection.All
+    private var lookingForIconPacks = false
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -101,7 +107,10 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         if (!isAdded) {
             return SoftKeys()
         }
-        val slot = launcher()?.favoritePickSlot ?: return SoftKeys(left = getString(R.string.soft_key_view))
+        val slot = launcher()?.favoritePickSlot ?: return SoftKeys(
+            left = getString(R.string.soft_key_view),
+            right = getString(R.string.soft_key_icon).takeIf { focusedApp() != null && iconPacks().isNotEmpty() }
+        )
         val canEmpty = favoritesRepository.getSlots().getOrNull(slot) != null
         return SoftKeys(left = getString(R.string.soft_key_cancel), right = if (canEmpty) getString(R.string.soft_key_remove) else null)
     }
@@ -110,7 +119,7 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         val slot = launcher()?.favoritePickSlot
         if (slot == null) {
             if (key == SoftKey.LEFT) openPageSettings()
-            return key == SoftKey.LEFT
+            return key == SoftKey.LEFT || openIconPicker()
         }
         if (key == SoftKey.RIGHT) {
             if (favoritesRepository.getSlots().getOrNull(slot) == null) {
@@ -140,6 +149,62 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         PageSettingsDialog(requireContext(), getString(R.string.page_settings_app_list), listOf(show)) {
             appAdapter.updateShowIcons(settingsRepository.getAppDrawerShowIcons())
         }.show()
+    }
+
+    private fun focusedApp(): LaunchableApp? {
+        if (!::appList.isInitialized) {
+            return null
+        }
+        val row = appList.focusedChild ?: return null
+        return appAdapter.currentList.getOrNull(appList.getChildAdapterPosition(row))
+    }
+
+    /** The installed packs once they are known; the first ask looks them up in the background. */
+    private fun iconPacks(): List<IconPackInfo> {
+        IconPacks.installedIfKnown()?.let { return it }
+        if (!lookingForIconPacks) {
+            lookingForIconPacks = true
+            val appContext = requireContext().applicationContext
+            Thread {
+                IconPacks.installed(appContext)
+                appList.post {
+                    lookingForIconPacks = false
+                    launcher()?.refreshSoftKeys()
+                }
+            }.start()
+        }
+        return emptyList()
+    }
+
+    /** One pack and nothing to undo goes straight to its icons; otherwise a short list comes first. */
+    private fun openIconPicker(): Boolean {
+        val app = focusedApp() ?: return false
+        val packs = iconPacks().takeIf { it.isNotEmpty() } ?: return false
+        val hasPickedIcon = IconSettings(requireContext()).overrideFor(app.componentKey) != null
+        if (packs.size == 1 && !hasPickedIcon) {
+            showIconGrid(app, packs.first())
+            return true
+        }
+        val choices = packs.map { pack ->
+            ChoiceDialog.Choice(pack.label, getString(R.string.icon_picker_pick)) { showIconGrid(app, pack) }
+        } + listOfNotNull(
+            ChoiceDialog.Choice(getString(R.string.icon_picker_default)) { setIcon(app, null) }.takeIf { hasPickedIcon }
+        )
+        ChoiceDialog(requireContext(), app.label, choices).show()
+        return true
+    }
+
+    private fun showIconGrid(app: LaunchableApp, pack: IconPackInfo) {
+        IconGridDialog(requireContext(), app, pack) { drawable -> setIcon(app, IconOverride(pack.packageName, drawable)) }.show()
+    }
+
+    private fun setIcon(app: LaunchableApp, icon: IconOverride?) {
+        if (!isAdded) {
+            return
+        }
+        IconSettings(requireContext()).setOverride(app.componentKey, icon)
+        AppIconCache.evict(app)
+        appAdapter.refreshIcon(app)
     }
 
     private fun launcher(): MainActivity? = activity as? MainActivity
