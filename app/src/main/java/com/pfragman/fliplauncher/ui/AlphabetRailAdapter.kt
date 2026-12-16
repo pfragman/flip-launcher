@@ -14,12 +14,14 @@ import com.pfragman.fliplauncher.R
 /** The letter rail beside the app list. Landing on a letter (D-pad or pointer) filters after a short pause. */
 class AlphabetRailAdapter(
     private val onEntrySelected: (AppSection) -> Unit,
-    private val onMoveLeftRequested: () -> Boolean
+    private val onMoveLeftRequested: () -> Boolean,
+    /** UP or DOWN pressed (not held) on the entry at this position; true when the caller moved focus itself. */
+    private val onVerticalKey: (Int, Int) -> Boolean
 ) : ListAdapter<AppSection, AlphabetRailAdapter.SectionViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SectionViewHolder {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_alphabet_rail, parent, false)
-        return SectionViewHolder(view, onEntrySelected, onMoveLeftRequested)
+        return SectionViewHolder(view, onEntrySelected, onMoveLeftRequested, onVerticalKey)
     }
 
     override fun onBindViewHolder(holder: SectionViewHolder, position: Int) {
@@ -29,7 +31,8 @@ class AlphabetRailAdapter(
     class SectionViewHolder(
         itemView: View,
         private val onEntrySelected: (AppSection) -> Unit,
-        private val onMoveLeftRequested: () -> Boolean
+        private val onMoveLeftRequested: () -> Boolean,
+        private val onVerticalKey: (Int, Int) -> Boolean
     ) : RecyclerView.ViewHolder(itemView) {
         private val label: TextView = itemView.findViewById(R.id.alphabet_entry)
         private var section: AppSection? = null
@@ -64,6 +67,8 @@ class AlphabetRailAdapter(
             return when (keyCode) {
                 KeyEvent.KEYCODE_DPAD_LEFT -> onMoveLeftRequested()
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> view.performClick()
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN ->
+                    event.repeatCount == 0 && onVerticalKey(bindingAdapterPosition, keyCode)
                 else -> false
             }
         }

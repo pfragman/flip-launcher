@@ -19,7 +19,8 @@ import com.pfragman.fliplauncher.data.SettingsRepository
 /**
  * All apps as a list over the dimmed wallpaper, with a letter rail on the right that lists only
  * letters some app starts with. RIGHT goes to the rail, LEFT from the rail comes back,
- * LEFT from the list returns home. 2-9 jump by letter. Left soft key: View options.
+ * LEFT from the list returns home. UP on the first row goes to the last one and DOWN on the last
+ * row to the first, in the list and in the rail. 2-9 jump by letter. Left soft key: View options.
  * Opened from a favorites cell, center puts the app into that cell instead of launching it,
  * the right soft key empties the cell and the left one cancels.
  */
@@ -29,7 +30,8 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
     private val appAdapter = AppDrawerAdapter(this)
     private val railAdapter = AlphabetRailAdapter(
         onEntrySelected = ::applySection,
-        onMoveLeftRequested = ::moveFocusToAppList
+        onMoveLeftRequested = ::moveFocusToAppList,
+        onVerticalKey = ::wrapAlphabetRail
     )
     private val favoritesRepository by lazy { FavoritesRepository(requireContext()) }
     private lateinit var settingsRepository: SettingsRepository
@@ -142,9 +144,18 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
 
     private fun launcher(): MainActivity? = activity as? MainActivity
 
-    override fun onCellKey(position: Int, keyCode: Int): Boolean {
+    private fun wrapAlphabetRail(position: Int, keyCode: Int): Boolean {
+        val target = WrapAround.listTarget(position, railAdapter.itemCount, keyCode) ?: return false
+        return focusChild(alphabetRail, target)
+    }
+
+    override fun onCellKey(position: Int, keyCode: Int, repeated: Boolean): Boolean {
         if (position == RecyclerView.NO_POSITION) {
             return false
+        }
+        // Only a fresh press wraps, so holding the key down stops at the end of the list.
+        if (!repeated) {
+            WrapAround.listTarget(position, appAdapter.itemCount, keyCode)?.let { return focusAppAt(it) }
         }
         if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
             return moveFocusToAlphabetRail()

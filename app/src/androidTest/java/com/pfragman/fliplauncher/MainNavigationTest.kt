@@ -46,7 +46,8 @@ class MainNavigationTest {
 
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER) // empty home screen -> favorites grid
         LauncherUiAssertions.assertFavoritesPageVisible()
-        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_UP)
+        // UP at the top row wraps to the bottom row now; Back is the way home.
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_BACK)
         LauncherUiAssertions.assertMainPageVisible()
 
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_UP)

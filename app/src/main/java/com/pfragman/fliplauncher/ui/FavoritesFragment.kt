@@ -23,6 +23,7 @@ import com.pfragman.fliplauncher.data.SettingsRepository
 
 /**
  * Favorites as an icon grid (3 x 4 by default, like the keypad). Every cell takes D-pad focus;
+ * a direction key at an edge wraps to the opposite side of the same row or column;
  * center opens the app, or on an empty cell picks one. Keys 1-9, *, 0, # open the matching cell.
  * Soft keys: View options and Edit. In edit mode center replaces, adds or removes the cell's app
  * (through the app list), left moves an app and swaps it with the cell it is placed on,
@@ -231,7 +232,7 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), SoftKeyPage, Pa
         val keyLabel = FavoriteKeys.labelFor(index)?.takeIf { options.showKeys }
         number.text = keyLabel.orEmpty()
         number.visibility = if (keyLabel == null) View.GONE else View.VISIBLE
-        cell.setOnKeyListener { view, keyCode, event -> handleCenter(view, keyCode, event) }
+        cell.setOnKeyListener { view, keyCode, event -> handleCenter(view, keyCode, event) || handleEdge(index, keyCode, event) }
         cell.alpha = if (index == movingFrom) MOVING_ALPHA else 1f
         if (app == null) {
             bindEmptyCell(cell, number, keyLabel)
@@ -273,6 +274,19 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), SoftKeyPage, Pa
             return false
         }
         return view.performClick()
+    }
+
+    /** Past an edge, focus jumps to the opposite side. Holding the key down stops at the edge instead. */
+    private fun handleEdge(index: Int, keyCode: Int, event: KeyEvent): Boolean {
+        if (event.action != KeyEvent.ACTION_DOWN) {
+            return false
+        }
+        val target = WrapAround.gridTarget(index, grid.columnCount, slots.size, keyCode) ?: return false
+        if (event.repeatCount == 0) {
+            grid.getChildAt(target)?.requestFocus()
+            launcher()?.refreshSoftKeys()
+        }
+        return true
     }
 
     private fun focusedSlot(): Int? {

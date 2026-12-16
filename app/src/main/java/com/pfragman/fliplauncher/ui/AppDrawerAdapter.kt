@@ -21,7 +21,8 @@ class AppDrawerAdapter(
         fun onAppSelected(app: LaunchableApp)
 
         /** Keys a row does not handle itself (RIGHT to the rail, letter jumps); true when consumed. */
-        fun onCellKey(position: Int, keyCode: Int): Boolean
+        /** [repeated] is true while the key is held down. */
+        fun onCellKey(position: Int, keyCode: Int, repeated: Boolean): Boolean
     }
 
     private var showIcons: Boolean = true
@@ -76,7 +77,7 @@ class AppDrawerAdapter(
             }
             return when (keyCode) {
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> view.performClick()
-                else -> callbacks.onCellKey(bindingAdapterPosition, keyCode)
+                else -> callbacks.onCellKey(bindingAdapterPosition, keyCode, event.repeatCount > 0)
             }
         }
     }
