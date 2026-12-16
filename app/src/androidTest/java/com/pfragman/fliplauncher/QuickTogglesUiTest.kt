@@ -1,0 +1,205 @@
+package com.pfragman.fliplauncher
+
+import android.media.AudioManager
+import android.view.KeyEvent
+import android.view.View
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.Espresso.pressBack
+import androidx.test.espresso.ViewInteraction
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.hasFocus
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.test.ext.junit.rules.ActivityScenarioRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.pfragman.fliplauncher.data.SettingsRepository
+import com.pfragman.fliplauncher.notifications.NotificationBridge
+import com.pfragman.fliplauncher.notifications.NotificationSnapshot
+import com.pfragman.fliplauncher.notifications.NotificationState
+import com.pfragman.fliplauncher.ui.SoftKeyBar
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class QuickTogglesUiTest {
+
+    @get:Rule
+    val activityRule = ActivityScenarioRule(MainActivity::class.java)
+
+    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+
+    private val tiles = listOf(R.id.tile_wifi, R.id.tile_bluetooth, R.id.tile_hotspot, R.id.tile_sound, R.id.tile_dnd, R.id.tile_timer)
+
+    @Before
+    fun setUp() {
+        activityRule.scenario.onActivity { activity ->
+            LauncherUiTestHelper.resetNotificationState(activity.applicationContext)
+            SettingsRepository(activity).setTimerMinutes(5)
+        }
+    }
+
+    @Test
+    fun quickToggles_showsTheTiles_withWifiFocused() {
+        openQuickToggles()
+
+        tiles.forEach { onView(withId(it)).check(matches(isDisplayed())) }
+        onView(withId(R.id.tile_wifi)).check(matches(hasFocus()))
+    }
+
+    @Test
+    fun quickToggles_dpadWalksTheTileGrid_andRightEdgeReturnsHome() {
+        openQuickToggles()
+
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
+        onView(withId(R.id.tile_bluetooth)).check(matches(hasFocus()))
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
+        onView(withId(R.id.tile_hotspot)).check(matches(hasFocus()))
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_DOWN)
+        onView(withId(R.id.tile_timer)).check(matches(hasFocus()))
+
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
+        LauncherUiAssertions.assertMainPageVisible()
+    }
+
+    @Test
+    fun soundTile_centerMovesFromRingToVibrate() {
+        val audio = context.getSystemService(AudioManager::class.java)
+        audio.ringerMode = AudioManager.RINGER_MODE_NORMAL
+        openQuickToggles()
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_DOWN)
+        onView(withId(R.id.tile_sound)).check(matches(withContentDescription(soundDescription(R.string.ringer_mode_normal))))
+
+        // A press, not a hold: Android's own center handling clicks on release.
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER)
+        LauncherUiTestHelper.waitForCheck {
+            onView(withId(R.id.tile_sound)).check(matches(withContentDescription(soundDescription(R.string.ringer_mode_vibrate))))
+        }
+        assertEquals(AudioManager.RINGER_MODE_VIBRATE, audio.ringerMode)
+        audio.ringerMode = AudioManager.RINGER_MODE_NORMAL
+    }
+
+    @Test
+    fun notifications_areListedUnderTheTiles_withClearAllLast() {
+        openQuickToggles()
+        sendNotificationState(NotificationState(activeCall = null, latestNotification = messageSnapshot("Bob", "Hello")))
+        LauncherUiTestHelper.waitForCheck {
+            onView(withText("Bob: Hello")).check(matches(isDisplayed()))
+        }
+
+        LauncherUiTestHelper.pressDpadUntil(activityRule.scenario, KeyEvent.KEYCODE_DPAD_DOWN, maxPresses = 3) {
+            it.currentFocus?.parent == it.findViewById<View>(R.id.notification_list)
+        }
+        onView(withText("Bob: Hello")).check(matches(isDisplayed()))
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_DOWN)
+        onView(withId(R.id.notification_clear_all)).check(matches(hasFocus()))
+    }
+
+    @Test
+    fun notifications_whenTheFocusedRowGoesAway_focusReturnsToTheTiles() {
+        openQuickToggles()
+        sendNotificationState(NotificationState(activeCall = null, latestNotification = messageSnapshot("Bob", "Hello")))
+        LauncherUiTestHelper.waitForCheck {
+            onView(withText("Bob: Hello")).check(matches(isDisplayed()))
+        }
+        LauncherUiTestHelper.pressDpadUntil(activityRule.scenario, KeyEvent.KEYCODE_DPAD_DOWN, maxPresses = 4) {
+            it.currentFocus?.id == R.id.notification_clear_all
+        }
+
+        sendNotificationState(NotificationState(activeCall = null, latestNotification = null))
+        // Without notification access the list keeps one row, the offer to allow it, which may take the focus.
+        LauncherUiTestHelper.waitForCheck {
+            activityRule.scenario.onActivity { activity ->
+                val focused = activity.currentFocus
+                val stillOnPage = focused?.id == R.id.tile_sound ||
+                    (focused?.parent == activity.findViewById<View>(R.id.notification_list) && focused.id != R.id.notification_clear_all)
+                assertTrue("focus went to $focused", stillOnPage)
+            }
+        }
+    }
+
+    @Test
+    fun timerPicker_takesDpadAndNumberKeys_andBackClosesWithoutStarting() {
+        openTimerPicker()
+        timerValue().check(matches(withText(minutes(5))))
+        activityRule.scenario.onActivity { activity ->
+            val bar = activity.findViewById<SoftKeyBar>(R.id.soft_key_bar)
+            assertEquals(activity.getString(R.string.soft_key_close), bar.leftText().toString())
+            assertEquals(activity.getString(R.string.soft_key_start), bar.rightText().toString())
+        }
+
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_UP)
+        timerValue().check(matches(withText(minutes(6))))
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
+        timerValue().check(matches(withText(minutes(10))))
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_2)
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_5)
+        timerValue().check(matches(withText(minutes(25))))
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_DOWN)
+        timerValue().check(matches(withText(minutes(24))))
+
+        pressBack()
+        onView(withId(R.id.timer_value)).check(doesNotExist())
+        LauncherUiAssertions.assertQuickTogglesPageVisible()
+        assertEquals(5, SettingsRepository(context).getTimerMinutes())
+    }
+
+    @Test
+    fun timerPicker_leftSoftKeyCloses() {
+        openTimerPicker()
+
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F1)
+        onView(withId(R.id.timer_value)).check(doesNotExist())
+        LauncherUiAssertions.assertQuickTogglesPageVisible()
+    }
+
+    private fun openQuickToggles() {
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_LEFT)
+        LauncherUiAssertions.assertQuickTogglesPageVisible()
+        LauncherUiTestHelper.waitForCheck {
+            onView(withId(R.id.tile_wifi)).check(matches(hasFocus()))
+        }
+    }
+
+    /** The timer is the last tile of the second row: right, right, down from Wi-Fi. */
+    private fun openTimerPicker() {
+        openQuickToggles()
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_DOWN)
+        onView(withId(R.id.tile_timer)).check(matches(hasFocus()))
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER)
+        timerValue().check(matches(isDisplayed()))
+    }
+
+    private fun sendNotificationState(state: NotificationState) {
+        activityRule.scenario.onActivity { NotificationBridge.sendStateUpdate(state) }
+    }
+
+    private fun messageSnapshot(title: String, body: String) = NotificationSnapshot(
+        packageName = "com.whatsapp",
+        title = title,
+        body = body,
+        category = null,
+        isOngoing = false,
+        postTime = 2L,
+        isCall = false,
+        actions = emptyList(),
+        notificationKey = "com.whatsapp:2:"
+    )
+
+    private fun timerValue(): ViewInteraction = onView(withId(R.id.timer_value)).inRoot(isDialog())
+
+    private fun soundDescription(mode: Int): String =
+        context.getString(R.string.quick_tile_description, context.getString(R.string.quick_tile_sound), context.getString(mode))
+
+    private fun minutes(value: Int): String = context.getString(R.string.timer_minutes, value)
+}
