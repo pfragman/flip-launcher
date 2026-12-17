@@ -49,7 +49,12 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
             onEmptied = { soundTile.requestFocus() },
             onFocusMoved = { (activity as? MainActivity)?.refreshSoftKeys() }
         )
-        wifiTile.post { wifiTile.requestFocus() }
+        // The page opens on the newest notification; the controls are one or two presses up.
+        wifiTile.post {
+            if (this.view != null && !notificationList.focusFirst()) {
+                wifiTile.requestFocus()
+            }
+        }
     }
 
     override fun onStart() {

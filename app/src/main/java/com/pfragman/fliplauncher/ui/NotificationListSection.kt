@@ -19,7 +19,7 @@ import com.pfragman.fliplauncher.notifications.NotificationSnapshot
 /**
  * The notification cards under the controls window, each a small grey window of its own. Center
  * opens a notification the way the system shade would, [clearFocused] clears the focused one and
- * the button after the last card clears them all. Without notification access it offers the
+ * the strip above the first card counts them and clears them all. Without notification access it offers the
  * settings screen instead. When the focused row goes away, focus moves to the next one or to [onEmptied].
  */
 class NotificationListSection(
@@ -70,6 +70,9 @@ class NotificationListSection(
     private fun addNotificationRows(notifications: List<NotificationSnapshot>) {
         val inflater = LayoutInflater.from(context)
         val density = context.resources.displayMetrics.density
+        if (notifications.isNotEmpty()) {
+            addHeader(inflater, notifications.size, canClear = notifications.any { it.isClearable })
+        }
         notifications.forEach { snapshot ->
             val row = inflater.inflate(R.layout.item_notification_row, container, false)
             row.findViewById<TextView>(R.id.notification_app).text = appLabels.labelFor(snapshot.packageName)
@@ -86,9 +89,32 @@ class NotificationListSection(
             onCenter(row) { open(snapshot) }
             container.addView(row)
         }
-        if (notifications.any { it.isClearable }) {
-            addActionRow(R.string.main_notifications_clear_all, ::clearAll).id = R.id.notification_clear_all
+    }
+
+    private fun addHeader(inflater: LayoutInflater, count: Int, canClear: Boolean) {
+        val header = inflater.inflate(R.layout.item_notification_header, container, false)
+        header.findViewById<TextView>(R.id.notification_header_title).text =
+            context.getString(R.string.notifications_header, count)
+        header.findViewById<View>(R.id.notification_header_stripes).background =
+            StripesDrawable(context.resources.displayMetrics.density)
+        header.findViewById<View>(R.id.notification_header_clear).visibility = if (canClear) View.VISIBLE else View.GONE
+        header.isFocusable = canClear
+        if (canClear) {
+            header.id = R.id.notification_clear_all
+            onCenter(header, ::clearAll)
         }
+        container.addView(header)
+    }
+
+    /** Puts focus on the newest notification; false when there is none. */
+    fun focusFirst(): Boolean {
+        for (index in 0 until container.childCount) {
+            val row = container.getChildAt(index)
+            if (row.tag is NotificationSnapshot) {
+                return row.requestFocus()
+            }
+        }
+        return false
     }
 
     private fun addActionRow(@StringRes text: Int, action: () -> Unit): View {

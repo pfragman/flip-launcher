@@ -60,6 +60,19 @@ class NotificationStateSelectorTest {
         assertNull(state.latestNotification)
     }
 
+    @Test
+    fun selectSnapshots_listLeavesOutPlayersAndNoticesThatCannotBeCleared() {
+        val message = snapshot("com.whatsapp", "Bob", "Hello", postTime = 1L, isCall = false)
+        val player = snapshot("player", "Song", "Artist", postTime = 2L, isCall = false).copy(isMedia = true)
+        val standing = snapshot("signal", "Signal", "Background connection enabled", postTime = 3L, isCall = false)
+            .copy(isClearable = false)
+
+        val state = NotificationStateSelector.selectSnapshots(listOf(message, player, standing))
+
+        assertEquals(listOf(message), state.notifications)
+        assertEquals(message, state.latestNotification)
+    }
+
     private fun snapshot(
         packageName: String,
         title: String,

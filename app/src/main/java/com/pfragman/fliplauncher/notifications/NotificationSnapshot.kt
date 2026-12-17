@@ -12,7 +12,9 @@ data class NotificationSnapshot(
     val notificationKey: String,
     /** The system's own key, used to open or clear this notification through the listener. */
     val systemKey: String = "",
-    val isClearable: Boolean = true
+    val isClearable: Boolean = true,
+    /** A player's own notification; the home page's media window shows it instead. */
+    val isMedia: Boolean = false
 ) {
     fun hasDisplayText(): Boolean {
         return title.isNotBlank() || body.isNotBlank()

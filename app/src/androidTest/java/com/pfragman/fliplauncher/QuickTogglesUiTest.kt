@@ -88,7 +88,7 @@ class QuickTogglesUiTest {
     }
 
     @Test
-    fun notifications_areListedUnderTheTiles_withClearAllLast() {
+    fun notifications_areListedUnderTheTiles_withClearAllFirst() {
         openQuickToggles()
         sendNotificationState(NotificationState(activeCall = null, latestNotification = messageSnapshot("Bob", "Hello")))
         LauncherUiTestHelper.waitForCheck {
@@ -98,9 +98,12 @@ class QuickTogglesUiTest {
         LauncherUiTestHelper.pressDpadUntil(activityRule.scenario, KeyEvent.KEYCODE_DPAD_DOWN, maxPresses = 3) {
             it.currentFocus?.parent == it.findViewById<View>(R.id.notification_list)
         }
-        onView(withText("Bob: Hello")).check(matches(isDisplayed()))
-        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_DOWN)
         onView(withId(R.id.notification_clear_all)).check(matches(hasFocus()))
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_DOWN)
+        activityRule.scenario.onActivity { activity ->
+            val focused = activity.currentFocus
+            assertTrue("focus went to $focused", focused?.tag is NotificationSnapshot)
+        }
     }
 
     @Test

@@ -29,10 +29,10 @@ object NowPlayingText {
         return NowPlaying(title, artist)
     }
 
-    /** Time left as "-2:16" when the length is known, else time played, else nothing. */
+    /** Time left, counting down, when the length is known; else time played; else nothing. */
     fun timeLabel(positionMillis: Long, durationMillis: Long): String = when {
         positionMillis < 0 -> ""
-        durationMillis > 0 -> "-" + clock(durationMillis - positionMillis.coerceAtMost(durationMillis))
+        durationMillis > 0 -> clock(durationMillis - positionMillis.coerceAtMost(durationMillis))
         else -> clock(positionMillis)
     }
 

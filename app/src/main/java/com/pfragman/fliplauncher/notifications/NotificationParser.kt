@@ -42,8 +42,14 @@ object NotificationParser {
             actions = actions,
             notificationKey = buildNotificationKey(sbn),
             systemKey = sbn.key,
-            isClearable = sbn.isClearable
+            isClearable = sbn.isClearable,
+            isMedia = isMedia(notification)
         )
+    }
+
+    private fun isMedia(notification: Notification): Boolean {
+        return notification.category == Notification.CATEGORY_TRANSPORT ||
+            notification.extras?.containsKey(Notification.EXTRA_MEDIA_SESSION) == true
     }
 
     fun extractTitle(extras: Map<String, CharSequence?>): String {

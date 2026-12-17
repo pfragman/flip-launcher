@@ -174,7 +174,8 @@
     <string name="soft_key_system">System</string>
     <string name="soft_key_clear">Clear</string>
     <string name="quick_tiles_title">Controls</string>
-    <string name="quick_tile_dnd_short">Quiet</string>
+    <string name="quick_tile_dnd_short">DND</string>
+    <string name="notifications_header">Notifications (%1$d)</string>
     <string name="soft_key_start">Start</string>
     <string name="alphabet_all">ALL</string>
     <string name="alphabet_rest">#</string>

@@ -20,8 +20,11 @@ object NotificationStateSelector {
             .filter { it.isCall }
             .maxByOrNull { it.postTime }
 
+        // The list holds what the user can act on and dismiss. Players have the media window, and
+        // standing notices that Android lets nobody clear (a background service, USB debugging)
+        // would sit in the list for good.
         val notifications = eligible
-            .filter { !it.isCall && it.hasDisplayText() }
+            .filter { !it.isCall && it.hasDisplayText() && it.isClearable && !it.isMedia }
             .sortedByDescending { it.postTime }
 
         return NotificationState(
