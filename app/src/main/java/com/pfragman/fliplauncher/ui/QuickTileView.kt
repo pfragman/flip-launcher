@@ -5,23 +5,38 @@ import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.ViewConfiguration
-import androidx.appcompat.widget.AppCompatImageView
+import android.graphics.Typeface
+import androidx.annotation.DrawableRes
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.widget.AppCompatTextView
+import com.pfragman.fliplauncher.R
 
 /**
- * A round quick settings tile. A center press runs the press action when the key comes up; holding
+ * A quick settings button: an icon over a short label on a chunky grey key, pressed in while the
+ * setting is on. A center press runs the press action when the key comes up; holding
  * center runs the hold action once, after the long-press delay or on the key's long-press repeat,
  * whichever comes first, and the release then does nothing. Touch works too: tap and long-tap.
  */
 class QuickTileView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
-) : AppCompatImageView(context, attrs) {
+) : AppCompatTextView(context, attrs) {
 
     private var onPress: () -> Unit = {}
     private var onHold: () -> Unit = {}
     private var pressStarted = false
     private var holdFired = false
     private val holdAfterDelay = Runnable { fireHold() }
+
+    fun show(@DrawableRes icon: Int, label: CharSequence, isOn: Boolean) {
+        // Tinted here: the style's drawableTint is not applied to icons set from code.
+        val drawable = AppCompatResources.getDrawable(context, icon)?.mutate()
+        drawable?.setTintList(AppCompatResources.getColorStateList(context, R.color.retro_key_content))
+        setCompoundDrawablesRelativeWithIntrinsicBounds(null, drawable, null, null)
+        text = label
+        isActivated = isOn
+        typeface = if (isOn) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+    }
 
     fun bind(onPress: () -> Unit, onHold: () -> Unit) {
         this.onPress = onPress

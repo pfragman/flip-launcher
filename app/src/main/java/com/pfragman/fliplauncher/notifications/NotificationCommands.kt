@@ -39,6 +39,13 @@ object NotificationCommands {
         return true
     }
 
+    /** Clears one notification, as a swipe in the system shade would. */
+    fun clear(systemKey: String): Boolean {
+        val service = listener?.get() ?: return false
+        val sbn = findActive(service, systemKey) ?: return false
+        return runCatching { service.cancelNotification(sbn.key) }.isSuccess
+    }
+
     /** Clears everything the user could swipe away; ongoing ones (calls, music) stay. */
     fun clearAll(): Boolean {
         val service = listener?.get() ?: return false

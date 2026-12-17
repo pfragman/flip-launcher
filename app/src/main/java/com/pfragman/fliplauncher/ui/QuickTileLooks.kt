@@ -7,10 +7,10 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.pfragman.fliplauncher.R
 
-/** What a round quick settings tile shows: its icon, whether it is lit (on), and its state for screen readers. */
+/** What a quick settings button shows: its icon, whether it is pressed in (on), and its state in words. */
 data class TileLook(@DrawableRes val icon: Int, val isOn: Boolean, @StringRes val state: Int)
 
-/** Tiles carry no text, so the icon itself changes with the state, like a phone's notification shade. */
+/** The icon changes with the state, like a phone's notification shade. */
 object QuickTileLooks {
 
     fun wifi(enabled: Boolean): TileLook =

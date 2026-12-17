@@ -12,7 +12,7 @@ import android.widget.TextView
 import com.pfragman.fliplauncher.R
 
 /**
- * The home page's media window: the player's name and elapsed time in the title bar, a play or
+ * The home page's media window: the player's name and the time left in the title bar, a play or
  * pause keycap, title and artist in a white field, and a progress trough. Display only.
  */
 class MediaWindow(private val card: View, private val appLabels: AppLabels) {
@@ -69,7 +69,7 @@ class MediaWindow(private val card: View, private val appLabels: AppLabels) {
 
         val position = currentPosition(controller.playbackState, isPlaying)
         val duration = controller.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
-        timeView.text = if (position >= 0) NowPlayingText.clock(position) else ""
+        timeView.text = NowPlayingText.timeLabel(position, duration)
         if (position >= 0 && duration > 0) {
             progress.progress = (position.coerceAtMost(duration) * progress.max / duration).toInt()
             progress.progressTintList = ColorStateList.valueOf(if (isPlaying) COLOR_PROGRESS else COLOR_PAUSED)

@@ -6,11 +6,12 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
-import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
+import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.notifications.NotificationAccess
@@ -18,18 +19,20 @@ import com.pfragman.fliplauncher.notifications.NotificationBridge
 import com.pfragman.fliplauncher.notifications.NotificationState
 
 /**
- * The page left of home, like a phone's pulled-down shade: round icon tiles on top, notifications
- * below. Center on a tile switches it, or opens the phone's page for it where Android lets no app
- * switch it (Wi-Fi, hotspot). Holding center opens the tile's settings (see [QuickTileView]). Right soft key opens System settings.
+ * The page left of home, like a phone's pulled-down shade, drawn as small grey windows: a
+ * controls window of six buttons on top, one window per notification below. Center on a button
+ * switches it, or opens the phone's page for it where Android lets no app switch it (Wi-Fi,
+ * hotspot). Holding center opens its settings (see [QuickTileView]). Right soft key opens System
+ * settings; left soft key clears the focused notification.
  */
 class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyPage {
     private lateinit var watcher: QuickSettingsWatcher
     private lateinit var notificationList: NotificationListSection
 
-    private lateinit var wifiTile: ImageView
-    private lateinit var bluetoothTile: ImageView
-    private lateinit var soundTile: ImageView
-    private lateinit var dndTile: ImageView
+    private lateinit var wifiTile: QuickTileView
+    private lateinit var bluetoothTile: QuickTileView
+    private lateinit var soundTile: QuickTileView
+    private lateinit var dndTile: QuickTileView
 
     private val notificationListener: (NotificationState) -> Unit = { renderNotifications(it) }
 
@@ -37,9 +40,15 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
         super.onViewCreated(view, savedInstanceState)
         watcher = QuickSettingsWatcher(requireContext(), ::renderTiles)
         bindTiles(view)
-        notificationList = NotificationListSection(view.findViewById(R.id.notification_list), AppLabels(requireContext())) {
-            soundTile.requestFocus()
-        }
+        val controls = view.findViewById<View>(R.id.quick_tiles)
+        controls.findViewById<TextView>(R.id.retro_title).setText(R.string.quick_tiles_title)
+        controls.findViewById<View>(R.id.retro_title_stripes).background = StripesDrawable(resources.displayMetrics.density)
+        notificationList = NotificationListSection(
+            view.findViewById(R.id.notification_list),
+            AppLabels(requireContext()),
+            onEmptied = { soundTile.requestFocus() },
+            onFocusMoved = { (activity as? MainActivity)?.refreshSoftKeys() }
+        )
         wifiTile.post { wifiTile.requestFocus() }
     }
 
@@ -58,10 +67,17 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
     }
 
     override fun softKeys(): SoftKeys {
-        return if (isAdded) SoftKeys(right = getString(R.string.soft_key_system)) else SoftKeys()
+        if (!isAdded || view == null) {
+            return SoftKeys()
+        }
+        val clear = getString(R.string.soft_key_clear).takeIf { notificationList.focusedClearable() != null }
+        return SoftKeys(left = clear, right = getString(R.string.soft_key_system))
     }
 
     override fun onSoftKey(key: SoftKey): Boolean {
+        if (key == SoftKey.LEFT) {
+            return view != null && notificationList.clearFocused()
+        }
         if (key != SoftKey.RIGHT) {
             return false
         }
@@ -96,13 +112,15 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
         }
         show(wifiTile, R.string.quick_tile_wifi, QuickTileLooks.wifi(watcher.wifiEnabled()))
         show(bluetoothTile, R.string.quick_tile_bluetooth, QuickTileLooks.bluetooth(watcher.bluetoothState(), watcher.bluetoothAudioConnected()))
-        show(soundTile, R.string.quick_tile_sound, QuickTileLooks.sound(watcher.audio.ringerMode))
-        show(dndTile, R.string.quick_tile_dnd, QuickTileLooks.doNotDisturb(watcher.notifications.currentInterruptionFilter))
+        // The sound button names its mode (Normal, Vibrate, Silent), since off alone would not say which.
+        val sound = QuickTileLooks.sound(watcher.audio.ringerMode)
+        show(soundTile, R.string.quick_tile_sound, sound, label = sound.state)
+        val dnd = QuickTileLooks.doNotDisturb(watcher.notifications.currentInterruptionFilter)
+        show(dndTile, R.string.quick_tile_dnd, dnd, label = R.string.quick_tile_dnd_short)
     }
 
-    private fun show(tile: ImageView, @StringRes name: Int, look: TileLook) {
-        tile.setImageResource(look.icon)
-        tile.isActivated = look.isOn
+    private fun show(tile: QuickTileView, @StringRes name: Int, look: TileLook, @StringRes label: Int = name) {
+        tile.show(look.icon, getString(label), look.isOn)
         tile.contentDescription = getString(R.string.quick_tile_description, getString(name), getString(look.state))
     }
 

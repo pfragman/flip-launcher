@@ -1,34 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One notification as a small grey window: app and time in the title bar, the text below. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="2dp"
-    android:background="@drawable/focusable_row_background"
+    android:layout_marginTop="6dp"
+    android:background="@drawable/retro_popup_background"
     android:clickable="true"
     android:focusable="true"
     android:focusableInTouchMode="false"
     android:orientation="vertical"
-    android:paddingHorizontal="10dp"
-    android:paddingVertical="7dp">
+    android:paddingStart="4dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="7dp"
+    android:paddingBottom="7dp">
 
-    <TextView
-        android:id="@+id/notification_app"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:singleLine="true"
-        android:textColor="@color/launcher_accent"
-        android:textSize="11sp"
-        android:textStyle="bold" />
+        android:background="@drawable/retro_title_bar_focusable"
+        android:duplicateParentState="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="5dp"
+        android:paddingVertical="2dp">
+
+        <TextView
+            android:id="@+id/notification_app"
+            style="@style/SettingsTitleText"
+            android:textSize="12sp" />
+
+        <View
+            android:id="@+id/notification_stripes"
+            style="@style/SettingsTitleStripes"
+            android:layout_height="10dp" />
+
+        <TextView
+            android:id="@+id/notification_time"
+            style="@style/SettingsTitleText"
+            android:layout_marginStart="7dp"
+            android:textSize="12sp"
+            android:textStyle="normal" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/notification_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="1dp"
+        android:layout_marginTop="2dp"
+        android:background="@drawable/retro_card_text_background"
         android:duplicateParentState="true"
         android:ellipsize="end"
-        android:maxLines="3"
-        android:textColor="@color/focusable_row_text_color"
-        android:textSize="13sp" />
-
+        android:maxLines="2"
+        android:paddingHorizontal="5dp"
+        android:paddingVertical="3dp"
+        android:textColor="#000000"
+        android:textSize="14sp" />
 </LinearLayout>

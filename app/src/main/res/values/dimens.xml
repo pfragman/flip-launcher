@@ -8,7 +8,6 @@
     <dimen name="soft_key_bar_height">48dp</dimen>
     <dimen name="grid_icon_size_compact">44dp</dimen>
     <dimen name="grid_icon_size_small">34dp</dimen>
-    <dimen name="quick_tile_size">56dp</dimen>
     <dimen name="icon_picker_cell_height">54dp</dimen>
     <dimen name="icon_picker_icon_size">40dp</dimen>
     <dimen name="icon_picker_grid_height">216dp</dimen>

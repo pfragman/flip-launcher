@@ -50,18 +50,26 @@
 
     <!-- Round icon-only tile on the quick settings page; center presses, holding opens its settings. -->
     <style name="QuickTile">
-        <item name="android:layout_width">@dimen/quick_tile_size</item>
-        <item name="android:layout_height">@dimen/quick_tile_size</item>
-        <item name="android:layout_marginHorizontal">16dp</item>
-        <item name="android:layout_marginVertical">6dp</item>
-        <item name="android:padding">15dp</item>
-        <item name="android:background">@drawable/qs_tile_background</item>
-        <item name="android:scaleType">fitCenter</item>
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">1dp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingVertical">7dp</item>
+        <item name="android:paddingHorizontal">4dp</item>
+        <item name="android:drawablePadding">1dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/retro_key_content</item>
+        <item name="android:drawableTint">@color/retro_key_content</item>
+        <item name="android:background">@drawable/retro_button</item>
         <item name="android:clickable">true</item>
         <item name="android:longClickable">true</item>
         <item name="android:focusable">true</item>
         <item name="android:focusableInTouchMode">false</item>
-        <item name="tint">@color/qs_tile_icon_tint</item>
     </style>
 
     <!-- One line of the Settings page: name on the left, value on the right. -->

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small window's title bar: navy while its window is the focused one, grey otherwise. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true"><color android:color="#000080" /></item>
+    <item android:state_pressed="true"><color android:color="#000080" /></item>
+    <item><color android:color="#808080" /></item>
+</selector>

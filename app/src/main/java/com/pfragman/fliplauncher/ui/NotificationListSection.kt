@@ -3,6 +3,7 @@ package com.pfragman.fliplauncher.ui
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import android.text.format.DateUtils
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
@@ -16,14 +17,17 @@ import com.pfragman.fliplauncher.notifications.NotificationCommands
 import com.pfragman.fliplauncher.notifications.NotificationSnapshot
 
 /**
- * The notification rows under the quick settings tiles. Center opens a notification the way the
- * system shade would and the last row clears them all. Without notification access it offers the
+ * The notification cards under the controls window, each a small grey window of its own. Center
+ * opens a notification the way the system shade would, [clearFocused] clears the focused one and
+ * the button after the last card clears them all. Without notification access it offers the
  * settings screen instead. When the focused row goes away, focus moves to the next one or to [onEmptied].
  */
 class NotificationListSection(
     private val container: LinearLayout,
     private val appLabels: AppLabels,
-    private val onEmptied: () -> Unit
+    private val onEmptied: () -> Unit,
+    /** Runs after focus moves onto, off or between the cards, so the page can relabel its soft keys. */
+    private val onFocusMoved: () -> Unit
 ) {
     private val context: Context = container.context
     private var shown: List<NotificationSnapshot>? = null
@@ -46,15 +50,39 @@ class NotificationListSection(
         if (focusedIndex >= 0) {
             restoreFocus(focusedIndex)
         }
+        container.post(onFocusMoved)
+    }
+
+    /** The focused notification, if the user could swipe it away. */
+    fun focusedClearable(): NotificationSnapshot? {
+        val snapshot = container.focusedChild?.tag as? NotificationSnapshot
+        return snapshot?.takeIf { it.isClearable && it.systemKey.isNotEmpty() }
+    }
+
+    fun clearFocused(): Boolean {
+        val snapshot = focusedClearable() ?: return false
+        if (!NotificationCommands.clear(snapshot.systemKey)) {
+            toast(R.string.main_notifications_clear_failed)
+        }
+        return true
     }
 
     private fun addNotificationRows(notifications: List<NotificationSnapshot>) {
         val inflater = LayoutInflater.from(context)
+        val density = context.resources.displayMetrics.density
         notifications.forEach { snapshot ->
             val row = inflater.inflate(R.layout.item_notification_row, container, false)
             row.findViewById<TextView>(R.id.notification_app).text = appLabels.labelFor(snapshot.packageName)
-            row.findViewById<TextView>(R.id.notification_text).text =
-                listOf(snapshot.title, snapshot.body).filter { it.isNotBlank() }.joinToString(": ")
+            row.findViewById<TextView>(R.id.notification_time).text = timeLabel(snapshot.postTime)
+            row.findViewById<View>(R.id.notification_stripes).background = StripesDrawable(density)
+            val text = row.findViewById<TextView>(R.id.notification_text)
+            text.text = listOf(snapshot.title, snapshot.body).filter { it.isNotBlank() }.joinToString(": ")
+            row.tag = snapshot
+            // The focused card opens up to show more of its text.
+            row.setOnFocusChangeListener { _, hasFocus ->
+                text.maxLines = if (hasFocus) FOCUSED_LINES else RESTING_LINES
+                container.post(onFocusMoved)
+            }
             onCenter(row) { open(snapshot) }
             container.addView(row)
         }
@@ -64,7 +92,7 @@ class NotificationListSection(
     }
 
     private fun addActionRow(@StringRes text: Int, action: () -> Unit): View {
-        val row = LayoutInflater.from(context).inflate(R.layout.item_popup_action, container, false) as TextView
+        val row = LayoutInflater.from(context).inflate(R.layout.item_notification_action, container, false) as TextView
         row.setText(text)
         onCenter(row, action)
         container.addView(row)
@@ -81,6 +109,16 @@ class NotificationListSection(
             }
             isCenter
         }
+    }
+
+    /** The time for today's notifications, the day for older ones. */
+    private fun timeLabel(postTime: Long): String {
+        val flags = if (DateUtils.isToday(postTime)) {
+            DateUtils.FORMAT_SHOW_TIME
+        } else {
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_NO_YEAR
+        }
+        return DateUtils.formatDateTime(context, postTime, flags)
     }
 
     private fun restoreFocus(index: Int) {
@@ -112,5 +150,10 @@ class NotificationListSection(
 
     private fun toast(@StringRes message: Int) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    }
+
+    private companion object {
+        const val RESTING_LINES = 2
+        const val FOCUSED_LINES = 6
     }
 }

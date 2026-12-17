@@ -29,6 +29,13 @@ object NowPlayingText {
         return NowPlaying(title, artist)
     }
 
+    /** Time left as "-2:16" when the length is known, else time played, else nothing. */
+    fun timeLabel(positionMillis: Long, durationMillis: Long): String = when {
+        positionMillis < 0 -> ""
+        durationMillis > 0 -> "-" + clock(durationMillis - positionMillis.coerceAtMost(durationMillis))
+        else -> clock(positionMillis)
+    }
+
     /** 81 500 ms reads "1:21"; an hour or more reads "1:02:03". */
     fun clock(millis: Long): String {
         val totalSeconds = (millis.coerceAtLeast(0) / 1000)

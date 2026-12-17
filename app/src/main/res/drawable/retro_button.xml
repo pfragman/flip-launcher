@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A chunky grey button: raised while off, pressed in and white while on, beige with a dotted ring while focused. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/retro_button_down_focused" android:state_activated="true" android:state_focused="true" />
+    <item android:drawable="@drawable/retro_button_down_focused" android:state_activated="true" android:state_pressed="true" />
+    <item android:drawable="@drawable/retro_button_down" android:state_activated="true" />
+    <item android:drawable="@drawable/retro_button_up_focused" android:state_focused="true" />
+    <item android:drawable="@drawable/retro_button_down_focused" android:state_pressed="true" />
+    <item android:drawable="@drawable/retro_button_up" />
+</selector>

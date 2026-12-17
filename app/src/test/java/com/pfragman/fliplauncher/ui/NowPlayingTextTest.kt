@@ -46,4 +46,12 @@ class NowPlayingTextTest {
         assertEquals("1:21", NowPlayingText.clock(81_525))
         assertEquals("1:02:03", NowPlayingText.clock(3_723_000))
     }
+
+    @Test
+    fun timeLabel_countsDownWhenTheLengthIsKnown() {
+        assertEquals("-2:16", NowPlayingText.timeLabel(81_000, 217_000))
+        assertEquals("-0:00", NowPlayingText.timeLabel(300_000, 217_000))
+        assertEquals("1:21", NowPlayingText.timeLabel(81_000, 0))
+        assertEquals("", NowPlayingText.timeLabel(-1, 217_000))
+    }
 }
