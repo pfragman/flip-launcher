@@ -12,16 +12,10 @@
     <string name="main_notifications_clear_all">Clear all</string>
     <string name="main_notifications_clear_failed">Allow notification access to clear notifications.</string>
     <string name="main_hint_center_favorites">Center key: favorites</string>
-    <string name="main_media_title">Media</string>
     <string name="main_notifications_waiting">Waiting for notification updates...</string>
     <string name="main_notifications_permission_required">Notification access is required to display live notifications.</string>
     <string name="main_notifications_none">No active notifications.</string>
     <string name="main_media_none">No active media session.</string>
-    <string name="main_media_state_playing">Playing</string>
-    <string name="main_media_state_paused">Paused</string>
-    <string name="main_media_state_idle">Idle</string>
-    <string name="main_media_with_state">State: %1$s</string>
-    <string name="main_media_format">%1$s - %2$s</string>
     <string name="page_hint">Use D-pad arrows to move between pages. Press Back to return to Main.</string>
     <string name="soft_key_info">Info</string>
     <string name="soft_key_log">Log</string>

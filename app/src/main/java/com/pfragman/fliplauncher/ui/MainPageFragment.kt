@@ -5,8 +5,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.media.MediaMetadata
-import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.os.Bundle
 import android.os.Handler
@@ -34,9 +32,8 @@ import com.pfragman.fliplauncher.service.FlipNotificationListenerService
 class MainPageFragment : Fragment(R.layout.fragment_main_page) {
     private lateinit var pageRoot: ViewGroup
     private lateinit var callCard: View
-    private lateinit var mediaCard: View
+    private lateinit var mediaWindow: MediaWindow
     private lateinit var callSummary: TextView
-    private lateinit var mediaSummary: TextView
     private lateinit var notificationAccessButton: TextView
     private lateinit var homeClock: ClockView
 
@@ -84,6 +81,7 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
         bindViews(view)
         settingsRepository = SettingsRepository(requireContext())
         appLabels = AppLabels(requireContext())
+        mediaWindow = MediaWindow(view.findViewById(R.id.media_card), appLabels)
         setupNotificationAccessButton()
         setupCallCardKeyHandling()
         setupHomeKeyHandling()
@@ -201,9 +199,7 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
     private fun bindViews(view: View) {
         pageRoot = view.findViewById(R.id.main_page_root)
         callCard = view.findViewById(R.id.call_card)
-        mediaCard = view.findViewById(R.id.media_card)
         callSummary = view.findViewById(R.id.call_summary)
-        mediaSummary = view.findViewById(R.id.media_summary)
         notificationAccessButton = view.findViewById(R.id.notification_access_button)
         homeClock = view.findViewById(R.id.home_clock)
     }
@@ -253,9 +249,8 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
 
     private fun renderDefaultStates() {
         callSummary.text = ""
-        mediaSummary.text = ""
         callCard.visibility = View.GONE
-        mediaCard.visibility = View.GONE
+        mediaWindow.hide()
         callHasAnswer = false
         callHasDecline = false
     }
@@ -357,41 +352,10 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
             )
         }.getOrNull()
 
-        val mediaController = activeSessions?.firstOrNull { it.playbackState != null || it.metadata != null }
-        if (mediaController == null) {
-            mediaSummary.text = ""
-            mediaCard.visibility = View.GONE
-            return
-        }
-
-        mediaSummary.text = buildMediaSummary(mediaController)
-        mediaCard.visibility = if (mediaSummary.text.isNullOrBlank()) View.GONE else View.VISIBLE
-    }
-
-    private fun buildMediaSummary(controller: MediaController): String {
-        val metadata = controller.metadata
-        val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
-        val artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST).orEmpty()
-        val playbackState = controller.playbackState?.state
-
-        val stateLabel = when (playbackState) {
-            android.media.session.PlaybackState.STATE_PLAYING -> getString(R.string.main_media_state_playing)
-            android.media.session.PlaybackState.STATE_PAUSED -> getString(R.string.main_media_state_paused)
-            else -> getString(R.string.main_media_state_idle)
-        }
-
-        val body = listOf(title, artist)
-            .filter { it.isNotBlank() }
-            .joinToString(" - ")
-
-        return if (body.isBlank()) {
-            getString(R.string.main_media_with_state, stateLabel)
-        } else {
-            getString(R.string.main_media_format, stateLabel, body)
-        }
+        mediaWindow.show(activeSessions.orEmpty())
     }
 
     companion object {
-        private const val MEDIA_REFRESH_INTERVAL_MS = 1500L
+        private const val MEDIA_REFRESH_INTERVAL_MS = 1000L
     }
 }
