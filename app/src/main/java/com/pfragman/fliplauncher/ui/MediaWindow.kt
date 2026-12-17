@@ -26,6 +26,15 @@ class MediaWindow(private val card: View, private val appLabels: AppLabels) {
     init {
         card.findViewById<View>(R.id.media_title_stripes).background =
             StripesDrawable(card.resources.displayMetrics.density)
+        // The keycap is as tall as the text field beside it, whatever the font size; keep it square.
+        stateIcon.addOnLayoutChangeListener { icon, left, top, right, bottom, _, _, _, _ ->
+            val height = bottom - top
+            if (height > 0 && right - left != height) {
+                icon.post {
+                    icon.layoutParams = icon.layoutParams.apply { width = height }
+                }
+            }
+        }
     }
 
     fun hide() {

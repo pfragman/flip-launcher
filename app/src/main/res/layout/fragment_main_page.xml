@@ -127,10 +127,10 @@
             <ImageView
                 android:id="@+id/media_state_icon"
                 android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_height="match_parent"
                 android:background="@drawable/retro_key_badge"
                 android:importantForAccessibility="no"
-                android:padding="7dp"
+                android:padding="9dp"
                 android:src="@drawable/ic_media_play" />
 
             <LinearLayout
