@@ -84,6 +84,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Waking the phone resumes us without a focus change, so the bars are restored here too.
+        SystemBars.drawBehind(window)
         ensureCurrentPageVisible()
         // Resuming on the home page counts as "home opened" for the per-visit rotation option.
         wallpaperController.start(homeOpened = currentPage == LauncherPageId.MAIN)
