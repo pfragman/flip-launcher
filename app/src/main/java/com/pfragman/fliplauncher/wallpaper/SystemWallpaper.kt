@@ -10,6 +10,9 @@ import android.graphics.RectF
 import android.net.Uri
 import android.util.DisplayMetrics
 import android.view.WindowManager
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 
 /**
  * Hands the picked picture to Android as the phone's wallpaper. The system then draws it behind
@@ -30,19 +33,48 @@ class SystemWallpaper(private val context: Context) {
         return "$uri|${fit.name}|${width}x$height"
     }
 
-    /** Slow (decodes and writes the picture); call off the main thread. */
+    /**
+     * Makes [uri] the phone's wallpaper. Quick when it was [prepare]d; otherwise slow, because the
+     * original photo has to be decoded. Call off the main thread.
+     */
     fun apply(loader: WallpaperLoader, uri: Uri, fit: WallpaperFit): Boolean {
         val manager = manager ?: return false
+        val prepared = PreparedWallpaper.fileFor(context, keyFor(uri, fit))
+        return runCatching {
+            if (prepared != null) {
+                prepared.inputStream().use { set(manager, it) }
+            } else {
+                val jpeg = render(loader, uri, fit) ?: return false
+                set(manager, ByteArrayInputStream(jpeg))
+            }
+        }.getOrDefault(false)
+    }
+
+    /** Readies [uri] so a later [apply] of it is only a file copy. Slow; call off the main thread. */
+    fun prepare(loader: WallpaperLoader, uri: Uri, fit: WallpaperFit) {
+        val key = keyFor(uri, fit)
+        if (PreparedWallpaper.fileFor(context, key) != null) {
+            return
+        }
+        render(loader, uri, fit)?.let { PreparedWallpaper.save(context, key, it) }
+    }
+
+    private fun set(manager: WallpaperManager, picture: InputStream): Boolean {
+        return manager.setStream(picture, null, true, WallpaperManager.FLAG_SYSTEM) != 0
+    }
+
+    /** The picture framed for the screen, as a JPEG: much quicker to write and read back than the PNG setBitmap makes. */
+    private fun render(loader: WallpaperLoader, uri: Uri, fit: WallpaperFit): ByteArray? {
         val (width, height) = screenSize()
-        val picture = loader.load(uri, width, height, Bitmap.Config.ARGB_8888) ?: return false
+        val picture = loader.load(uri, width, height, Bitmap.Config.ARGB_8888) ?: return null
         return runCatching {
             val framed = frame(picture, width, height, fit)
             try {
-                manager.setBitmap(framed, null, true, WallpaperManager.FLAG_SYSTEM) != 0
+                ByteArrayOutputStream().also { framed.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }.toByteArray()
             } finally {
                 framed.recycle()
             }
-        }.getOrDefault(false).also { picture.recycle() }
+        }.getOrNull().also { picture.recycle() }
     }
 
     /** A screen-sized copy: cropped to fill, or whole on black, so the system has nothing left to scale. */
@@ -67,5 +99,10 @@ class SystemWallpaper(private val context: Context) {
         val metrics = DisplayMetrics()
         (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
         return metrics.widthPixels to metrics.heightPixels
+    }
+
+    private companion object {
+        /** A screen-sized photo shows no JPEG artifacts at this quality. */
+        const val JPEG_QUALITY = 95
     }
 }

@@ -51,6 +51,20 @@ object WallpaperRotationPolicy {
         }
     }
 
+    /** Whether [candidate] may come after [shown]: still in the folder, a different picture, and next in line for [order]. */
+    fun <T> canFollow(items: List<T>, shown: T?, candidate: T, order: WallpaperOrder): Boolean {
+        if (candidate !in items) {
+            return false
+        }
+        if (items.size == 1) {
+            return true
+        }
+        if (candidate == shown) {
+            return false
+        }
+        return order == WallpaperOrder.SHUFFLE || candidate == nextAfter(items, shown)
+    }
+
     /** A random entry that is never [current] unless it is the only one. */
     fun <T> randomOther(items: List<T>, current: T?, random: Random): T? {
         if (items.size <= 1) {

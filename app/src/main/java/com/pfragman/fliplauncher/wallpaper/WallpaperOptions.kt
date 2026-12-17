@@ -31,7 +31,7 @@ data class WallpaperOptions(
     val rotatesOnHomeOpen: Boolean get() = intervalMinutes == ON_HOME_OPEN
 
     companion object {
-        /** Interval value meaning "change each time the home screen opens" instead of on a timer. */
+        /** Interval value meaning "a new picture each time the home screen comes back", put up while it is out of sight. */
         const val ON_HOME_OPEN = 0
 
         /** Interval value meaning "only when the user asks for the next picture". */

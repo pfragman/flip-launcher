@@ -10,6 +10,7 @@ import android.graphics.drawable.ColorDrawable
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.os.Bundle
+import android.os.PowerManager
 import android.view.FocusFinder
 import android.view.View
 import android.view.ViewGroup
@@ -87,8 +88,7 @@ class MainActivity : AppCompatActivity() {
         // Waking the phone resumes us without a focus change, so the bars are restored here too.
         SystemBars.drawBehind(window)
         ensureCurrentPageVisible()
-        // Resuming on the home page counts as "home opened" for the per-visit rotation option.
-        wallpaperController.start(homeOpened = currentPage == LauncherPageId.MAIN)
+        wallpaperController.start()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -214,6 +214,17 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         wallpaperController.stop()
         super.onPause()
+    }
+
+    /** Out of sight: an "On open" folder changes its picture now, so home already shows the new one. */
+    override fun onStop() {
+        wallpaperController.onHidden(screenOff = !getSystemService(PowerManager::class.java).isInteractive)
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        wallpaperController.release()
+        super.onDestroy()
     }
 
     private fun setupWallpaper() {

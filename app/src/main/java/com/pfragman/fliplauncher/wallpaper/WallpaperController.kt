@@ -8,12 +8,11 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.ImageView
 import com.pfragman.fliplauncher.data.SettingsRepository
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 
 /**
  * Keeps the launcher background in sync with the wallpaper settings and rotates folder
- * wallpapers while the launcher is in the foreground. No background work when it is not.
+ * wallpapers. Timed changes happen while the launcher is in the foreground; "On open" changes
+ * happen just after it goes out of sight, so coming back already shows the new picture.
  */
 class WallpaperController(
     context: Context,
@@ -32,22 +31,48 @@ class WallpaperController(
     private var useSystem = systemWallpaper.isUsable()
     private var pendingSystemKey: String? = null
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val executor: ExecutorService = Executors.newSingleThreadExecutor()
     private val rotationTick = Runnable { refresh() }
+    private val awayChange = Runnable { changeWhileAway() }
 
     private var active = false
+
+    /** True while the launcher is out of sight; read on the wallpaper thread too. */
+    @Volatile
+    private var hidden = false
     private var pageScrimColor: Int? = null
     private var shownUri: Uri? = null
     private var requestGeneration = 0
 
-    /** [homeOpened] is true when the user just arrived on the home screen, which can rotate the picture. */
-    fun start(homeOpened: Boolean) {
+    fun start() {
         active = true
-        refresh(homeOpened)
+        hidden = false
+        mainHandler.removeCallbacks(awayChange)
+        refresh()
     }
 
     fun stop() {
         active = false
+        mainHandler.removeCallbacks(rotationTick)
+    }
+
+    /**
+     * The launcher went out of sight: an app opened or the screen went off. With "On open", the
+     * next picture goes up now, unseen. After an app opens, wait a moment so the change does not
+     * compete with it starting; with the screen off there is nothing to wait for.
+     */
+    fun onHidden(screenOff: Boolean) {
+        hidden = true
+        mainHandler.removeCallbacks(awayChange)
+        if (settings.getWallpaperSource() is WallpaperSource.Folder && settings.getWallpaperOptions().rotatesOnHomeOpen) {
+            mainHandler.postDelayed(awayChange, if (screenOff) 0L else AWAY_CHANGE_DELAY_MS)
+        }
+    }
+
+    /** The activity is going away; a change it scheduled must not land on the one that replaces it. */
+    fun release() {
+        hidden = false
+        active = false
+        mainHandler.removeCallbacks(awayChange)
         mainHandler.removeCallbacks(rotationTick)
     }
 
@@ -57,7 +82,7 @@ class WallpaperController(
         updateOverlay(settings.getWallpaperOptions())
     }
 
-    fun refresh(homeOpened: Boolean = false) {
+    fun refresh() {
         mainHandler.removeCallbacks(rotationTick)
         val options = settings.getWallpaperOptions()
         applyStyle(options)
@@ -68,22 +93,57 @@ class WallpaperController(
                 if (!useSystem) {
                     showLastWhileScanning()
                 }
-                refreshFolder(source, homeOpened && options.rotatesOnHomeOpen)
+                refreshFolder(source)
             }
         }
     }
 
-    private fun refreshFolder(source: WallpaperSource.Folder, forceAdvance: Boolean) {
+    private fun refreshFolder(source: WallpaperSource.Folder) {
         val generation = ++requestGeneration
-        executor.execute {
+        WallpaperWorker.execute {
             val images = scanner.listImages(source)
-            val picked = rotator.pick(images, System.currentTimeMillis(), forceAdvance)
+            val picked = rotator.pick(images, System.currentTimeMillis())
             mainHandler.post {
                 if (active && generation == requestGeneration) {
                     show(picked)
                     scheduleNextRotation()
+                    // Queued after the picture itself is set, so making the next one ready never delays it.
+                    if (useSystem) {
+                        val fit = settings.getWallpaperOptions().fit
+                        WallpaperWorker.execute { prepareUpcoming(images, fit) }
+                    }
                 }
             }
+        }
+    }
+
+    private fun changeWhileAway() {
+        val source = settings.getWallpaperSource() as? WallpaperSource.Folder ?: return
+        val fit = settings.getWallpaperOptions().fit
+        val onSystem = useSystem
+        WallpaperWorker.execute {
+            if (!hidden) {
+                return@execute
+            }
+            val images = scanner.listImages(source)
+            val next = rotator.advance(images, System.currentTimeMillis()) ?: return@execute
+            if (!onSystem) {
+                // The launcher draws the picture itself; load it into the hidden view now.
+                mainHandler.post { show(next) }
+                return@execute
+            }
+            if (systemWallpaper.apply(loader, next, fit)) {
+                settings.setWallpaperAppliedKey(systemWallpaper.keyFor(next, fit))
+            }
+            prepareUpcoming(images, fit)
+        }
+    }
+
+    /** Wallpaper thread: makes the picture after the current one ready, so the next change is only a file copy. */
+    private fun prepareUpcoming(images: List<Uri>, fit: WallpaperFit) {
+        val upcoming = rotator.upcoming(images) ?: return
+        if (upcoming != settings.getWallpaperCurrentUri()) {
+            systemWallpaper.prepare(loader, upcoming, fit)
         }
     }
 
@@ -133,7 +193,7 @@ class WallpaperController(
             return
         }
         pendingSystemKey = key
-        executor.execute {
+        WallpaperWorker.execute {
             val applied = systemWallpaper.apply(loader, uri, options.fit)
             mainHandler.post {
                 if (pendingSystemKey == key) {
@@ -190,7 +250,7 @@ class WallpaperController(
         val metrics = appContext.resources.displayMetrics
         val width = target.width.takeIf { it > 0 } ?: metrics.widthPixels
         val height = target.height.takeIf { it > 0 } ?: metrics.heightPixels
-        executor.execute {
+        WallpaperWorker.execute {
             val bitmap = loader.load(uri, width, height)
             mainHandler.post { applyLoaded(uri, bitmap) }
         }
@@ -206,11 +266,14 @@ class WallpaperController(
         updateOverlay(settings.getWallpaperOptions())
         if (bitmap != null) {
             WallpaperCache.remember(uri, bitmap)
-            executor.execute { WallpaperCache.persist(appContext, uri, bitmap) }
+            WallpaperWorker.execute { WallpaperCache.persist(appContext, uri, bitmap) }
         }
     }
 
     companion object {
+        /** How long after an app opens before the wallpaper changes behind it. */
+        private const val AWAY_CHANGE_DELAY_MS = 1_000L
+
         fun scaleTypeFor(fit: WallpaperFit): ImageView.ScaleType = when (fit) {
             WallpaperFit.FILL -> ImageView.ScaleType.CENTER_CROP
             WallpaperFit.FIT -> ImageView.ScaleType.FIT_CENTER

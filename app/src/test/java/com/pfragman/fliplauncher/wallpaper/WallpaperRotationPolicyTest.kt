@@ -100,4 +100,25 @@ class WallpaperRotationPolicyTest {
         val shuffled = WallpaperRotationPolicy.following(items, shown, WallpaperOrder.SHUFFLE, Random(3))
         assertTrue(shuffled == "b" || shuffled == "c")
     }
+
+    @Test
+    fun canFollow_inOrder_onlyAcceptsTheNextPicture() {
+        val items = listOf("a", "b", "c")
+        assertTrue(WallpaperRotationPolicy.canFollow(items, "a", "b", WallpaperOrder.IN_ORDER))
+        assertFalse(WallpaperRotationPolicy.canFollow(items, "a", "c", WallpaperOrder.IN_ORDER))
+        assertTrue(WallpaperRotationPolicy.canFollow(items, "c", "a", WallpaperOrder.IN_ORDER))
+    }
+
+    @Test
+    fun canFollow_shuffle_acceptsAnyOtherPictureStillInTheFolder() {
+        val items = listOf("a", "b", "c")
+        assertTrue(WallpaperRotationPolicy.canFollow(items, "a", "c", WallpaperOrder.SHUFFLE))
+        assertFalse(WallpaperRotationPolicy.canFollow(items, "a", "a", WallpaperOrder.SHUFFLE))
+        assertFalse(WallpaperRotationPolicy.canFollow(items, "a", "deleted", WallpaperOrder.SHUFFLE))
+    }
+
+    @Test
+    fun canFollow_singlePicture_followsItself() {
+        assertTrue(WallpaperRotationPolicy.canFollow(listOf("a"), "a", "a", WallpaperOrder.IN_ORDER))
+    }
 }

@@ -108,6 +108,7 @@ class SettingsRepository(context: Context) {
             .putString(KEY_WALLPAPER_FOLDER_DOCUMENT, (source as? WallpaperSource.Folder)?.documentId)
             .remove(KEY_WALLPAPER_CURRENT_URI)
             .remove(KEY_WALLPAPER_LAST_CHANGE_MS)
+            .remove(KEY_WALLPAPER_UPCOMING_URI)
             .apply()
     }
 
@@ -131,6 +132,15 @@ class SettingsRepository(context: Context) {
             .putString(KEY_WALLPAPER_CURRENT_URI, uri.toString())
             .putLong(KEY_WALLPAPER_LAST_CHANGE_MS, changedAtMs)
             .apply()
+    }
+
+    /** The folder picture chosen to come next, so it can be made ready before it is needed. */
+    fun getWallpaperUpcomingUri(): Uri? {
+        return sharedPreferences.getString(KEY_WALLPAPER_UPCOMING_URI, null)?.let(Uri::parse)
+    }
+
+    fun setWallpaperUpcomingUri(uri: Uri?) {
+        sharedPreferences.edit().putString(KEY_WALLPAPER_UPCOMING_URI, uri?.toString()).apply()
     }
 
     fun getClockSettings(): ClockSettings {
@@ -203,5 +213,6 @@ class SettingsRepository(context: Context) {
         private const val KEY_WALLPAPER_CURRENT_URI = "wallpaper_current_uri"
         private const val KEY_WALLPAPER_APPLIED = "wallpaper_applied"
         private const val KEY_WALLPAPER_LAST_CHANGE_MS = "wallpaper_last_change_ms"
+        private const val KEY_WALLPAPER_UPCOMING_URI = "wallpaper_upcoming_uri"
     }
 }

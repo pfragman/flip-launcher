@@ -9,11 +9,11 @@ class WallpaperRotator(
     private val settings: SettingsRepository,
     private val random: Random = Random.Default
 ) {
-    /** The stored picture, the next one when a change is due or [forceAdvance] is set, or the first. */
-    fun pick(images: List<Uri>, nowMs: Long, forceAdvance: Boolean): Uri? {
+    /** The stored picture, the next one when a timed change is due, or the first. */
+    fun pick(images: List<Uri>, nowMs: Long): Uri? {
         val stored = settings.getWallpaperCurrentUri()?.takeIf { it in images }
             ?: return store(images.firstOrNull(), nowMs)
-        val due = forceAdvance || WallpaperRotationPolicy.isDue(
+        val due = WallpaperRotationPolicy.isDue(
             settings.getWallpaperLastChangeMs(),
             nowMs,
             settings.getWallpaperOptions().intervalMinutes
@@ -21,11 +21,32 @@ class WallpaperRotator(
         return if (due) advance(images, nowMs) else stored
     }
 
-    /** Moves on from the picture on screen, which is the first one when nothing is stored yet. */
+    /** Moves on from the picture on screen to the [upcoming] one. */
     fun advance(images: List<Uri>, nowMs: Long): Uri? {
+        val next = chooseUpcoming(images)
+        settings.setWallpaperUpcomingUri(null)
+        return store(next, nowMs)
+    }
+
+    /**
+     * The picture that comes after the one on screen. It is chosen once and remembered, so a
+     * shuffled folder goes to the one that was made ready ahead of time.
+     */
+    fun upcoming(images: List<Uri>): Uri? {
+        val chosen = chooseUpcoming(images)
+        if (chosen != settings.getWallpaperUpcomingUri()) {
+            settings.setWallpaperUpcomingUri(chosen)
+        }
+        return chosen
+    }
+
+    private fun chooseUpcoming(images: List<Uri>): Uri? {
         val shown = WallpaperRotationPolicy.shownPicture(images, settings.getWallpaperCurrentUri())
         val order = settings.getWallpaperOptions().order
-        return store(WallpaperRotationPolicy.following(images, shown, order, random), nowMs)
+        settings.getWallpaperUpcomingUri()
+            ?.takeIf { WallpaperRotationPolicy.canFollow(images, shown, it, order) }
+            ?.let { return it }
+        return WallpaperRotationPolicy.following(images, shown, order, random)
     }
 
     private fun store(picture: Uri?, nowMs: Long): Uri? {

@@ -15,6 +15,7 @@ import com.pfragman.fliplauncher.wallpaper.WallpaperOrder
 import com.pfragman.fliplauncher.wallpaper.WallpaperRotator
 import com.pfragman.fliplauncher.wallpaper.WallpaperSource
 import com.pfragman.fliplauncher.wallpaper.WallpaperSourceLabeler
+import com.pfragman.fliplauncher.wallpaper.WallpaperWorker
 
 class WallpaperSettingsSection(
     override val root: View,
@@ -98,7 +99,8 @@ class WallpaperSettingsSection(
 
     private fun showNextPicture() {
         val folder = settings.getWallpaperSource() as? WallpaperSource.Folder ?: return
-        Thread {
+        // On the wallpaper thread, so it cannot race a change the home screen is making.
+        WallpaperWorker.execute {
             WallpaperRotator(settings).advance(scanner.listImages(folder), System.currentTimeMillis())
             mainHandler.post {
                 if (root.isAttachedToWindow) {
@@ -106,7 +108,7 @@ class WallpaperSettingsSection(
                     showOnScreen()
                 }
             }
-        }.start()
+        }
     }
 
     /** The wallpaper is visible behind the settings, so a change shows right away. */
