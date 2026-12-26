@@ -8,6 +8,12 @@
     android:visibility="gone">
 
     <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_keep_alive_add"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_keep_alive_add"
+        app:settingTitle="@string/keep_alive_add_title" />
+
+    <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_keep_alive_gap"
         style="@style/SettingsItem"
         app:settingInfo="@string/settings_info_keep_alive_gap"
@@ -19,12 +25,6 @@
         style="@style/SettingsItem"
         app:settingInfo="@string/settings_info_keep_alive_access"
         app:settingTitle="@string/keep_alive_access_title" />
-
-    <com.pfragman.fliplauncher.ui.SettingsItemView
-        android:id="@+id/setting_keep_alive_add"
-        style="@style/SettingsItem"
-        app:settingInfo="@string/settings_info_keep_alive_add"
-        app:settingTitle="@string/keep_alive_add_title" />
 
     <!-- The chosen apps are added below this heading. -->
     <TextView

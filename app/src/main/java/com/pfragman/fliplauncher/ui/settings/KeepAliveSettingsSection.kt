@@ -39,7 +39,7 @@ class KeepAliveSettingsSection(override val root: View) : SettingsSection {
         addRow.setOnClickListener { KeepAliveAppPicker(context, store, ::onAppPicked).show() }
     }
 
-    override fun firstRow(): View = gapRow
+    override fun firstRow(): View = addRow
 
     override fun render() {
         gapRow.setValue(gapLabel(store.gapMinutes()))

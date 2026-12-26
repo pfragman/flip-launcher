@@ -43,6 +43,8 @@ class KeepAliveSettingsTest {
     @Test
     fun leftAndRight_changeTheGap() {
         openKeepAlive()
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_DOWN)
+        onView(withId(R.id.setting_keep_alive_gap)).check(matches(hasFocus()))
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
         assertEquals(5, store.gapMinutes())
         repeat(2) { LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_LEFT) }
@@ -72,9 +74,6 @@ class KeepAliveSettingsTest {
     @Test
     fun addAnApp_opensThePicker() {
         openKeepAlive()
-        LauncherUiTestHelper.pressDpadUntil(activityRule.scenario, KeyEvent.KEYCODE_DPAD_DOWN, maxPresses = 3) {
-            it.currentFocus?.id == R.id.setting_keep_alive_add
-        }
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER)
         onView(withId(R.id.retro_title)).inRoot(isDialog()).check(matches(withText(R.string.keep_alive_add_title)))
     }
@@ -90,7 +89,7 @@ class KeepAliveSettingsTest {
             it.currentFocus?.id == R.id.menu_keep_alive
         }
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER)
-        onView(withId(R.id.setting_keep_alive_gap)).check(matches(hasFocus()))
+        onView(withId(R.id.setting_keep_alive_add)).check(matches(hasFocus()))
     }
 
     private companion object {
