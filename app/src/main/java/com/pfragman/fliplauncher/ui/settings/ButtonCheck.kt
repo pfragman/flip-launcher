@@ -13,11 +13,11 @@ import com.pfragman.fliplauncher.keys.KeyCatalog
 import com.pfragman.fliplauncher.keys.KeyMappingStore
 import com.pfragman.fliplauncher.keys.PhoneKeys
 import com.pfragman.fliplauncher.ui.SettingInfoDialog
-import com.pfragman.fliplauncher.ui.SoftKey
-import com.pfragman.fliplauncher.ui.SoftKeyRoles
+import com.pfragman.fliplauncher.ui.ModifierKey
+import com.pfragman.fliplauncher.ui.ModifierKeyRoles
 
 /**
- * Walks through the phone's buttons: which one selects, which ones belong to the words at the bottom
+ * Walks through the phone's buttons: which one selects, which ones are the modifier keys, named by the labels at the bottom
  * of the screen, then every other button once, to name it and to notice the ones the phone keeps.
  */
 class ButtonCheck(
@@ -26,7 +26,7 @@ class ButtonCheck(
     private val store: KeyMappingStore,
     private val onClosed: () -> Unit
 ) {
-    private val labels = KeyLabels(activity, store, settings::getSoftKeyMap)
+    private val labels = KeyLabels(activity, store, settings::getModifierKeyMap)
     private val present = PhoneKeys.present()
     private var prompt: Dialog? = null
 
@@ -38,26 +38,26 @@ class ButtonCheck(
     }
 
     private fun askSelect(note: String?): Unit = ask(1, text(R.string.check_select), note, retry = { askSelect(null) }) { code ->
-        val map = SoftKeyRoles.withCenter(settings.getSoftKeyMap(), code)
+        val map = ModifierKeyRoles.withCenter(settings.getModifierKeyMap(), code)
         if (map == null) {
             askSelect(text(R.string.check_refused))
         } else {
-            settings.setSoftKeyMap(map)
-            askSoftKey(SoftKey.LEFT, null)
+            settings.setModifierKeyMap(map)
+            askModifierKey(ModifierKey.LEFT, null)
         }
     }
 
-    private fun askSoftKey(key: SoftKey, note: String?): Unit {
-        val isLeft = key == SoftKey.LEFT
+    private fun askModifierKey(key: ModifierKey, note: String?): Unit {
+        val isLeft = key == ModifierKey.LEFT
         val question = text(if (isLeft) R.string.check_left else R.string.check_right)
-        ask(if (isLeft) 2 else 3, question, note, retry = { askSoftKey(key, null) }) { code ->
-            val next: () -> Unit = { if (isLeft) askSoftKey(SoftKey.RIGHT, null) else askOthers(null) }
-            val map = SoftKeyRoles.withSoftKey(settings.getSoftKeyMap(), key, code)
+        ask(if (isLeft) 2 else 3, question, note, retry = { askModifierKey(key, null) }) { code ->
+            val next: () -> Unit = { if (isLeft) askModifierKey(ModifierKey.RIGHT, null) else askOthers(null) }
+            val map = ModifierKeyRoles.withModifierKey(settings.getModifierKeyMap(), key, code)
             when {
                 isSelect(code) -> next()
-                map == null -> askSoftKey(key, text(R.string.check_refused))
+                map == null -> askModifierKey(key, text(R.string.check_refused))
                 else -> {
-                    settings.setSoftKeyMap(map)
+                    settings.setModifierKeyMap(map)
                     next()
                 }
             }
@@ -120,7 +120,7 @@ class ButtonCheck(
             val known = (keyCode ?: store.keyKeptByAndroid(present))?.takeIf { !KeyCatalog.isFixed(it) && labels.canRename(it) }
             if (known != null) {
                 store.setPhoneKey(known, true)
-                settings.setSoftKeyMap(SoftKeyRoles.without(settings.getSoftKeyMap(), known))
+                settings.setModifierKeyMap(ModifierKeyRoles.without(settings.getModifierKeyMap(), known))
             }
             when {
                 // Its name window came up with the press and is still open.
@@ -136,7 +136,7 @@ class ButtonCheck(
     }
 
     private fun isSelect(keyCode: Int): Boolean {
-        return keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == settings.getSoftKeyMap().center
+        return keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == settings.getModifierKeyMap().center
     }
 
     private fun closePrompt() {

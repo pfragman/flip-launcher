@@ -15,14 +15,14 @@ import com.pfragman.fliplauncher.keys.PhoneKeys
 import com.pfragman.fliplauncher.ui.ListWindow
 import com.pfragman.fliplauncher.ui.SettingInfoDialog
 import com.pfragman.fliplauncher.ui.SettingsItemView
-import com.pfragman.fliplauncher.ui.SoftKey
-import com.pfragman.fliplauncher.ui.SoftKeyCodes
-import com.pfragman.fliplauncher.ui.SoftKeyMap
-import com.pfragman.fliplauncher.ui.SoftKeyRoles
+import com.pfragman.fliplauncher.ui.ModifierKey
+import com.pfragman.fliplauncher.ui.ModifierKeyCodes
+import com.pfragman.fliplauncher.ui.ModifierKeyMap
+import com.pfragman.fliplauncher.ui.ModifierKeyRoles
 
 /**
  * Lists the phone's own keys and what each does on home; "Press a button" goes straight to one.
- * Below them the user can teach the launcher which keys are the soft keys and the center key.
+ * Below them the user can teach the launcher which keys are the modifier keys and the center key.
  */
 class KeysSettingsSection(
     override val root: View,
@@ -31,7 +31,7 @@ class KeysSettingsSection(
 ) : SettingsSection, KeyDialog.Host {
     private val context = root.context
     private val store = KeyMappingStore(context)
-    private val labels = KeyLabels(context, store, settings::getSoftKeyMap)
+    private val labels = KeyLabels(context, store, settings::getModifierKeyMap)
     private val present = PhoneKeys.present()
     private val pressRow: SettingsItemView = root.findViewById(R.id.setting_key_find)
     private val checkRow: SettingsItemView = root.findViewById(R.id.setting_key_check)
@@ -49,12 +49,12 @@ class KeysSettingsSection(
         checkRow.setOnClickListener {
             (context as? MainActivity)?.let { ButtonCheck(it, settings, store, ::render).start() }
         }
-        leftRow.setOnClickListener { capture(leftRow) { map, code -> SoftKeyRoles.withSoftKey(map, SoftKey.LEFT, code) } }
-        rightRow.setOnClickListener { capture(rightRow) { map, code -> SoftKeyRoles.withSoftKey(map, SoftKey.RIGHT, code) } }
-        centerRow.setOnClickListener { capture(centerRow) { map, code -> SoftKeyRoles.withCenter(map, code) } }
+        leftRow.setOnClickListener { capture(leftRow) { map, code -> ModifierKeyRoles.withModifierKey(map, ModifierKey.LEFT, code) } }
+        rightRow.setOnClickListener { capture(rightRow) { map, code -> ModifierKeyRoles.withModifierKey(map, ModifierKey.RIGHT, code) } }
+        centerRow.setOnClickListener { capture(centerRow) { map, code -> ModifierKeyRoles.withCenter(map, code) } }
         resetRow.setOnClickListener {
             store.resetActions()
-            save(SoftKeyMap())
+            save(ModifierKeyMap())
         }
     }
 
@@ -65,9 +65,9 @@ class KeysSettingsSection(
     override fun render() {
         pressRow.setValue(null)
         renderKeys()
-        val map = settings.getSoftKeyMap()
-        leftRow.setValue(labels.name(SoftKeyCodes.codeFor(SoftKey.LEFT, map, present)))
-        rightRow.setValue(labels.name(SoftKeyCodes.codeFor(SoftKey.RIGHT, map, present)))
+        val map = settings.getModifierKeyMap()
+        leftRow.setValue(labels.name(ModifierKeyCodes.codeFor(ModifierKey.LEFT, map, present)))
+        rightRow.setValue(labels.name(ModifierKeyCodes.codeFor(ModifierKey.RIGHT, map, present)))
         centerRow.setValue(map.center?.let(labels::name) ?: context.getString(R.string.key_value_none))
         val hadFocus = resetRow.isFocused
         resetRow.visibility = if (isDefault(settings, store)) View.GONE else View.VISIBLE
@@ -121,7 +121,7 @@ class KeysSettingsSection(
     fun onContactPicked() = openDialog?.showResult()
 
     override fun leftKeyLabel(row: SettingsItemView): String? {
-        return context.getString(R.string.soft_key_rename).takeIf { renamableKey(row) != null }
+        return context.getString(R.string.modifier_key_rename).takeIf { renamableKey(row) != null }
     }
 
     override fun onLeftKey(row: SettingsItemView) {
@@ -195,11 +195,11 @@ class KeysSettingsSection(
     override fun onKeyChanged() = render()
 
     /** The next key pressed anywhere becomes this row's key; Back leaves the row as it was. */
-    private fun capture(row: SettingsItemView, assign: (SoftKeyMap, Int) -> SoftKeyMap?) {
+    private fun capture(row: SettingsItemView, assign: (ModifierKeyMap, Int) -> ModifierKeyMap?) {
         val activity = context as? MainActivity ?: return
         row.setValue(context.getString(R.string.settings_key_press))
         activity.captureNextKey { code ->
-            val map = code?.let { assign(settings.getSoftKeyMap(), it) }
+            val map = code?.let { assign(settings.getModifierKeyMap(), it) }
             if (map != null) save(map) else render()
             if (code != null && map == null) {
                 SettingInfoDialog.show(context, row.title, context.getString(R.string.check_refused))
@@ -207,10 +207,10 @@ class KeysSettingsSection(
         }
     }
 
-    private fun save(map: SoftKeyMap) {
-        settings.setSoftKeyMap(map)
+    private fun save(map: ModifierKeyMap) {
+        settings.setModifierKeyMap(map)
         render()
-        (context as? MainActivity)?.refreshSoftKeys()
+        (context as? MainActivity)?.refreshModifierKeys()
     }
 
     companion object {
@@ -220,7 +220,7 @@ class KeysSettingsSection(
         }
 
         private fun isDefault(settings: SettingsRepository, store: KeyMappingStore): Boolean {
-            return settings.getSoftKeyMap().isDefault && store.load().chosen.isEmpty()
+            return settings.getModifierKeyMap().isDefault && store.load().chosen.isEmpty()
         }
     }
 }

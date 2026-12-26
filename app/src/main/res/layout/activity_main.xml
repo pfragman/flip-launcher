@@ -30,15 +30,15 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <!-- Shown on every page except home, like the stock launcher's soft-key bar. -->
-        <com.pfragman.fliplauncher.ui.SoftKeyBar
-            android:id="@+id/soft_key_bar"
+        <!-- Shown on every page except home, like the stock launcher's modifier key bar. -->
+        <com.pfragman.fliplauncher.ui.ModifierKeyBar
+            android:id="@+id/modifier_key_bar"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/soft_key_bar_height"
+            android:layout_height="@dimen/modifier_key_bar_height"
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- Darkens the page behind an open popup, but not the soft-key bar, whose labels belong to the popup. -->
+    <!-- Darkens the page behind an open popup, but not the modifier key bar, whose labels belong to the popup. -->
     <View
         android:id="@+id/popup_dim"
         android:layout_width="match_parent"

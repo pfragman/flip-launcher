@@ -5,7 +5,7 @@ import android.net.Uri
 import com.pfragman.fliplauncher.clock.ClockSettings
 import com.pfragman.fliplauncher.clock.ClockTypefaces
 import com.pfragman.fliplauncher.clock.TimeFormat
-import com.pfragman.fliplauncher.ui.SoftKeyMap
+import com.pfragman.fliplauncher.ui.ModifierKeyMap
 import com.pfragman.fliplauncher.ui.TimerMinutes
 import com.pfragman.fliplauncher.wallpaper.WallpaperFit
 import com.pfragman.fliplauncher.wallpaper.WallpaperOptions
@@ -62,19 +62,19 @@ class SettingsRepository(context: Context) {
             .apply()
     }
 
-    fun getSoftKeyMap(): SoftKeyMap {
-        return SoftKeyMap(
-            left = keyCodeOrNull(KEY_SOFT_KEY_LEFT),
-            right = keyCodeOrNull(KEY_SOFT_KEY_RIGHT),
-            center = keyCodeOrNull(KEY_SOFT_KEY_CENTER)
+    fun getModifierKeyMap(): ModifierKeyMap {
+        return ModifierKeyMap(
+            left = keyCodeOrNull(KEY_MODIFIER_KEY_LEFT),
+            right = keyCodeOrNull(KEY_MODIFIER_KEY_RIGHT),
+            center = keyCodeOrNull(KEY_MODIFIER_KEY_CENTER)
         )
     }
 
-    fun setSoftKeyMap(map: SoftKeyMap) {
+    fun setModifierKeyMap(map: ModifierKeyMap) {
         sharedPreferences.edit()
-            .putInt(KEY_SOFT_KEY_LEFT, map.left ?: NO_KEY)
-            .putInt(KEY_SOFT_KEY_RIGHT, map.right ?: NO_KEY)
-            .putInt(KEY_SOFT_KEY_CENTER, map.center ?: NO_KEY)
+            .putInt(KEY_MODIFIER_KEY_LEFT, map.left ?: NO_KEY)
+            .putInt(KEY_MODIFIER_KEY_RIGHT, map.right ?: NO_KEY)
+            .putInt(KEY_MODIFIER_KEY_CENTER, map.center ?: NO_KEY)
             .apply()
     }
 
@@ -209,9 +209,9 @@ class SettingsRepository(context: Context) {
         private const val KEY_FAVORITES_ROWS = "favorites_rows"
         private const val KEY_FAVORITES_SHOW_NAMES = "favorites_show_names"
         private const val KEY_FAVORITES_SHOW_KEYS = "favorites_show_keys"
-        private const val KEY_SOFT_KEY_LEFT = "soft_key_left"
-        private const val KEY_SOFT_KEY_RIGHT = "soft_key_right"
-        private const val KEY_SOFT_KEY_CENTER = "soft_key_center"
+        private const val KEY_MODIFIER_KEY_LEFT = "soft_key_left"
+        private const val KEY_MODIFIER_KEY_RIGHT = "soft_key_right"
+        private const val KEY_MODIFIER_KEY_CENTER = "soft_key_center"
         private const val NO_KEY = -1
         private const val KEY_WALLPAPER_INTERVAL_MINUTES = "wallpaper_interval_minutes"
         private const val KEY_WALLPAPER_ORDER = "wallpaper_order"

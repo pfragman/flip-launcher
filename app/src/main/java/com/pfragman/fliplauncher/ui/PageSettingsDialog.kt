@@ -2,7 +2,7 @@ package com.pfragman.fliplauncher.ui
 
 import android.content.Context
 
-/** Settings of one page, opened with the left soft key. Center changes a row, Back or the left soft key closes. */
+/** Settings of one page, opened with the left modifier key. Center changes a row, Back or the left modifier key closes. */
 class PageSettingsDialog(
     private val context: Context,
     private val title: String,

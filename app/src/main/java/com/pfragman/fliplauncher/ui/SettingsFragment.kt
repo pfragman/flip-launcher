@@ -34,9 +34,9 @@ import com.pfragman.fliplauncher.ui.settings.WallpaperSettingsSection
 
 /**
  * A top menu of sections; center opens one, Back closes it again before leaving the page.
- * The right soft key explains the focused line.
+ * The right modifier key explains the focused line.
  */
-class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHandler, SoftKeyPage {
+class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHandler, ModifierKeyPage {
     private lateinit var settingsRepository: SettingsRepository
     private lateinit var wallpaperPicker: WallpaperSourcePicker
     private lateinit var clockFontPicker: ClockFontPicker
@@ -245,20 +245,20 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         titleIconView.setImageBitmap(IconBitmaps.pixelArt(resources, requireContext().slotResource(icon), size))
     }
 
-    override fun softKeys(): SoftKeys {
+    override fun modifierKeys(): ModifierKeys {
         val hasInfo = isAdded && !focusedItem()?.info.isNullOrEmpty()
         val left = if (isAdded) focusedItem()?.let { openEntry?.section?.leftKeyLabel(it) } else null
-        return SoftKeys(left = left, right = if (hasInfo) getString(R.string.soft_key_info) else null)
+        return ModifierKeys(left = left, right = if (hasInfo) getString(R.string.modifier_key_info) else null)
     }
 
-    override fun onSoftKey(key: SoftKey): Boolean {
+    override fun onModifierKey(key: ModifierKey): Boolean {
         val item = focusedItem()
-        if (key == SoftKey.LEFT && item != null) {
+        if (key == ModifierKey.LEFT && item != null) {
             openEntry?.section?.onLeftKey(item)
             return true
         }
         val info = item?.info
-        if (key != SoftKey.RIGHT || item == null || info.isNullOrEmpty()) {
+        if (key != ModifierKey.RIGHT || item == null || info.isNullOrEmpty()) {
             return false
         }
         SettingInfoDialog.show(requireContext(), item.title, info)

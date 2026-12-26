@@ -26,7 +26,7 @@ import com.pfragman.fliplauncher.notifications.NotificationSnapshot
 import com.pfragman.fliplauncher.notifications.NotificationState
 import com.pfragman.fliplauncher.ui.QuickTileView
 import com.pfragman.fliplauncher.ui.SettingsItemView
-import com.pfragman.fliplauncher.ui.SoftKeyBar
+import com.pfragman.fliplauncher.ui.ModifierKeyBar
 import com.pfragman.fliplauncher.ui.TimerMinutes
 import org.hamcrest.Matchers.allOf
 import org.junit.Assert.assertEquals
@@ -101,10 +101,10 @@ class QuickTogglesUiTest {
     }
 
     @Test
-    fun rightSoftKey_isEmpty() {
+    fun rightModifierKey_isEmpty() {
         openQuickToggles()
         activityRule.scenario.onActivity { activity ->
-            assertEquals("", activity.findViewById<SoftKeyBar>(R.id.soft_key_bar).rightText().toString())
+            assertEquals("", activity.findViewById<ModifierKeyBar>(R.id.modifier_key_bar).rightText().toString())
         }
     }
 
@@ -177,7 +177,7 @@ class QuickTogglesUiTest {
         LauncherUiTestHelper.pressDpadUntil(activityRule.scenario, KeyEvent.KEYCODE_DPAD_DOWN, maxPresses = 4) {
             it.currentFocus?.id == R.id.notification_access_offer
         }
-        onView(withId(R.id.soft_key_left)).check(matches(withText(R.string.soft_key_clear)))
+        onView(withId(R.id.modifier_key_left)).check(matches(withText(R.string.modifier_key_clear)))
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F1)
         onView(withId(R.id.notification_access_offer)).check(doesNotExist())
         assertTrue(SettingsRepository(context).isAccessOfferCleared())
@@ -212,9 +212,9 @@ class QuickTogglesUiTest {
         openTimerPicker()
         timerValue().check(matches(withText(minutes(5))))
         activityRule.scenario.onActivity { activity ->
-            val bar = activity.findViewById<SoftKeyBar>(R.id.soft_key_bar)
-            assertEquals(activity.getString(R.string.soft_key_close), bar.leftText().toString())
-            assertEquals(activity.getString(R.string.soft_key_start), bar.rightText().toString())
+            val bar = activity.findViewById<ModifierKeyBar>(R.id.modifier_key_bar)
+            assertEquals(activity.getString(R.string.modifier_key_close), bar.leftText().toString())
+            assertEquals(activity.getString(R.string.modifier_key_start), bar.rightText().toString())
         }
 
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_UP)
@@ -235,7 +235,7 @@ class QuickTogglesUiTest {
     }
 
     @Test
-    fun timerPicker_leftSoftKeyCloses() {
+    fun timerPicker_leftModifierKeyCloses() {
         openTimerPicker()
 
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F1)

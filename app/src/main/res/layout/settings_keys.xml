@@ -27,7 +27,7 @@
 
     <TextView
         style="@style/SettingsHeading"
-        android:text="@string/settings_keys_heading_words" />
+        android:text="@string/settings_keys_heading_modifiers" />
 
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_key_left"

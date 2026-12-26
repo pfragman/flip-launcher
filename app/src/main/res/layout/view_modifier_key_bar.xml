@@ -2,23 +2,23 @@
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
     <TextView
-        android:id="@+id/soft_key_left"
-        style="@style/SoftKeyLabel" />
+        android:id="@+id/modifier_key_left"
+        style="@style/ModifierKeyLabel" />
 
     <FrameLayout
         android:layout_width="64dp"
         android:layout_height="match_parent"
         android:layout_marginHorizontal="4dp"
-        android:background="?attr/themeSoftKey">
+        android:background="?attr/themeModifierKey">
 
         <View
             android:layout_width="14dp"
             android:layout_height="14dp"
             android:layout_gravity="center"
-            android:background="?attr/themeSoftKeyText" />
+            android:background="?attr/themeModifierKeyText" />
     </FrameLayout>
 
     <TextView
-        android:id="@+id/soft_key_right"
-        style="@style/SoftKeyLabel" />
+        android:id="@+id/modifier_key_right"
+        style="@style/ModifierKeyLabel" />
 </merge>

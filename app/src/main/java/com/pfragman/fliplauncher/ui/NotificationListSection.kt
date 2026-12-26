@@ -26,7 +26,7 @@ class NotificationListSection(
     private val container: LinearLayout,
     private val appLabels: AppLabels,
     private val onEmptied: () -> Unit,
-    /** Runs after focus moves onto, off or between the cards, so the page can relabel its soft keys. */
+    /** Runs after focus moves onto, off or between the cards, so the page can relabel its modifier keys. */
     private val onFocusMoved: () -> Unit
 ) {
     private val context: Context = container.context

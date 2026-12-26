@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import com.pfragman.fliplauncher.R
 
-/** A small grey window that explains one settings line. Center, Back or the left soft key closes it. */
+/** A small grey window that explains one settings line. Center, Back or the left modifier key closes it. */
 object SettingInfoDialog {
     private const val WIDTH_FRACTION = 0.88f
 

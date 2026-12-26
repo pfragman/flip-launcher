@@ -2,9 +2,9 @@ package com.pfragman.fliplauncher.keys
 
 import android.view.KeyEvent
 import com.pfragman.fliplauncher.navigation.LauncherPageId
-import com.pfragman.fliplauncher.ui.SoftKey
-import com.pfragman.fliplauncher.ui.SoftKeyMap
-import com.pfragman.fliplauncher.ui.SoftKeyRoles
+import com.pfragman.fliplauncher.ui.ModifierKey
+import com.pfragman.fliplauncher.ui.ModifierKeyMap
+import com.pfragman.fliplauncher.ui.ModifierKeyRoles
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -114,19 +114,19 @@ class KeysTest {
     }
 
     @Test
-    fun softKeyRoles_refuseKeysWithAJob_andKeepOneKeyPerSide() {
-        val map = SoftKeyMap()
-        assertEquals(map, SoftKeyRoles.withSoftKey(map, SoftKey.LEFT, KeyEvent.KEYCODE_F1))
-        assertNull(SoftKeyRoles.withSoftKey(map, SoftKey.LEFT, KeyEvent.KEYCODE_5))
-        assertNull(SoftKeyRoles.withSoftKey(map, SoftKey.LEFT, KeyEvent.KEYCODE_DPAD_UP))
-        assertNull(SoftKeyRoles.withSoftKey(map, SoftKey.LEFT, KeyEvent.KEYCODE_VOLUME_UP))
-        val left = SoftKeyRoles.withSoftKey(map, SoftKey.LEFT, KeyEvent.KEYCODE_F3)!!
+    fun modifierKeyRoles_refuseKeysWithAJob_andKeepOneKeyPerSide() {
+        val map = ModifierKeyMap()
+        assertEquals(map, ModifierKeyRoles.withModifierKey(map, ModifierKey.LEFT, KeyEvent.KEYCODE_F1))
+        assertNull(ModifierKeyRoles.withModifierKey(map, ModifierKey.LEFT, KeyEvent.KEYCODE_5))
+        assertNull(ModifierKeyRoles.withModifierKey(map, ModifierKey.LEFT, KeyEvent.KEYCODE_DPAD_UP))
+        assertNull(ModifierKeyRoles.withModifierKey(map, ModifierKey.LEFT, KeyEvent.KEYCODE_VOLUME_UP))
+        val left = ModifierKeyRoles.withModifierKey(map, ModifierKey.LEFT, KeyEvent.KEYCODE_F3)!!
         assertEquals(KeyEvent.KEYCODE_F3, left.left)
-        assertNull(SoftKeyRoles.withSoftKey(left, SoftKey.RIGHT, KeyEvent.KEYCODE_F3))
-        assertEquals(SoftKeyMap(), SoftKeyRoles.without(left, KeyEvent.KEYCODE_F3))
-        assertEquals(KeyEvent.KEYCODE_F4, SoftKeyRoles.withCenter(map, KeyEvent.KEYCODE_F4)?.center)
-        assertNull(SoftKeyRoles.withCenter(map, KeyEvent.KEYCODE_STAR))
-        assertEquals(map, SoftKeyRoles.withCenter(map, KeyEvent.KEYCODE_DPAD_CENTER))
+        assertNull(ModifierKeyRoles.withModifierKey(left, ModifierKey.RIGHT, KeyEvent.KEYCODE_F3))
+        assertEquals(ModifierKeyMap(), ModifierKeyRoles.without(left, KeyEvent.KEYCODE_F3))
+        assertEquals(KeyEvent.KEYCODE_F4, ModifierKeyRoles.withCenter(map, KeyEvent.KEYCODE_F4)?.center)
+        assertNull(ModifierKeyRoles.withCenter(map, KeyEvent.KEYCODE_STAR))
+        assertEquals(map, ModifierKeyRoles.withCenter(map, KeyEvent.KEYCODE_DPAD_CENTER))
     }
 
     @Test

@@ -23,14 +23,14 @@ import com.pfragman.fliplauncher.icons.IconPacks
  * All apps as a list over the dimmed wallpaper, with a letter rail on the right that lists only
  * letters some app starts with. RIGHT goes to the rail, LEFT from the rail comes back,
  * LEFT from the list returns home. UP on the first row goes to the last one and DOWN on the last
- * row to the first, in the list and in the rail. 2-9 jump by letter. Left soft key: View options.
- * Right soft key, when an icon pack is installed: pick another icon for the focused app.
+ * row to the first, in the list and in the rail. 2-9 jump by letter. Left modifier key: View options.
+ * Right modifier key, when an icon pack is installed: pick another icon for the focused app.
  * Opened from a favorites cell, center puts the app into that cell instead of launching it,
- * the right soft key empties the cell and the left one cancels. Opened from Settings > Keys, center
+ * the right modifier key empties the cell and the left one cancels. Opened from Settings > Keys, center
  * makes the app what that key opens.
  */
 class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapter.Callbacks,
-    SoftKeyPage, PageNavigationHandler {
+    ModifierKeyPage, PageNavigationHandler {
     private val appRepository = AppRepository()
     private val appAdapter = AppDrawerAdapter(this)
     private val railAdapter = AlphabetRailAdapter(
@@ -115,32 +115,32 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         }
     }
 
-    override fun softKeys(): SoftKeys {
+    override fun modifierKeys(): ModifierKeys {
         if (!isAdded) {
-            return SoftKeys()
+            return ModifierKeys()
         }
         if (launcher()?.keyPickSlot != null) {
-            return SoftKeys(left = getString(R.string.soft_key_cancel))
+            return ModifierKeys(left = getString(R.string.modifier_key_cancel))
         }
-        val slot = launcher()?.favoritePickSlot ?: return SoftKeys(
-            left = getString(R.string.soft_key_view),
-            right = getString(R.string.soft_key_icon).takeIf { focusedApp() != null && iconPacks().isNotEmpty() }
+        val slot = launcher()?.favoritePickSlot ?: return ModifierKeys(
+            left = getString(R.string.modifier_key_view),
+            right = getString(R.string.modifier_key_icon).takeIf { focusedApp() != null && iconPacks().isNotEmpty() }
         )
         val canEmpty = favoritesRepository.getSlots().getOrNull(slot) != null
-        return SoftKeys(left = getString(R.string.soft_key_cancel), right = if (canEmpty) getString(R.string.soft_key_remove) else null)
+        return ModifierKeys(left = getString(R.string.modifier_key_cancel), right = if (canEmpty) getString(R.string.modifier_key_remove) else null)
     }
 
-    override fun onSoftKey(key: SoftKey): Boolean {
+    override fun onModifierKey(key: ModifierKey): Boolean {
         if (launcher()?.keyPickSlot != null) {
-            if (key == SoftKey.LEFT) launcher()?.endKeyPick(null)
-            return key == SoftKey.LEFT
+            if (key == ModifierKey.LEFT) launcher()?.endKeyPick(null)
+            return key == ModifierKey.LEFT
         }
         val slot = launcher()?.favoritePickSlot
         if (slot == null) {
-            if (key == SoftKey.LEFT) openPageSettings()
-            return key == SoftKey.LEFT || openIconPicker()
+            if (key == ModifierKey.LEFT) openPageSettings()
+            return key == ModifierKey.LEFT || openIconPicker()
         }
-        if (key == SoftKey.RIGHT) {
+        if (key == ModifierKey.RIGHT) {
             if (favoritesRepository.getSlots().getOrNull(slot) == null) {
                 return false
             }
@@ -190,7 +190,7 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
                 IconPacks.installed(appContext)
                 appList.post {
                     lookingForIconPacks = false
-                    launcher()?.refreshSoftKeys()
+                    launcher()?.refreshModifierKeys()
                 }
             }.start()
         }

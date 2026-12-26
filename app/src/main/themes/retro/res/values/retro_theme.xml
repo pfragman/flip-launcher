@@ -43,9 +43,9 @@
         <item name="themeProgressColor">@color/retro_navy</item>
         <item name="themeProgressColorPaused">@color/retro_shade</item>
 
-        <item name="themeSoftKeyBar">@drawable/retro_task_bar</item>
-        <item name="themeSoftKey">@drawable/retro_button_up</item>
-        <item name="themeSoftKeyText">@color/retro_black</item>
+        <item name="themeModifierKeyBar">@drawable/retro_task_bar</item>
+        <item name="themeModifierKey">@drawable/retro_button_up</item>
+        <item name="themeModifierKeyText">@color/retro_black</item>
 
         <!-- The stock phone's look, on purpose: apps sit straight on the wallpaper. -->
         <item name="themePageCell">@drawable/grid_cell_background</item>

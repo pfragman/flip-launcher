@@ -16,7 +16,7 @@ import com.pfragman.fliplauncher.data.FavoritesOptions
 import com.pfragman.fliplauncher.data.FavoritesRepository
 import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.ui.AppDrawerAdapter
-import com.pfragman.fliplauncher.ui.SoftKeyMap
+import com.pfragman.fliplauncher.ui.ModifierKeyMap
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import org.junit.After
@@ -27,7 +27,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class SoftKeysAndFavoritesTest {
+class ModifierKeysAndFavoritesTest {
 
     @get:Rule
     val activityRule = ActivityScenarioRule(MainActivity::class.java)
@@ -37,7 +37,7 @@ class SoftKeysAndFavoritesTest {
         activityRule.scenario.onActivity { activity ->
             LauncherUiTestHelper.resetNotificationState(activity.applicationContext)
             SettingsRepository(activity).setFavoritesOptions(FavoritesOptions())
-            SettingsRepository(activity).setSoftKeyMap(SoftKeyMap())
+            SettingsRepository(activity).setModifierKeyMap(ModifierKeyMap())
             clearFavorites(activity)
         }
     }
@@ -46,24 +46,24 @@ class SoftKeysAndFavoritesTest {
     fun tearDown() {
         activityRule.scenario.onActivity {
             clearFavorites(it)
-            SettingsRepository(it).setSoftKeyMap(SoftKeyMap())
+            SettingsRepository(it).setModifierKeyMap(ModifierKeyMap())
             SettingsRepository(it).setFavoritesOptions(FavoritesOptions())
         }
     }
 
     @Test
-    fun softKeyBar_hiddenOnHome_andLeftSoftKeyOpensPageSettings() {
-        onView(withId(R.id.soft_key_bar)).check(matches(withEffectiveVisibility(Visibility.GONE)))
+    fun modifierKeyBar_hiddenOnHome_andLeftModifierKeyOpensPageSettings() {
+        onView(withId(R.id.modifier_key_bar)).check(matches(withEffectiveVisibility(Visibility.GONE)))
 
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
-        onView(withId(R.id.soft_key_bar)).check(matches(isDisplayed()))
-        onView(withId(R.id.soft_key_left)).check(matches(withText(R.string.soft_key_view)))
+        onView(withId(R.id.modifier_key_bar)).check(matches(isDisplayed()))
+        onView(withId(R.id.modifier_key_left)).check(matches(withText(R.string.modifier_key_view)))
 
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F1)
         onView(withText(R.string.page_settings_app_list)).inRoot(isDialog()).check(matches(isDisplayed()))
         activityRule.scenario.onActivity { activity ->
-            val bar = activity.findViewById<com.pfragman.fliplauncher.ui.SoftKeyBar>(R.id.soft_key_bar)
-            assertEquals(activity.getString(R.string.soft_key_close), bar.leftText().toString())
+            val bar = activity.findViewById<com.pfragman.fliplauncher.ui.ModifierKeyBar>(R.id.modifier_key_bar)
+            assertEquals(activity.getString(R.string.modifier_key_close), bar.leftText().toString())
         }
         pressBack()
         LauncherUiAssertions.assertAppDrawerPageVisible()
@@ -82,8 +82,8 @@ class SoftKeysAndFavoritesTest {
     }
 
     @Test
-    fun remappedLeftSoftKey_replacesTheDefault() {
-        activityRule.scenario.onActivity { SettingsRepository(it).setSoftKeyMap(SoftKeyMap(left = KeyEvent.KEYCODE_F5)) }
+    fun remappedLeftModifierKey_replacesTheDefault() {
+        activityRule.scenario.onActivity { SettingsRepository(it).setModifierKeyMap(ModifierKeyMap(left = KeyEvent.KEYCODE_F5)) }
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F1)
         LauncherUiAssertions.assertAppDrawerPageVisible()
@@ -103,11 +103,11 @@ class SoftKeysAndFavoritesTest {
         assertEquals(1, focusedCell())
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_DOWN)
         assertEquals(4, focusedCell())
-        onView(withId(R.id.soft_key_right)).check(matches(withText(R.string.soft_key_edit)))
+        onView(withId(R.id.modifier_key_right)).check(matches(withText(R.string.modifier_key_edit)))
     }
 
     @Test
-    fun emptyCell_rightSoftKeyPicksAnAppIntoThatCell() {
+    fun emptyCell_rightModifierKeyPicksAnAppIntoThatCell() {
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER)
         LauncherUiTestHelper.waitForCheck { assertEquals(0, focusedCell()) }
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_DOWN)
@@ -115,7 +115,7 @@ class SoftKeysAndFavoritesTest {
 
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER)
         LauncherUiAssertions.assertAppDrawerPageVisible()
-        onView(withId(R.id.soft_key_left)).check(matches(withText(R.string.soft_key_cancel)))
+        onView(withId(R.id.modifier_key_left)).check(matches(withText(R.string.modifier_key_cancel)))
 
         var firstApp = ""
         activityRule.scenario.onActivity { activity ->
@@ -129,7 +129,7 @@ class SoftKeysAndFavoritesTest {
             assertEquals(firstApp, FavoritesRepository(activity).getSlots().getOrNull(3))
         }
         LauncherUiTestHelper.waitForCheck { assertEquals(3, focusedCell()) }
-        onView(withId(R.id.soft_key_right)).check(matches(withText(R.string.soft_key_edit)))
+        onView(withId(R.id.modifier_key_right)).check(matches(withText(R.string.modifier_key_edit)))
     }
 
     @Test
@@ -147,9 +147,9 @@ class SoftKeysAndFavoritesTest {
         LauncherUiTestHelper.waitForCheck { assertEquals(0, focusedCell()) }
 
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F2) // Edit
-        onView(withId(R.id.soft_key_right)).check(matches(withText(R.string.soft_key_done)))
+        onView(withId(R.id.modifier_key_right)).check(matches(withText(R.string.modifier_key_done)))
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F1) // Move
-        onView(withId(R.id.soft_key_left)).check(matches(withText(R.string.soft_key_place)))
+        onView(withId(R.id.modifier_key_left)).check(matches(withText(R.string.modifier_key_place)))
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F1) // Place on cell 1
 
@@ -157,7 +157,7 @@ class SoftKeysAndFavoritesTest {
             assertEquals(listOf(second, first), FavoritesRepository(it).getSlots())
         }
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F2) // Done
-        onView(withId(R.id.soft_key_right)).check(matches(withText(R.string.soft_key_edit)))
+        onView(withId(R.id.modifier_key_right)).check(matches(withText(R.string.modifier_key_edit)))
     }
 
     @Test

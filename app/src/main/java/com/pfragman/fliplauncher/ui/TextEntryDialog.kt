@@ -11,7 +11,7 @@ import android.widget.EditText
 import android.widget.TextView
 import com.pfragman.fliplauncher.R
 
-/** A small grey window to type one short text. Center, the right soft key or the Save line keeps it. */
+/** A small grey window to type one short text. Center, the right modifier key or the Save line keeps it. */
 object TextEntryDialog {
     private const val WIDTH_FRACTION = 0.9f
 
@@ -26,7 +26,7 @@ object TextEntryDialog {
                 onSave(typed)
             }
         }
-        LauncherPopup.attach(dialog, right = LauncherPopup.RightKey(context.getString(R.string.soft_key_save), save))
+        LauncherPopup.attach(dialog, right = LauncherPopup.RightKey(context.getString(R.string.modifier_key_save), save))
         dialog.findViewById<TextView>(R.id.window_title).text = title
         field.setText(text)
         field.selectAll()
@@ -49,7 +49,7 @@ object TextEntryDialog {
         }
         dialog.findViewById<SettingsItemView>(R.id.text_entry_save).apply {
             onWindow = true
-            setTitle(context.getString(R.string.soft_key_save))
+            setTitle(context.getString(R.string.modifier_key_save))
             setOnClickListener { save() }
         }
         dialog.window?.setSoftInputMode(

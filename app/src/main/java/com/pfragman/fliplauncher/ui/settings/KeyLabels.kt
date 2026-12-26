@@ -9,12 +9,12 @@ import com.pfragman.fliplauncher.keys.KeyMappingStore
 import com.pfragman.fliplauncher.keys.KeyMappings
 import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.ui.KeyNames
-import com.pfragman.fliplauncher.ui.SoftKey
-import com.pfragman.fliplauncher.ui.SoftKeyCodes
-import com.pfragman.fliplauncher.ui.SoftKeyMap
+import com.pfragman.fliplauncher.ui.ModifierKey
+import com.pfragman.fliplauncher.ui.ModifierKeyCodes
+import com.pfragman.fliplauncher.ui.ModifierKeyMap
 
 /** The words the Keys page uses for keys and for what they do. */
-class KeyLabels(private val context: Context, private val store: KeyMappingStore, private val softKeys: () -> SoftKeyMap) {
+class KeyLabels(private val context: Context, private val store: KeyMappingStore, private val modifierKeys: () -> ModifierKeyMap) {
 
     /** Android knows what is printed on a key only for digits, * and #; the rest get a usual name the user can change. */
     fun name(keyCode: Int): String = store.nameOf(keyCode) ?: standardName(keyCode)
@@ -29,9 +29,9 @@ class KeyLabels(private val context: Context, private val store: KeyMappingStore
             KeyEvent.KEYCODE_DPAD_CENTER -> R.string.key_name_center
             KeyEvent.KEYCODE_CALL -> R.string.key_name_call
             KeyEvent.KEYCODE_APP_SWITCH -> R.string.key_name_recents
-            else -> when (SoftKeyCodes.softKeyFor(keyCode, softKeys())) {
-                SoftKey.LEFT -> R.string.key_name_soft_left
-                SoftKey.RIGHT -> R.string.key_name_soft_right
+            else -> when (ModifierKeyCodes.modifierKeyFor(keyCode, modifierKeys())) {
+                ModifierKey.LEFT -> R.string.key_name_modifier_left
+                ModifierKey.RIGHT -> R.string.key_name_modifier_right
                 null -> return unprintedName(keyCode)
             }
         }

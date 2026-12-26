@@ -48,10 +48,10 @@ import com.pfragman.fliplauncher.ui.PageNavigationHandler
 import com.pfragman.fliplauncher.ui.QuickTogglesFragment
 import com.pfragman.fliplauncher.ui.SettingsFragment
 import com.pfragman.fliplauncher.ui.SpeedDialFragment
-import com.pfragman.fliplauncher.ui.SoftKeyBar
-import com.pfragman.fliplauncher.ui.SoftKeyCodes
-import com.pfragman.fliplauncher.ui.SoftKeyPage
-import com.pfragman.fliplauncher.ui.SoftKeys
+import com.pfragman.fliplauncher.ui.ModifierKeyBar
+import com.pfragman.fliplauncher.ui.ModifierKeyCodes
+import com.pfragman.fliplauncher.ui.ModifierKeyPage
+import com.pfragman.fliplauncher.ui.ModifierKeys
 import com.pfragman.fliplauncher.ui.SystemBars
 import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.wallpaper.WallpaperBackdrop
@@ -61,7 +61,7 @@ class MainActivity : AppCompatActivity() {
     private var currentPage: LauncherPageId = LauncherPageId.MAIN
     private lateinit var wallpaperView: ImageView
     private lateinit var wallpaperController: WallpaperController
-    private lateinit var softKeyBar: SoftKeyBar
+    private lateinit var modifierKeyBar: ModifierKeyBar
     private val settingsRepository by lazy { SettingsRepository(this) }
 
     /** The app list's row and letter views, kept between visits so opening it does not inflate them again. */
@@ -79,7 +79,7 @@ class MainActivity : AppCompatActivity() {
     private var favoriteReturnToEdit = false
 
     /** What each open popup puts on the bar; the one opened last counts. */
-    private val softKeyOverrides = linkedMapOf<Dialog, SoftKeys>()
+    private val modifierKeyOverrides = linkedMapOf<Dialog, ModifierKeys>()
 
     /** Set while the app list is open to choose the app this key opens. */
     var keyPickSlot: KeySlot? = null
@@ -106,7 +106,7 @@ class MainActivity : AppCompatActivity() {
         SystemBars.drawBehind(window)
         padPagesForSystemBars()
         setupWallpaper()
-        setupSoftKeyBar()
+        setupModifierKeyBar()
         registerBackHandler()
         AppListWarmUp.start(this)
 
@@ -140,8 +140,8 @@ class MainActivity : AppCompatActivity() {
         if (hasFocus) {
             SystemBars.drawBehind(window)
             // Going from one popup to the next can give us focus in between; the new one stays.
-            softKeyOverrides.keys.removeAll { !it.isShowing }
-            refreshSoftKeys()
+            modifierKeyOverrides.keys.removeAll { !it.isShowing }
+            refreshModifierKeys()
             dimBehindPopups()
         } else {
             keyPresses.reset()
@@ -149,7 +149,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Wallpaper and scrim stay full screen; only the pages and the soft-key bar move clear of the system bars. */
+    /** Wallpaper and scrim stay full screen; only the pages and the modifier key bar move clear of the system bars. */
     private fun padPagesForSystemBars() {
         val pages = findViewById<View>(R.id.content_column)
         ViewCompat.setOnApplyWindowInsetsListener(pages) { view, insets ->
@@ -159,16 +159,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupSoftKeyBar() {
-        softKeyBar = findViewById(R.id.soft_key_bar)
+    private fun setupModifierKeyBar() {
+        modifierKeyBar = findViewById(R.id.modifier_key_bar)
         // Labels can depend on the focused item (Add or Remove), so follow focus moves.
-        window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { _, _ -> refreshSoftKeys() }
+        window.decorView.viewTreeObserver.addOnGlobalFocusChangeListener { _, _ -> refreshModifierKeys() }
     }
 
     /**
      * Keys are routed before any view sees them: a key being learned in Settings is captured,
      * a remapped center key is delivered as DPAD_CENTER, keys the user gave another meaning act on
-     * home, and soft keys act on the current page everywhere except home.
+     * home, and modifier keys act on the current page everywhere except home.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (keyLearner.onKeyEvent(event)) {
@@ -177,21 +177,21 @@ class MainActivity : AppCompatActivity() {
         if (event.keyCode == KeyEvent.KEYCODE_CALL && answerWithPickUpKey(event)) {
             return true
         }
-        val map = settingsRepository.getSoftKeyMap()
-        if (SoftKeyCodes.isRemappedCenter(event.keyCode, map)) {
+        val map = settingsRepository.getModifierKeyMap()
+        if (ModifierKeyCodes.isRemappedCenter(event.keyCode, map)) {
             val center = KeyEvent(event.downTime, event.eventTime, event.action, KeyEvent.KEYCODE_DPAD_CENTER, event.repeatCount)
             return handleMappedKey(center) || super.dispatchKeyEvent(center)
         }
         if (handleMappedKey(event)) {
             return true
         }
-        val softKey = SoftKeyCodes.softKeyFor(event.keyCode, map)
-        if (softKey == null || currentPage == LauncherPageId.MAIN) {
+        val modifierKey = ModifierKeyCodes.modifierKeyFor(event.keyCode, map)
+        if (modifierKey == null || currentPage == LauncherPageId.MAIN) {
             return super.dispatchKeyEvent(event)
         }
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-            (currentPageFragment() as? SoftKeyPage)?.onSoftKey(softKey)
-            refreshSoftKeys()
+            (currentPageFragment() as? ModifierKeyPage)?.onModifierKey(modifierKey)
+            refreshModifierKeys()
         }
         return true
     }
@@ -272,34 +272,34 @@ class MainActivity : AppCompatActivity() {
     fun cancelKeyCapture() = keyLearner.cancel()
 
     /** A popup shows its own labels (e.g. Close) while it is open, and all but it and the bar goes dark. */
-    fun setSoftKeyOverride(popup: Dialog, keys: SoftKeys?) {
-        if (keys == null) softKeyOverrides.remove(popup) else softKeyOverrides[popup] = keys
-        refreshSoftKeys()
+    fun setModifierKeyOverride(popup: Dialog, keys: ModifierKeys?) {
+        if (keys == null) modifierKeyOverrides.remove(popup) else modifierKeyOverrides[popup] = keys
+        refreshModifierKeys()
         dimBehindPopups()
     }
 
-    /** Darkens the page down to the soft-key bar, and any popup that has another one on top of it. */
+    /** Darkens the page down to the modifier key bar, and any popup that has another one on top of it. */
     private fun dimBehindPopups() {
-        val popups = softKeyOverrides.keys.toList()
+        val popups = modifierKeyOverrides.keys.toList()
         popups.forEachIndexed { index, popup -> LauncherPopup.setCovered(popup, index < popups.lastIndex) }
         val dim = findViewById<View>(R.id.popup_dim)
         val pages = findViewById<View>(R.id.content_column)
         dim.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-            bottomMargin = if (softKeyBar.isVisible) pages.height - softKeyBar.top else 0
+            bottomMargin = if (modifierKeyBar.isVisible) pages.height - modifierKeyBar.top else 0
         }
         dim.isVisible = popups.isNotEmpty()
     }
 
-    fun refreshSoftKeys() {
-        if (!::softKeyBar.isInitialized) {
+    fun refreshModifierKeys() {
+        if (!::modifierKeyBar.isInitialized) {
             return
         }
         if (currentPage == LauncherPageId.MAIN) {
-            softKeyBar.visibility = View.GONE
+            modifierKeyBar.visibility = View.GONE
             return
         }
-        softKeyBar.visibility = View.VISIBLE
-        softKeyBar.show(softKeyOverrides.values.lastOrNull() ?: (currentPageFragment() as? SoftKeyPage)?.softKeys() ?: SoftKeys())
+        modifierKeyBar.visibility = View.VISIBLE
+        modifierKeyBar.show(modifierKeyOverrides.values.lastOrNull() ?: (currentPageFragment() as? ModifierKeyPage)?.modifierKeys() ?: ModifierKeys())
     }
 
     fun navigateTo(page: LauncherPageId) {
@@ -311,7 +311,7 @@ class MainActivity : AppCompatActivity() {
         favoriteReturnToEdit = fromEditMode
         showPage(LauncherPageId.APP_DRAWER, addToBackStack = false)
         favoritePickSlot = slot
-        refreshSoftKeys()
+        refreshModifierKeys()
     }
 
     /** Leaves picking, chosen or cancelled, and returns to favorites with that slot focused. */
@@ -325,7 +325,7 @@ class MainActivity : AppCompatActivity() {
     fun pickAppForKey(slot: KeySlot) {
         showPage(LauncherPageId.APP_DRAWER, addToBackStack = false)
         keyPickSlot = slot
-        refreshSoftKeys()
+        refreshModifierKeys()
     }
 
     /** Leaves picking, with the chosen app or null when cancelled, and returns to that key's window in Settings. */
@@ -566,7 +566,7 @@ class MainActivity : AppCompatActivity() {
         transaction.commitNow()
         currentPage = page
         updateWallpaperVisibility(page)
-        refreshSoftKeys()
+        refreshModifierKeys()
     }
 
     private fun ensureCurrentPageVisible() {

@@ -53,7 +53,7 @@ class SettingsItemView @JvmOverloads constructor(
             applyLook()
         }
 
-    /** What the Info soft key explains about this line. */
+    /** What the Info modifier key explains about this line. */
     var info: CharSequence? = null
         private set
 

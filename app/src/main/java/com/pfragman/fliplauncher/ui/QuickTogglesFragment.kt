@@ -20,9 +20,9 @@ import com.pfragman.fliplauncher.notifications.NotificationState
  * controls window of six buttons on top, one window per notification below. Center on a button
  * switches it, or opens the phone's page for it where Android lets no app switch it (Wi-Fi).
  * Holding center opens its settings (see [QuickTileView]). Keys 1-6 press the buttons in the order
- * they are shown, from anywhere on the page. Left soft key clears the focused notification.
+ * they are shown, from anywhere on the page. Left modifier key clears the focused notification.
  */
-class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyPage, PageNavigationHandler {
+class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), ModifierKeyPage, PageNavigationHandler {
     private lateinit var watcher: QuickSettingsWatcher
     private lateinit var notificationList: NotificationListSection
 
@@ -47,7 +47,7 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
             view.findViewById(R.id.notification_list),
             AppLabels(requireContext()),
             onEmptied = { soundTile.requestFocus() },
-            onFocusMoved = { (activity as? MainActivity)?.refreshSoftKeys() }
+            onFocusMoved = { (activity as? MainActivity)?.refreshModifierKeys() }
         )
         // The page opens on the newest notification; the controls are one or two presses up.
         wifiTile.post {
@@ -71,16 +71,16 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
         super.onStop()
     }
 
-    override fun softKeys(): SoftKeys {
+    override fun modifierKeys(): ModifierKeys {
         if (!isAdded || view == null) {
-            return SoftKeys()
+            return ModifierKeys()
         }
-        val clear = getString(R.string.soft_key_clear).takeIf { notificationList.canClearFocused() }
-        return SoftKeys(left = clear)
+        val clear = getString(R.string.modifier_key_clear).takeIf { notificationList.canClearFocused() }
+        return ModifierKeys(left = clear)
     }
 
-    override fun onSoftKey(key: SoftKey): Boolean =
-        key == SoftKey.LEFT && view != null && notificationList.clearFocused()
+    override fun onModifierKey(key: ModifierKey): Boolean =
+        key == ModifierKey.LEFT && view != null && notificationList.clearFocused()
 
     override fun handleBack(): Boolean = false
 

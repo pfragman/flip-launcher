@@ -28,7 +28,7 @@ import com.pfragman.fliplauncher.theme.slotResource
  * The list the pick-up key opens: nine people to call with one press. Center or the pick-up key
  * calls the focused one, keys 1 to 9 call theirs directly, and an empty line picks a contact.
  */
-class SpeedDialFragment : Fragment(R.layout.fragment_speed_dial), SoftKeyPage, PageNavigationHandler {
+class SpeedDialFragment : Fragment(R.layout.fragment_speed_dial), ModifierKeyPage, PageNavigationHandler {
 
     private lateinit var store: SpeedDialStore
     private var rows: List<SettingsItemView> = emptyList()
@@ -71,7 +71,7 @@ class SpeedDialFragment : Fragment(R.layout.fragment_speed_dial), SoftKeyPage, P
                 row.setOnFocusChangeListener { _, focused ->
                     if (focused) {
                         focusSlot = slot
-                        (activity as? MainActivity)?.refreshSoftKeys()
+                        (activity as? MainActivity)?.refreshModifierKeys()
                     }
                 }
                 list.addView(row, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -104,7 +104,7 @@ class SpeedDialFragment : Fragment(R.layout.fragment_speed_dial), SoftKeyPage, P
             row.setValue(entry?.label)
             row.setFaded(entry == null)
         }
-        (activity as? MainActivity)?.refreshSoftKeys()
+        (activity as? MainActivity)?.refreshModifierKeys()
     }
 
     private fun onSlotChosen(slot: Int) {
@@ -126,15 +126,15 @@ class SpeedDialFragment : Fragment(R.layout.fragment_speed_dial), SoftKeyPage, P
         return true
     }
 
-    override fun softKeys(): SoftKeys = SoftKeys(
-        left = getString(R.string.soft_key_log),
-        right = if (slots.getOrNull(focusSlot) != null) getString(R.string.soft_key_edit) else null
+    override fun modifierKeys(): ModifierKeys = ModifierKeys(
+        left = getString(R.string.modifier_key_log),
+        right = if (slots.getOrNull(focusSlot) != null) getString(R.string.modifier_key_edit) else null
     )
 
-    override fun onSoftKey(key: SoftKey): Boolean {
+    override fun onModifierKey(key: ModifierKey): Boolean {
         when (key) {
-            SoftKey.LEFT -> openCallLog()
-            SoftKey.RIGHT -> if (slots.getOrNull(focusSlot) != null) showEditMenu(focusSlot) else return false
+            ModifierKey.LEFT -> openCallLog()
+            ModifierKey.RIGHT -> if (slots.getOrNull(focusSlot) != null) showEditMenu(focusSlot) else return false
         }
         return true
     }
@@ -163,7 +163,7 @@ class SpeedDialFragment : Fragment(R.layout.fragment_speed_dial), SoftKeyPage, P
         row(R.string.speed_dial_replace) { pick(slot) }
         if (SpeedDial.moveTarget(slot, -1) != null) row(R.string.speed_dial_move_up) { move(slot, -1) }
         if (SpeedDial.moveTarget(slot, 1) != null) row(R.string.speed_dial_move_down) { move(slot, 1) }
-        row(R.string.soft_key_remove) {
+        row(R.string.modifier_key_remove) {
             store.save(slots.toMutableList().also { it[slot] = null })
             render()
         }

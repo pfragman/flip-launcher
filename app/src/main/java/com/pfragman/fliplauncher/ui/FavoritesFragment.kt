@@ -25,11 +25,11 @@ import com.pfragman.fliplauncher.ui.settings.stepped
  * Favorites as an icon grid (3 x 4 by default, like the keypad). Every cell takes D-pad focus;
  * a direction key at an edge wraps to the opposite side of the same row or column;
  * center opens the app, or on an empty cell picks one. Keys 1-9, *, 0, # open the matching cell.
- * Soft keys: View options and Edit. In edit mode center replaces, adds or removes the cell's app
+ * Modifier keys: View options and Edit. In edit mode center replaces, adds or removes the cell's app
  * (through the app list), left moves an app and swaps it with the cell it is placed on,
  * right (or Back) is Done.
  */
-class FavoritesFragment : Fragment(R.layout.fragment_favorites), SoftKeyPage, PageNavigationHandler {
+class FavoritesFragment : Fragment(R.layout.fragment_favorites), ModifierKeyPage, PageNavigationHandler {
     private val appRepository = AppRepository()
     private lateinit var favoritesRepository: FavoritesRepository
     private lateinit var settingsRepository: SettingsRepository
@@ -65,26 +65,26 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), SoftKeyPage, Pa
         return true
     }
 
-    override fun softKeys(): SoftKeys {
+    override fun modifierKeys(): ModifierKeys {
         if (!isAdded) {
-            return SoftKeys()
+            return ModifierKeys()
         }
         if (!editing) {
-            return SoftKeys(left = getString(R.string.soft_key_view), right = getString(R.string.soft_key_edit))
+            return ModifierKeys(left = getString(R.string.modifier_key_view), right = getString(R.string.modifier_key_edit))
         }
         val left = when {
-            movingFrom != null -> getString(R.string.soft_key_place)
-            focusedSlot()?.let { slots[it] } != null -> getString(R.string.soft_key_move)
+            movingFrom != null -> getString(R.string.modifier_key_place)
+            focusedSlot()?.let { slots[it] } != null -> getString(R.string.modifier_key_move)
             else -> null
         }
-        return SoftKeys(left = left, right = getString(R.string.soft_key_done))
+        return ModifierKeys(left = left, right = getString(R.string.modifier_key_done))
     }
 
-    override fun onSoftKey(key: SoftKey): Boolean {
+    override fun onModifierKey(key: ModifierKey): Boolean {
         return when {
-            !editing && key == SoftKey.LEFT -> openPageSettings().let { true }
+            !editing && key == ModifierKey.LEFT -> openPageSettings().let { true }
             !editing -> setEditing(true).let { true }
-            key == SoftKey.RIGHT -> setEditing(false).let { true }
+            key == ModifierKey.RIGHT -> setEditing(false).let { true }
             else -> moveOrPlace()
         }
     }
@@ -131,7 +131,7 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), SoftKeyPage, Pa
     private fun cancelMove() {
         movingFrom = null
         renderMoveMarker()
-        launcher()?.refreshSoftKeys()
+        launcher()?.refreshModifierKeys()
     }
 
     /** The app being moved is shown faded in its old cell until it is placed. */
@@ -278,7 +278,7 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), SoftKeyPage, Pa
         val target = WrapAround.gridTarget(index, grid.columnCount, slots.size, keyCode) ?: return false
         if (event.repeatCount == 0) {
             grid.getChildAt(target)?.requestFocus()
-            launcher()?.refreshSoftKeys()
+            launcher()?.refreshModifierKeys()
         }
         return true
     }

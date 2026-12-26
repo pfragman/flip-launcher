@@ -29,7 +29,7 @@ import com.pfragman.fliplauncher.keys.KeyPress
 import com.pfragman.fliplauncher.keys.KeySlot
 import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.ui.SettingsItemView
-import com.pfragman.fliplauncher.ui.SoftKeyMap
+import com.pfragman.fliplauncher.ui.ModifierKeyMap
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
 import org.junit.After
@@ -55,14 +55,14 @@ class KeyMappingTest {
     @Before
     fun setUp() {
         store.clear()
-        SettingsRepository(instrumentation.targetContext).setSoftKeyMap(SoftKeyMap())
+        SettingsRepository(instrumentation.targetContext).setModifierKeyMap(ModifierKeyMap())
         activityRule.scenario.onActivity { LauncherUiTestHelper.resetNotificationState(it.applicationContext) }
     }
 
     @After
     fun tearDown() {
         store.clear()
-        SettingsRepository(instrumentation.targetContext).setSoftKeyMap(SoftKeyMap())
+        SettingsRepository(instrumentation.targetContext).setModifierKeyMap(ModifierKeyMap())
     }
 
     @Test
@@ -133,7 +133,7 @@ class KeyMappingTest {
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_DOWN) // App
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER)
         LauncherUiAssertions.assertAppDrawerPageVisible()
-        onView(withId(R.id.soft_key_left)).check(matches(withText(R.string.soft_key_cancel)))
+        onView(withId(R.id.modifier_key_left)).check(matches(withText(R.string.modifier_key_cancel)))
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER)
 
         LauncherUiTestHelper.waitForCheck { dialogShows("5") }
@@ -177,7 +177,7 @@ class KeyMappingTest {
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F4)
         pressBack()
         assertEquals("Button F4", focusedTitle())
-        onView(withId(R.id.soft_key_left)).check(matches(withText(R.string.soft_key_rename)))
+        onView(withId(R.id.modifier_key_left)).check(matches(withText(R.string.modifier_key_rename)))
 
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F1)
         repeat(2) { LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_DOWN) } // Type, Default, Mail
@@ -208,7 +208,7 @@ class KeyMappingTest {
         pressRaw(KeyEvent.KEYCODE_F3)
         promptShows(R.string.check_right)
         pressRaw(KeyEvent.KEYCODE_F2)
-        activityRule.scenario.onActivity { assertEquals(KeyEvent.KEYCODE_F3, SettingsRepository(it).getSoftKeyMap().left) }
+        activityRule.scenario.onActivity { assertEquals(KeyEvent.KEYCODE_F3, SettingsRepository(it).getModifierKeyMap().left) }
 
         pressRaw(KeyEvent.KEYCODE_F4)
         LauncherUiTestHelper.waitForCheck { dialogShows("Rename Button F4") }

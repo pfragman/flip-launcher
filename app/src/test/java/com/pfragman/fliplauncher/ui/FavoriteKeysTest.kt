@@ -27,21 +27,21 @@ class FavoriteKeysTest {
     }
 
     @Test
-    fun phoneSoftKeysMapToLeftAndRight() {
-        assertEquals(SoftKey.LEFT, SoftKeyCodes.softKeyFor(KeyEvent.KEYCODE_F1))
-        assertEquals(SoftKey.RIGHT, SoftKeyCodes.softKeyFor(KeyEvent.KEYCODE_F2))
-        assertEquals(SoftKey.LEFT, SoftKeyCodes.softKeyFor(KeyEvent.KEYCODE_MENU))
-        assertNull(SoftKeyCodes.softKeyFor(KeyEvent.KEYCODE_DPAD_CENTER))
+    fun phoneModifierKeysMapToLeftAndRight() {
+        assertEquals(ModifierKey.LEFT, ModifierKeyCodes.modifierKeyFor(KeyEvent.KEYCODE_F1))
+        assertEquals(ModifierKey.RIGHT, ModifierKeyCodes.modifierKeyFor(KeyEvent.KEYCODE_F2))
+        assertEquals(ModifierKey.LEFT, ModifierKeyCodes.modifierKeyFor(KeyEvent.KEYCODE_MENU))
+        assertNull(ModifierKeyCodes.modifierKeyFor(KeyEvent.KEYCODE_DPAD_CENTER))
     }
 
     @Test
     fun chosenKeysReplaceTheGuesses_butStandardCodesStillCount() {
-        val map = SoftKeyMap(left = KeyEvent.KEYCODE_F5, center = KeyEvent.KEYCODE_SPACE)
-        assertEquals(SoftKey.LEFT, SoftKeyCodes.softKeyFor(KeyEvent.KEYCODE_F5, map))
-        assertNull(SoftKeyCodes.softKeyFor(KeyEvent.KEYCODE_F1, map))
-        assertEquals(SoftKey.LEFT, SoftKeyCodes.softKeyFor(KeyEvent.KEYCODE_SOFT_LEFT, map))
-        assertEquals(SoftKey.RIGHT, SoftKeyCodes.softKeyFor(KeyEvent.KEYCODE_F2, map))
-        assertEquals(true, SoftKeyCodes.isRemappedCenter(KeyEvent.KEYCODE_SPACE, map))
-        assertEquals(false, SoftKeyCodes.isRemappedCenter(KeyEvent.KEYCODE_DPAD_CENTER, SoftKeyMap(center = KeyEvent.KEYCODE_DPAD_CENTER)))
+        val map = ModifierKeyMap(left = KeyEvent.KEYCODE_F5, center = KeyEvent.KEYCODE_SPACE)
+        assertEquals(ModifierKey.LEFT, ModifierKeyCodes.modifierKeyFor(KeyEvent.KEYCODE_F5, map))
+        assertNull(ModifierKeyCodes.modifierKeyFor(KeyEvent.KEYCODE_F1, map))
+        assertEquals(ModifierKey.LEFT, ModifierKeyCodes.modifierKeyFor(KeyEvent.KEYCODE_SOFT_LEFT, map))
+        assertEquals(ModifierKey.RIGHT, ModifierKeyCodes.modifierKeyFor(KeyEvent.KEYCODE_F2, map))
+        assertEquals(true, ModifierKeyCodes.isRemappedCenter(KeyEvent.KEYCODE_SPACE, map))
+        assertEquals(false, ModifierKeyCodes.isRemappedCenter(KeyEvent.KEYCODE_DPAD_CENTER, ModifierKeyMap(center = KeyEvent.KEYCODE_DPAD_CENTER)))
     }
 }

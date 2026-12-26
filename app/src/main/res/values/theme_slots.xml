@@ -48,10 +48,10 @@
         <attr name="themeProgressColor" format="color" />
         <attr name="themeProgressColorPaused" format="color" />
 
-        <!-- The soft-key bar and the three keys on it. -->
-        <attr name="themeSoftKeyBar" format="reference|color" />
-        <attr name="themeSoftKey" format="reference" />
-        <attr name="themeSoftKeyText" format="color" />
+        <!-- The modifier key bar and the three keys on it. -->
+        <attr name="themeModifierKeyBar" format="reference|color" />
+        <attr name="themeModifierKey" format="reference" />
+        <attr name="themeModifierKeyText" format="color" />
 
         <!-- One app, letter or favorite on a page. -->
         <attr name="themePageCell" format="reference" />

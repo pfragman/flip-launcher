@@ -16,7 +16,7 @@ interface SettingsSection {
 
     fun firstRow(): View
 
-    /** What the left soft key does on [row], if anything. */
+    /** What the left modifier key does on [row], if anything. */
     fun leftKeyLabel(row: SettingsItemView): String? = null
 
     fun onLeftKey(row: SettingsItemView) = Unit

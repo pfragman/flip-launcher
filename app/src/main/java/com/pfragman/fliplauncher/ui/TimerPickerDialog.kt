@@ -11,7 +11,7 @@ import com.pfragman.fliplauncher.R
 
 /**
  * Picks a countdown in minutes with the D-pad or number keys (see [TimerMinutes]). Center or the
- * right soft key starts it, Back or the left soft key closes without starting.
+ * right modifier key starts it, Back or the left modifier key closes without starting.
  */
 class TimerPickerDialog(
     private val context: Context,
@@ -27,7 +27,7 @@ class TimerPickerDialog(
     fun show() {
         dialog = Dialog(context, R.style.Theme_Fliplauncher_Window)
         dialog.setContentView(R.layout.dialog_timer)
-        val start = LauncherPopup.RightKey(context.getString(R.string.soft_key_start), ::start)
+        val start = LauncherPopup.RightKey(context.getString(R.string.modifier_key_start), ::start)
         LauncherPopup.attach(dialog, right = start)
         dialog.setOnDismissListener { onClosed() }
         dialog.findViewById<TextView>(R.id.window_title).setText(R.string.quick_tile_timer)
