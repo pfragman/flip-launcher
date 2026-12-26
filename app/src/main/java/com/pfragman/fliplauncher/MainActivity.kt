@@ -453,10 +453,6 @@ class MainActivity : AppCompatActivity(), LauncherHost {
             if (mainFragment?.view == null) {
                 return false
             }
-            // Only while it rings: Back is pressed too easily to hang up a call that runs.
-            if (CallCommands.isRinging()) {
-                return CallCommands.run(NotificationActionType.DECLINE)
-            }
             return mainFragment.returnToEmptyState()
         }
 

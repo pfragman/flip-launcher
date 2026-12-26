@@ -8,8 +8,6 @@ object CallCommands {
     /** Also true while a call runs on, where declining hangs up. */
     fun canDecline(): Boolean = offers(NotificationActionType.DECLINE)
 
-    fun isRinging(): Boolean = canAnswer() && canDecline()
-
     fun run(type: NotificationActionType): Boolean = ActiveCallHolder.executeAction(type)
 
     private fun offers(type: NotificationActionType): Boolean = NotificationBridge.getLastState().activeCall?.offers(type) == true
