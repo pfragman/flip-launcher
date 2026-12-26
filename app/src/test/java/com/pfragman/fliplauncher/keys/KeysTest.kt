@@ -85,6 +85,19 @@ class KeysTest {
     }
 
     @Test
+    fun tracker_typingKeyTapsOnRelease_howeverLongItIsDown() {
+        val tracker = KeyPressTracker()
+        assertNull(tracker.onDown(8, 0, waitsForHold = false, tapsOnRelease = true))
+        assertNull(tracker.onDown(8, 1, waitsForHold = false))
+        assertTrue(tracker.owns(8))
+        assertEquals(KeyPress.TAP, tracker.onUp(8))
+
+        assertNull(tracker.onDown(8, 0, waitsForHold = true, tapsOnRelease = true))
+        assertEquals(KeyPress.HOLD, tracker.onDown(8, 1, waitsForHold = false))
+        assertNull(tracker.onUp(8))
+    }
+
+    @Test
     fun tracker_withAHoldAction_tapsOnRelease_orHoldsOnce() {
         val tracker = KeyPressTracker()
         assertNull(tracker.onDown(8, 0, waitsForHold = true))

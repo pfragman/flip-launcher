@@ -3,20 +3,24 @@ package com.pfragman.fliplauncher.keys
 /**
  * Tells a tap from a hold. A key with nothing to do on hold taps on the way down, so it feels
  * immediate; one with a hold action taps on release, or holds at the first repeat, which the
- * phone sends after its own long-press time.
+ * phone sends after its own long-press time. A key that types a character always taps on release:
+ * some dialers type on release, so a release that reached the dialer we opened would type it again.
  */
 class KeyPressTracker {
     private var waiting: Int? = null
     private var handled: Int? = null
+    private var canHold = false
 
     /** The press that just completed, or null while there is nothing to do yet. */
-    fun onDown(keyCode: Int, repeatCount: Int, waitsForHold: Boolean): KeyPress? {
+    fun onDown(keyCode: Int, repeatCount: Int, waitsForHold: Boolean, tapsOnRelease: Boolean = false): KeyPress? {
         if (repeatCount == 0) {
-            waiting = keyCode.takeIf { waitsForHold }
+            val waits = waitsForHold || tapsOnRelease
+            waiting = keyCode.takeIf { waits }
+            canHold = waitsForHold
             handled = keyCode
-            return if (waitsForHold) null else KeyPress.TAP
+            return if (waits) null else KeyPress.TAP
         }
-        if (waiting != keyCode) {
+        if (waiting != keyCode || !canHold) {
             return null
         }
         waiting = null

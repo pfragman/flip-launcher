@@ -183,7 +183,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Keys with a meaning the user chose, on home only. A key stays ours until its release, so the
+     * Keys with a meaning the user chose and the keypad, on home only. A key stays ours until its release, so the
      * page it opened does not get the rest of the press. Keys the phone answers itself do nothing here.
      */
     private fun handleMappedKey(event: KeyEvent): Boolean {
@@ -205,13 +205,14 @@ class MainActivity : AppCompatActivity() {
             return false
         }
         val mappings = mappings()
-        if (!mappings.isChanged(keyCode) || homePage()?.needsKey(keyCode) != false) {
+        val types = KeyMappings.types(keyCode)
+        if (!(mappings.isChanged(keyCode) || types) || homePage()?.needsKey(keyCode) != false) {
             return false
         }
         if (keyStore.isPhoneKey(keyCode)) {
             return true
         }
-        keyPresses.onDown(keyCode, 0, mappings.waitsForHold(keyCode))?.let { runMapped(KeySlot(keyCode, it)) }
+        keyPresses.onDown(keyCode, 0, mappings.waitsForHold(keyCode), tapsOnRelease = types)?.let { runMapped(KeySlot(keyCode, it)) }
         return true
     }
 
@@ -394,8 +395,8 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * The camera key does the same on every page. On home, the pick-up key opens the call favorites
-     * and a keypad key the dialer with that digit already typed; the dialer then has the keys, so
-     * the rest of the number goes to it. Other pages get the key themselves.
+     * and the other keys do what they are built to do; the keypad is handled in [handleMappedKey].
+     * Other pages get the key themselves.
      */
     private fun handleDedicatedKey(keyCode: Int, event: KeyEvent): Boolean {
         if (event.repeatCount > 0 || keyStore.isPhoneKey(keyCode)) {

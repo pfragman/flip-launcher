@@ -31,6 +31,9 @@ data class KeyMappings(val chosen: Map<KeySlot, KeyAction> = emptyMap()) {
     companion object {
         fun builtIn(slot: KeySlot): KeyAction? = if (slot.press == KeyPress.TAP) builtInTap(slot.keyCode) else null
 
+        /** True for keys that type into whatever has focus, also into an app that the key itself opened. */
+        fun types(keyCode: Int): Boolean = builtInDigit(keyCode) != null
+
         /** The character a keypad key starts a phone number with; null for every other key. */
         fun builtInDigit(keyCode: Int): String? = when (keyCode) {
             in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> ('0' + (keyCode - KeyEvent.KEYCODE_0)).toString()

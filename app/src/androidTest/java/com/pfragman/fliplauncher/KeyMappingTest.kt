@@ -1,6 +1,9 @@
 package com.pfragman.fliplauncher
 
+import android.app.Activity
+import android.app.Instrumentation
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.InputDevice
@@ -75,6 +78,23 @@ class KeyMappingTest {
         hold(KeyEvent.KEYCODE_5)
         LauncherUiAssertions.assertAppDrawerPageVisible()
         pressBack()
+    }
+
+    /** The dialer must not get the release: one that types on release would add the digit again. */
+    @Test
+    fun digit_opensTheDialerOnlyOnceTheKeyIsUp() {
+        val dial = IntentFilter(Intent.ACTION_DIAL).apply { addDataScheme("tel") }
+        val monitor = instrumentation.addMonitor(dial, Instrumentation.ActivityResult(Activity.RESULT_OK, null), true)
+        try {
+            instrumentation.sendKeySync(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_5))
+            instrumentation.waitForIdleSync()
+            assertEquals(0, monitor.hits)
+            instrumentation.sendKeySync(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_5))
+            instrumentation.waitForIdleSync()
+            assertEquals(1, monitor.hits)
+        } finally {
+            instrumentation.removeMonitor(monitor)
+        }
     }
 
     @Test
