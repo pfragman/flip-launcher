@@ -1,5 +1,6 @@
 package com.pfragman.fliplauncher.ui.settings
 
+import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.view.View
@@ -53,12 +54,6 @@ class WallpaperSettingsSection(
     }
 
     override fun firstRow(): View = imageRow
-
-    override fun summary(): String = when (settings.getWallpaperSource()) {
-        WallpaperSource.None -> R.string.settings_wallpaper_summary_none
-        is WallpaperSource.SingleImage -> R.string.settings_wallpaper_summary_image
-        is WallpaperSource.Folder -> R.string.settings_wallpaper_summary_folder
-    }.let(context::getString)
 
     override fun render() {
         val source = settings.getWallpaperSource()
@@ -135,4 +130,12 @@ class WallpaperSettingsSection(
     }
 
     private fun visibleWhen(visible: Boolean): Int = if (visible) View.VISIBLE else View.GONE
+
+    companion object {
+        fun summary(context: Context, settings: SettingsRepository): String = when (settings.getWallpaperSource()) {
+            WallpaperSource.None -> R.string.settings_wallpaper_summary_none
+            is WallpaperSource.SingleImage -> R.string.settings_wallpaper_summary_image
+            is WallpaperSource.Folder -> R.string.settings_wallpaper_summary_folder
+        }.let(context::getString)
+    }
 }

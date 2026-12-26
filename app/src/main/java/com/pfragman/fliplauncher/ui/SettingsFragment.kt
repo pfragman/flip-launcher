@@ -1,11 +1,14 @@
 package com.pfragman.fliplauncher.ui
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.DrawableRes
+import androidx.annotation.LayoutRes
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import com.pfragman.fliplauncher.MainActivity
@@ -32,16 +35,22 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
     private lateinit var titleView: TextView
     private lateinit var titleIconView: ImageView
     private lateinit var scrollView: ScrollView
+    private lateinit var contentView: ViewGroup
     private lateinit var menuView: View
     private var entries: List<MenuEntry> = emptyList()
     private var openEntry: MenuEntry? = null
 
     private class MenuEntry(
         val row: SettingsItemView,
-        val section: SettingsSection,
         @StringRes val titleRes: Int,
-        @DrawableRes val iconRes: Int
-    )
+        @DrawableRes val iconRes: Int,
+        @LayoutRes val layoutRes: Int,
+        val summary: () -> String,
+        val createSection: (View) -> SettingsSection
+    ) {
+        /** Null until the section is opened, so opening the page builds only the menu. */
+        var section: SettingsSection? = null
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,12 +74,14 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         titleIconView = view.findViewById(R.id.settings_title_icon)
         view.findViewById<View>(R.id.settings_title_stripes).background = StripesDrawable(resources.displayMetrics.density)
         scrollView = view.findViewById(R.id.settings_scroll)
+        contentView = view.findViewById(R.id.settings_content)
         menuView = view.findViewById(R.id.settings_menu)
         entries = buildEntries(view)
         entries.forEach { entry -> entry.row.setOnClickListener { openSection(entry) } }
 
         val restored = savedInstanceState?.getInt(KEY_OPEN_SECTION, -1)?.let(entries::getOrNull)
-        if (restored != null) openSection(restored) else showMenu(entries.first().row)
+        // onResume fills in the values, so they are read from the system only once per visit.
+        if (restored != null) showSection(restored) else showMenu(entries.first().row)
         // The first focus request can land before the page is attached; repeat it once laid out.
         view.post { focusTarget()?.requestFocus() }
     }
@@ -98,61 +109,76 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
 
     override fun handleBack(): Boolean {
         val entry = openEntry ?: return false
+        renderMenu()
         showMenu(entry.row)
         return true
     }
 
     override fun allowsEdgeExit(): Boolean = openEntry == null
 
-    private fun buildEntries(view: View): List<MenuEntry> = listOf(
-        MenuEntry(
-            view.findViewById(R.id.menu_clock),
-            ClockSettingsSection(view.findViewById(R.id.section_clock), settingsRepository, clockFontPicker),
-            R.string.settings_section_clock,
-            R.drawable.retro_alarm
-        ),
-        MenuEntry(
-            view.findViewById(R.id.menu_wallpaper),
-            WallpaperSettingsSection(view.findViewById(R.id.section_wallpaper), settingsRepository, wallpaperPicker),
-            R.string.settings_section_wallpaper,
-            R.drawable.retro_picture
-        ),
-        MenuEntry(
-            view.findViewById(R.id.menu_icons),
-            IconsSettingsSection(view.findViewById(R.id.section_icons), iconPackPicker, ::renderState),
-            R.string.settings_section_icons,
-            R.drawable.retro_icons
-        ),
-        MenuEntry(
-            view.findViewById(R.id.menu_keys),
-            KeysSettingsSection(view.findViewById(R.id.section_keys), settingsRepository),
-            R.string.settings_section_keys,
-            R.drawable.retro_keyboard
-        ),
-        MenuEntry(
-            view.findViewById(R.id.menu_setup),
-            SetupSettingsSection(view.findViewById(R.id.section_setup)),
-            R.string.settings_section_setup,
-            R.drawable.retro_computer
+    private fun buildEntries(view: View): List<MenuEntry> {
+        val context = requireContext()
+        val settings = settingsRepository
+        return listOf(
+            MenuEntry(
+                view.findViewById(R.id.menu_clock), R.string.settings_section_clock, R.drawable.retro_alarm, R.layout.settings_clock,
+                summary = { ClockSettingsSection.summary(context, settings) },
+                createSection = { ClockSettingsSection(it, settings, clockFontPicker) }
+            ),
+            MenuEntry(
+                view.findViewById(R.id.menu_wallpaper), R.string.settings_section_wallpaper, R.drawable.retro_picture, R.layout.settings_wallpaper,
+                summary = { WallpaperSettingsSection.summary(context, settings) },
+                createSection = { WallpaperSettingsSection(it, settings, wallpaperPicker) }
+            ),
+            MenuEntry(
+                view.findViewById(R.id.menu_icons), R.string.settings_section_icons, R.drawable.retro_icons, R.layout.settings_icons,
+                summary = { IconsSettingsSection.summary(context) },
+                createSection = { IconsSettingsSection(it, iconPackPicker, ::renderState) }
+            ),
+            MenuEntry(
+                view.findViewById(R.id.menu_keys), R.string.settings_section_keys, R.drawable.retro_keyboard, R.layout.settings_keys,
+                summary = { KeysSettingsSection.summary(context, settings) },
+                createSection = { KeysSettingsSection(it, settings) }
+            ),
+            MenuEntry(
+                view.findViewById(R.id.menu_setup), R.string.settings_section_setup, R.drawable.retro_computer, R.layout.settings_setup,
+                summary = { SetupSettingsSection.summary(context) },
+                createSection = { SetupSettingsSection(it) }
+            )
         )
-    )
+    }
 
     private fun openSection(entry: MenuEntry) {
+        sectionOf(entry).render()
+        showSection(entry)
+    }
+
+    /** The entry's section, its lines inflated into the page the first time it is needed. */
+    private fun sectionOf(entry: MenuEntry): SettingsSection {
+        return entry.section ?: run {
+            val root = LayoutInflater.from(contentView.context).inflate(entry.layoutRes, contentView, false)
+            contentView.addView(root)
+            entry.createSection(root).also { entry.section = it }
+        }
+    }
+
+    /** Only switches what is visible; the caller fills in the values. */
+    private fun showSection(entry: MenuEntry) {
         openEntry = entry
+        val section = sectionOf(entry)
         menuView.visibility = View.GONE
-        entries.forEach { it.section.root.visibility = if (it === entry) View.VISIBLE else View.GONE }
+        entries.forEach { it.section?.root?.visibility = if (it === entry) View.VISIBLE else View.GONE }
         showTitle(entry.titleRes, entry.iconRes)
-        entry.section.render()
-        entry.section.firstRow().requestFocus()
+        section.firstRow().requestFocus()
         scrollToTop()
     }
 
+    /** Only switches what is visible; the caller fills in the values. */
     private fun showMenu(focusRow: View) {
         openEntry = null
-        entries.forEach { it.section.root.visibility = View.GONE }
+        entries.forEach { it.section?.root?.visibility = View.GONE }
         menuView.visibility = View.VISIBLE
         showTitle(R.string.page_settings, R.drawable.retro_settings)
-        renderMenu()
         focusRow.requestFocus()
         scrollToTop()
     }
@@ -195,7 +221,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
     }
 
     private fun renderMenu() {
-        entries.forEach { it.row.setValue(it.section.summary()) }
+        entries.forEach { it.row.setValue(it.summary()) }
     }
 
     companion object {

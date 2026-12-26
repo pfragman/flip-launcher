@@ -4,12 +4,12 @@ import android.content.Context
 import android.view.View
 import com.pfragman.fliplauncher.R
 
-/** One sub-menu of the Settings page. */
+/**
+ * One sub-menu of the Settings page, created when the user first opens it. The word or two shown next
+ * to its entry in the top menu comes from the section's companion `summary`, which needs no views.
+ */
 interface SettingsSection {
     val root: View
-
-    /** A word or two shown next to this section's entry in the top menu. */
-    fun summary(): String
 
     fun render()
 

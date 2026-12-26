@@ -42,7 +42,9 @@
         android:focusable="false"
         android:scrollbars="none">
 
+    <!-- Holds the menu; each section's lines are added here when it is first opened. -->
     <LinearLayout
+        android:id="@+id/settings_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -85,12 +87,6 @@
             app:settingIcon="@drawable/retro_computer"
             app:settingTitle="@string/settings_section_setup" />
         </LinearLayout>
-
-        <include layout="@layout/settings_clock" />
-        <include layout="@layout/settings_wallpaper" />
-        <include layout="@layout/settings_icons" />
-        <include layout="@layout/settings_keys" />
-        <include layout="@layout/settings_setup" />
     </LinearLayout>
     </com.pfragman.fliplauncher.ui.DpadScrollView>
 </LinearLayout>

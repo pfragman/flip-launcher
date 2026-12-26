@@ -1,5 +1,6 @@
 package com.pfragman.fliplauncher.ui.settings
 
+import android.content.Context
 import android.view.KeyEvent
 import android.view.View
 import com.pfragman.fliplauncher.MainActivity
@@ -29,11 +30,6 @@ class KeysSettingsSection(
 
     override fun firstRow(): View = leftRow
 
-    override fun summary(): String {
-        val summaryRes = if (settings.getSoftKeyMap().isDefault) R.string.settings_keys_summary_default else R.string.settings_keys_summary_custom
-        return context.getString(summaryRes)
-    }
-
     override fun render() {
         val map = settings.getSoftKeyMap()
         leftRow.setValue(label(map.left, KeyEvent.KEYCODE_F1))
@@ -59,5 +55,12 @@ class KeysSettingsSection(
         settings.setSoftKeyMap(map)
         render()
         (context as? MainActivity)?.refreshSoftKeys()
+    }
+
+    companion object {
+        fun summary(context: Context, settings: SettingsRepository): String {
+            val summaryRes = if (settings.getSoftKeyMap().isDefault) R.string.settings_keys_summary_default else R.string.settings_keys_summary_custom
+            return context.getString(summaryRes)
+        }
     }
 }

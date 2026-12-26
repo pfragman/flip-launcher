@@ -1,5 +1,6 @@
 package com.pfragman.fliplauncher.ui.settings
 
+import android.content.Context
 import android.view.View
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.IconSettings
@@ -38,10 +39,8 @@ class IconsSettingsSection(
 
     override fun firstRow(): View = packRow
 
-    override fun summary(): String = packLabel()
-
     override fun render() {
-        packRow.setValue(packLabel())
+        packRow.setValue(summary(context))
         shapeRow.setChecked(settings.shapeOtherIcons)
         packFileRow.setValue(IconPacks.installed(context).firstOrNull { it.packageName == IconPacks.CUSTOM }?.label)
         // Plain Retro and a pack file have no background to give, so there is nothing to switch.
@@ -50,12 +49,6 @@ class IconsSettingsSection(
         val picked = settings.overrideCount()
         resetRow.setValue(context.resources.getQuantityString(R.plurals.settings_icon_reset_count, picked, picked))
         resetRow.visibility = if (picked == 0) View.GONE else View.VISIBLE
-    }
-
-    private fun packLabel(): String {
-        val chosen = settings.packPackage ?: return context.getString(R.string.settings_icon_pack_system)
-        return IconPacks.installed(context).firstOrNull { it.packageName == chosen }?.label
-            ?: context.getString(R.string.settings_icon_pack_missing, chosen)
     }
 
     private fun pickPack() {
@@ -89,5 +82,14 @@ class IconsSettingsSection(
     private fun iconsChanged() {
         AppIconCache.clear()
         onChanged()
+    }
+
+    companion object {
+        /** The icon pack in use. */
+        fun summary(context: Context): String {
+            val chosen = IconSettings(context).packPackage ?: return context.getString(R.string.settings_icon_pack_system)
+            return IconPacks.installed(context).firstOrNull { it.packageName == chosen }?.label
+                ?: context.getString(R.string.settings_icon_pack_missing, chosen)
+        }
     }
 }

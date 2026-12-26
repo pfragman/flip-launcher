@@ -1,5 +1,6 @@
 package com.pfragman.fliplauncher.ui.settings
 
+import android.content.Context
 import android.view.View
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.clock.ClockSettings
@@ -34,10 +35,6 @@ class ClockSettingsSection(
     }
 
     override fun firstRow(): View = enabledRow
-
-    override fun summary(): String {
-        return context.onOff(settings.getClockSettings().enabled)
-    }
 
     override fun render() {
         val clock = settings.getClockSettings()
@@ -84,5 +81,9 @@ class ClockSettingsSection(
             else -> R.string.settings_clock_font_sans
         }
         return context.getString(labelRes)
+    }
+
+    companion object {
+        fun summary(context: Context, settings: SettingsRepository): String = context.onOff(settings.getClockSettings().enabled)
     }
 }
