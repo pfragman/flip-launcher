@@ -8,12 +8,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.IconSettings
-import com.pfragman.fliplauncher.icons.CustomIconPack
+import com.pfragman.fliplauncher.icons.CustomIconPacks
 import com.pfragman.fliplauncher.icons.IconPacks
 
 /**
- * Lets the user pick a .zip of pictures as their own icon pack. It is unpacked into app storage
- * once and then used as the pack. Must be created before the fragment starts.
+ * Lets the user pick a .zip of pictures as an icon pack of their own, next to the ones already
+ * there. It is unpacked into app storage once and then used as the pack. Must be created before the fragment starts.
  */
 class IconPackFilePicker(private val fragment: Fragment, private val onChanged: () -> Unit) {
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -31,16 +31,14 @@ class IconPackFilePicker(private val fragment: Fragment, private val onChanged: 
     private fun importInBackground(uri: Uri) {
         val context = fragment.requireContext().applicationContext
         Thread {
-            val imported = runCatching {
-                context.contentResolver.openInputStream(uri)?.use { CustomIconPack.import(context, it) }
-            }.getOrNull() == true
-            val name = if (imported) displayName(uri) else null
+            val name = displayName(uri)?.substringBeforeLast('.')
+            val packId = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { CustomIconPacks.import(context, it, name) }
+            }.getOrNull()
             mainHandler.post {
-                if (imported) {
-                    val settings = IconSettings(context)
-                    settings.customPackName = name?.substringBeforeLast('.')
-                    settings.packPackage = IconPacks.CUSTOM
-                    IconPacks.customPackChanged()
+                if (packId != null) {
+                    IconSettings(context).packPackage = packId
+                    IconPacks.customPackChanged(packId)
                     onChanged()
                 } else {
                     showToast(R.string.settings_icon_pack_file_invalid)

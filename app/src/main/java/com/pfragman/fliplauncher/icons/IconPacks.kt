@@ -12,7 +12,6 @@ import androidx.core.content.res.ResourcesCompat
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.AppChanges
 import com.pfragman.fliplauncher.data.AppRepository
-import com.pfragman.fliplauncher.data.IconSettings
 import org.xmlpull.v1.XmlPullParser
 import java.io.Closeable
 import java.util.Locale
@@ -25,14 +24,11 @@ data class IconPackInfo(val packageName: String, val label: String)
  * the theme intents below and carries an appfilter.xml plus drawables; there is no system API for
  * them, so this uses only PackageManager and the pack's Resources.
  * Two packs are built into the launcher: [RETRO] and [RETRO_BUTTONS], the same pixel-art icons
- * without and with a grey button behind every icon.
+ * without and with a grey button behind every icon. The user's own come from [CustomIconPacks].
  */
 object IconPacks {
     const val RETRO = "builtin.retro"
     const val RETRO_BUTTONS = "builtin.retro.buttons"
-
-    /** The user's own pack, unpacked from a .zip; see [CustomIconPack]. */
-    const val CUSTOM = "custom.file"
 
     /** Where a pack's files are: another app's resources, or for a built-in pack the launcher's own. */
     private class Source(val resources: Resources, val resourcePackage: String, val builtIn: Boolean) {
@@ -93,22 +89,15 @@ object IconPacks {
         val all = listOf(
             IconPackInfo(RETRO, context.getString(R.string.icon_pack_retro)),
             IconPackInfo(RETRO_BUTTONS, context.getString(R.string.icon_pack_retro_buttons))
-        ) + listOfNotNull(customPack(context)) + packs
+        ) + CustomIconPacks.all(context) + packs
         installed = all
         return all
     }
 
-    private fun customPack(context: Context): IconPackInfo? {
-        if (!CustomIconPack.exists(context)) {
-            return null
-        }
-        return IconPackInfo(CUSTOM, IconSettings(context).customPackName ?: context.getString(R.string.settings_icon_pack_custom))
-    }
-
-    /** The user loaded another pack file: forget what was read from the old one. */
-    fun customPackChanged() {
+    /** The user added, replaced or removed a pack file: forget what was read from it. */
+    fun customPackChanged(packId: String) {
         installed = null
-        if (loaded?.packageName == CUSTOM) {
+        if (loaded?.packageName == packId) {
             loaded = null
         }
     }
@@ -151,9 +140,9 @@ object IconPacks {
     }
 
     private fun readFilter(context: Context, packageName: String, wantsPackage: (String) -> Boolean): IconPackFilter? {
-        if (packageName == CUSTOM) {
+        if (CustomIconPacks.isCustom(packageName)) {
             val custom = IconPackFilter.Builder(wantsPackage)
-            return if (CustomIconPack.feed(context, custom, wantsPackage)) custom.build() else null
+            return if (CustomIconPacks.feed(context, packageName, custom, wantsPackage)) custom.build() else null
         }
         val source = sourceOf(context, packageName) ?: return null
         val builder = IconPackFilter.Builder(wantsPackage)
@@ -173,8 +162,8 @@ object IconPacks {
      * names. Names without a drawable behind them are dropped. Slow on big packs; call off the main thread.
      */
     fun drawableNames(context: Context, packageName: String): List<String> {
-        if (packageName == CUSTOM) {
-            return CustomIconPack.names(context)
+        if (CustomIconPacks.isCustom(packageName)) {
+            return CustomIconPacks.names(context, packageName)
         }
         val source = sourceOf(context, packageName) ?: return emptyList()
         val names = LinkedHashSet<String>()
@@ -189,8 +178,8 @@ object IconPacks {
 
     /** A pack icon by name as a [sizePx] square; null when the pack has no such drawable. */
     fun loadIcon(context: Context, packageName: String, name: String, sizePx: Int): Bitmap? {
-        if (packageName == CUSTOM) {
-            return runCatching { CustomIconPack.load(context, name, sizePx) }.getOrNull()?.also { usedPacks.add(packageName) }
+        if (CustomIconPacks.isCustom(packageName)) {
+            return runCatching { CustomIconPacks.load(context, packageName, name, sizePx) }.getOrNull()?.also { usedPacks.add(packageName) }
         }
         val source = sourceOf(context, packageName) ?: return null
         val id = drawableId(source, name)

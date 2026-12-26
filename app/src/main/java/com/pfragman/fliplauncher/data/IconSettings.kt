@@ -17,10 +17,14 @@ class IconSettings(context: Context) {
         get() = preferences.getBoolean(KEY_SHAPE_OTHERS, true)
         set(value) = preferences.edit().putBoolean(KEY_SHAPE_OTHERS, value).apply()
 
-    /** The file name of the user's own pack, shown as the pack's name. */
-    var customPackName: String?
-        get() = preferences.getString(KEY_CUSTOM_PACK_NAME, null)
-        set(value) = preferences.edit().putString(KEY_CUSTOM_PACK_NAME, value).apply()
+    /** The file name of one of the user's own packs, shown as the pack's name. */
+    fun customPackName(packId: String): String? = preferences.getString(customNameKey(packId), null)
+
+    fun setCustomPackName(packId: String, name: String?) = preferences.edit().putString(customNameKey(packId), name).apply()
+
+    /** The first pack keeps the key from when there could be only one. */
+    private fun customNameKey(packId: String): String =
+        KEY_CUSTOM_PACK_NAME + packId.substringAfter("custom.file", "")
 
     fun overrideFor(componentKey: String): IconOverride? {
         return IconOverride.decode(preferences.getString(OVERRIDE_PREFIX + componentKey, null))

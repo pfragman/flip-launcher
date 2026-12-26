@@ -1,21 +1,28 @@
 package com.pfragman.fliplauncher
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pfragman.fliplauncher.data.AppRepository
 import com.pfragman.fliplauncher.data.IconSettings
 import com.pfragman.fliplauncher.data.LaunchableApp
+import com.pfragman.fliplauncher.icons.CustomIconPacks
 import com.pfragman.fliplauncher.icons.IconOverride
 import com.pfragman.fliplauncher.icons.IconPacks
 import com.pfragman.fliplauncher.ui.AppIconCache
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -160,6 +167,47 @@ class IconPackInstrumentedTest {
     }
 
     /** An installed app the Retro pack has no icon for. */
+    @Test
+    fun ownPacks_canBeSeveral_areReplacedByName_andRemovedOneByOne() {
+        assumeTrue("the emulator has packs of its own", CustomIconPacks.all(context).isEmpty())
+        val ids = ArrayList<String>()
+        try {
+            ids += CustomIconPacks.import(context, zip(Color.RED), "Red")!!
+            ids += CustomIconPacks.import(context, zip(Color.BLUE), "Blue")!!
+            ids.forEach(IconPacks::customPackChanged)
+            assertEquals(listOf("Red", "Blue"), CustomIconPacks.all(context).map { it.label })
+            assertTrue(IconPacks.installed(context).map { it.packageName }.containsAll(ids))
+
+            settings.packPackage = ids[0]
+            assertEquals(Color.RED, centerOf(launcher))
+            settings.packPackage = ids[1]
+            AppIconCache.clear()
+            assertEquals(Color.BLUE, centerOf(launcher))
+
+            assertEquals(ids[0], CustomIconPacks.import(context, zip(Color.GREEN), "Red"))
+            assertEquals(Color.GREEN, IconPacks.loadIcon(context, ids[0], context.packageName, SIZE)!!.getPixel(SIZE / 2, SIZE / 2))
+            assertNull(CustomIconPacks.import(context, "not a zip".byteInputStream(), "Broken"))
+
+            CustomIconPacks.remove(context, ids[0])
+            assertEquals(listOf("Blue"), CustomIconPacks.all(context).map { it.label })
+        } finally {
+            ids.forEach { CustomIconPacks.remove(context, it) }
+            ids.forEach(IconPacks::customPackChanged)
+        }
+    }
+
+    /** A pack with one picture, for the launcher itself. */
+    private fun zip(color: Int): InputStream {
+        val picture = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).apply { eraseColor(color) }
+        val bytes = ByteArrayOutputStream()
+        ZipOutputStream(bytes).use {
+            it.putNextEntry(ZipEntry("icons/${context.packageName}.png"))
+            picture.compress(Bitmap.CompressFormat.PNG, 100, it)
+            it.closeEntry()
+        }
+        return bytes.toByteArray().inputStream()
+    }
+
     private fun unlistedApp(): LaunchableApp {
         val filter = IconPacks.filter(context, IconPacks.RETRO_BUTTONS)!!
         return AppRepository().getLaunchableApps(context).first { filter.drawableFor(it.componentKey) == null }
