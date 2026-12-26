@@ -27,6 +27,6 @@ class ScrollingText(private val view: TextView, private val cut: TextUtils.Trunc
 
     private companion object {
         /** Android pauses between rounds but not before the first, which hid the first letters. */
-        const val START_DELAY_MS = 1000L
+        const val START_DELAY_MS = 500L
     }
 }
