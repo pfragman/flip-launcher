@@ -1,5 +1,6 @@
 package com.pfragman.fliplauncher
 
+import android.app.Dialog
 import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -15,6 +16,8 @@ import androidx.activity.addCallback
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -34,6 +37,7 @@ import com.pfragman.fliplauncher.ui.AppDrawerAdapter
 import com.pfragman.fliplauncher.ui.AppDrawerFragment
 import com.pfragman.fliplauncher.ui.AppListWarmUp
 import com.pfragman.fliplauncher.ui.FavoritesFragment
+import com.pfragman.fliplauncher.ui.LauncherPopup
 import com.pfragman.fliplauncher.ui.MainPageFragment
 import com.pfragman.fliplauncher.ui.PageNavigationHandler
 import com.pfragman.fliplauncher.ui.QuickTogglesFragment
@@ -70,7 +74,7 @@ class MainActivity : AppCompatActivity() {
     private var favoriteReturnToEdit = false
 
     /** What each open popup puts on the bar; the one opened last counts. */
-    private val softKeyOverrides = linkedMapOf<Any, SoftKeys>()
+    private val softKeyOverrides = linkedMapOf<Dialog, SoftKeys>()
 
     /** Set while the app list is open to choose the app this key opens. */
     var keyPickSlot: KeySlot? = null
@@ -124,8 +128,10 @@ class MainActivity : AppCompatActivity() {
         // Other apps and system dialogs can reset the bars; restore them whenever we are back.
         if (hasFocus) {
             SystemBars.drawBehind(window)
-            softKeyOverrides.clear()
+            // Going from one popup to the next can give us focus in between; the new one stays.
+            softKeyOverrides.keys.removeAll { !it.isShowing }
             refreshSoftKeys()
+            dimBehindPopups()
         } else {
             keyPresses.reset()
             if (isPhoneAwake()) keyLearner.onFocusLost()
@@ -230,10 +236,23 @@ class MainActivity : AppCompatActivity() {
     /** Also called before Settings opens another app itself, so that is not taken for the phone's doing. */
     fun cancelKeyCapture() = keyLearner.cancel()
 
-    /** A popup shows its own labels (e.g. Close) while it is open. */
-    fun setSoftKeyOverride(popup: Any, keys: SoftKeys?) {
+    /** A popup shows its own labels (e.g. Close) while it is open, and all but it and the bar goes dark. */
+    fun setSoftKeyOverride(popup: Dialog, keys: SoftKeys?) {
         if (keys == null) softKeyOverrides.remove(popup) else softKeyOverrides[popup] = keys
         refreshSoftKeys()
+        dimBehindPopups()
+    }
+
+    /** Darkens the page down to the soft-key bar, and any popup that has another one on top of it. */
+    private fun dimBehindPopups() {
+        val popups = softKeyOverrides.keys.toList()
+        popups.forEachIndexed { index, popup -> LauncherPopup.setCovered(popup, index < popups.lastIndex) }
+        val dim = findViewById<View>(R.id.popup_dim)
+        val pages = findViewById<View>(R.id.content_column)
+        dim.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            bottomMargin = if (softKeyBar.isVisible) pages.height - softKeyBar.top else 0
+        }
+        dim.isVisible = popups.isNotEmpty()
     }
 
     fun refreshSoftKeys() {

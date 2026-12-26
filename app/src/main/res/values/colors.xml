@@ -10,4 +10,5 @@
     <color name="favorite_star">#FFD54F</color>
     <!-- Measured from the stock launcher's soft-key bar. -->
     <color name="soft_key_bar">#5F696D</color>
+    <color name="popup_dim">#99000000</color>
 </resources>

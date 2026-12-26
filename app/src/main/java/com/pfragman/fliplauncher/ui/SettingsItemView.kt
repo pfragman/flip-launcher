@@ -3,6 +3,7 @@ package com.pfragman.fliplauncher.ui
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Rect
+import android.text.TextUtils
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.KeyEvent
@@ -192,6 +193,8 @@ class SettingsItemView @JvmOverloads constructor(
     override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
         applyLook()
+        titleView.scrollIfCut(gainFocus, TextUtils.TruncateAt.END)
+        valueView.scrollIfCut(gainFocus, TextUtils.TruncateAt.MIDDLE)
         showValue()
     }
 

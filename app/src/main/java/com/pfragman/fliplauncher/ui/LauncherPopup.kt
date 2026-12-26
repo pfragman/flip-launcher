@@ -3,14 +3,19 @@ package com.pfragman.fliplauncher.ui
 import android.app.Dialog
 import android.content.Context
 import android.content.ContextWrapper
+import android.graphics.LightingColorFilter
+import android.graphics.Paint
 import android.view.KeyEvent
+import android.view.View
+import android.view.WindowManager
 import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
 
 /**
  * Common key handling for the launcher's popups: a remapped center key still selects, the left
- * soft key closes the popup (the bar says so), and the soft-key bar stays hidden underneath.
+ * soft key closes the popup (the bar says so), and the system's own bar stays hidden underneath.
+ * The launcher darkens what is behind the popup, because the system would darken our bar as well.
  * A popup may also put one action of its own on the right soft key.
  */
 object LauncherPopup {
@@ -22,6 +27,7 @@ object LauncherPopup {
     fun attach(dialog: Dialog, onBack: ((KeyEvent) -> Boolean)? = null, right: RightKey? = null) {
         val map = SettingsRepository(dialog.context).getSoftKeyMap()
         SystemBars.hideSoftKeyBar(dialog.window)
+        dialog.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         dialog.setOnKeyListener { _, keyCode, event -> handleKey(dialog, map, keyCode, event, onBack, right) }
         showLabelsWhileOpen(dialog, right?.label)
     }
@@ -61,14 +67,24 @@ object LauncherPopup {
         val activity = launcherOf(dialog.context) ?: return
         val labels = SoftKeys(left = activity.getString(R.string.soft_key_close), right = rightLabel)
         // Also cleared by the activity when it gets window focus back, i.e. when every popup is gone.
-        dialog.setOnShowListener {
-            activity.setSoftKeyOverride(dialog, labels)
-            dialog.window?.decorView?.addOnAttachStateChangeListener(object : android.view.View.OnAttachStateChangeListener {
-                override fun onViewAttachedToWindow(v: android.view.View) = Unit
-                override fun onViewDetachedFromWindow(v: android.view.View) = activity.setSoftKeyOverride(dialog, null)
-            })
+        dialog.window?.decorView?.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = activity.setSoftKeyOverride(dialog, labels)
+            override fun onViewDetachedFromWindow(v: View) = activity.setSoftKeyOverride(dialog, null)
+        })
+    }
+
+    /** Darkens a popup while another one is open on top of it, as much as the page behind them. */
+    fun setCovered(dialog: Dialog, covered: Boolean) {
+        val decor = dialog.window?.decorView ?: return
+        if (covered) {
+            decor.setLayerType(View.LAYER_TYPE_HARDWARE, Paint().apply { colorFilter = LightingColorFilter(COVERED_TINT, 0) })
+        } else {
+            decor.setLayerType(View.LAYER_TYPE_NONE, null)
         }
     }
+
+    /** What the 60% black of popup_dim leaves of each color. */
+    private const val COVERED_TINT = 0x666666
 
     /** A dialog wraps its context in a theme wrapper, so the activity sits one or more levels down. */
     private fun launcherOf(context: Context): MainActivity? {

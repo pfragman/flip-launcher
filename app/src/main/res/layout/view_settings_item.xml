@@ -25,19 +25,26 @@
         android:id="@+id/settings_item_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:ellipsize="end"
         android:singleLine="true"
         android:textSize="15sp" />
 
-    <TextView
-        android:id="@+id/settings_item_value"
+    <!-- The value itself is not end-aligned: a scrolling text would then start at its end. -->
+    <FrameLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
-        android:layout_weight="1"
-        android:ellipsize="middle"
-        android:gravity="end"
-        android:singleLine="true"
-        android:textSize="15sp" />
+        android:layout_weight="1">
+
+        <TextView
+            android:id="@+id/settings_item_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:ellipsize="middle"
+            android:singleLine="true"
+            android:textSize="15sp" />
+    </FrameLayout>
 
     <ProgressBar
         android:id="@+id/settings_item_slider"

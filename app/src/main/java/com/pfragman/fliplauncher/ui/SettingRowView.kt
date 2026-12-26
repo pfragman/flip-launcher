@@ -1,6 +1,8 @@
 package com.pfragman.fliplauncher.ui
 
 import android.content.Context
+import android.graphics.Rect
+import android.text.TextUtils
 import android.util.AttributeSet
 import android.view.KeyEvent
 import android.view.View
@@ -50,6 +52,11 @@ class SettingRowView @JvmOverloads constructor(
             return true
         }
         return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+        valueView.scrollIfCut(gainFocus, TextUtils.TruncateAt.MIDDLE)
     }
 
     fun setTitle(text: CharSequence) {

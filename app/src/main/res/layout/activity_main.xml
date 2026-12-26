@@ -38,4 +38,13 @@
             android:visibility="gone" />
     </LinearLayout>
 
+    <!-- Darkens the page behind an open popup, but not the soft-key bar, whose labels belong to the popup. -->
+    <View
+        android:id="@+id/popup_dim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/popup_dim"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
 </FrameLayout>
