@@ -7,7 +7,10 @@ import com.pfragman.fliplauncher.R
 object SetupJokes {
     /** This many wrong presses are enough: setup goes on by itself. */
     const val NICE = 69
-    const val WAIT_MS = 30_000L
+    const val WAIT_MS = 60_000L
+
+    /** How long the answer to number [NICE] stays before setup goes on. */
+    const val NICE_MS = 3_000L
     private const val FIRST_DOTS = 5
 
     /** The answer to the wrong press number [count]. */

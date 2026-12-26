@@ -36,6 +36,11 @@ class SetupStore(context: Context) {
     /** Counts one more and gives the new number. */
     fun addWrongPress(): Int = (wrongPresses() + 1).also { prefs.edit().putInt(WRONG_PRESSES, it).apply() }
 
+    /** Kept here, so closing the phone does not end the wait; null while nobody has to wait. */
+    fun waitUntilMs(): Long? = prefs.getLong(WAIT_UNTIL, 0L).takeIf { it != 0L }
+
+    fun setWaitUntil(timeMs: Long?) = prefs.edit().apply { if (timeMs == null) remove(WAIT_UNTIL) else putLong(WAIT_UNTIL, timeMs) }.apply()
+
     private fun isFreshInstall(): Boolean = runCatching {
         val info = appContext.packageManager.getPackageInfo(appContext.packageName, 0)
         info.firstInstallTime == info.lastUpdateTime
@@ -45,6 +50,7 @@ class SetupStore(context: Context) {
         const val PREFS_NAME = "setup_wizard"
         const val STAGE = "stage"
         const val SEEN = "seen_"
+        const val WAIT_UNTIL = "wait_until"
         const val WRONG_PRESSES = "wrong_presses"
         const val FINISHED = "finished"
     }

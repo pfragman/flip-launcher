@@ -53,9 +53,9 @@ import com.pfragman.fliplauncher.ui.AppListWarmUp
 import com.pfragman.fliplauncher.ui.FavoritesFragment
 import com.pfragman.fliplauncher.ui.LauncherPopup
 import com.pfragman.fliplauncher.ui.MainPageFragment
-import com.pfragman.fliplauncher.ui.ModifierKey
 import com.pfragman.fliplauncher.ui.ModifierKeyBar
 import com.pfragman.fliplauncher.ui.ModifierKeyCodes
+import com.pfragman.fliplauncher.ui.ModifierKeyMap
 import com.pfragman.fliplauncher.ui.ModifierKeyPage
 import com.pfragman.fliplauncher.ui.ModifierKeys
 import com.pfragman.fliplauncher.ui.PageNavigationHandler
@@ -110,6 +110,9 @@ class MainActivity : AppCompatActivity() {
 
     /** True once the user did what the tip on this page says. */
     private var tourTried = false
+
+    /** True after a key that setup does not let through. */
+    private var tourBlocked = false
 
     /** When the screen last lost the front; far in the past once something else covered it. */
     private var pausedAtMs = NOT_PAUSED
@@ -206,6 +209,9 @@ class MainActivity : AppCompatActivity() {
             return true
         }
         val map = settingsRepository.getModifierKeyMap()
+        if (isKeptBySetup(event, map)) {
+            return true
+        }
         if (ModifierKeyCodes.isRemappedCenter(event.keyCode, map)) {
             val center = KeyEvent(event.downTime, event.eventTime, event.action, KeyEvent.KEYCODE_DPAD_CENTER, event.repeatCount)
             return handleMappedKey(center) || super.dispatchKeyEvent(center)
@@ -214,7 +220,6 @@ class MainActivity : AppCompatActivity() {
             return true
         }
         val modifierKey = ModifierKeyCodes.modifierKeyFor(event.keyCode, map)
-        noteTourKey(event, modifierKey)
         if (modifierKey == null || currentPage == LauncherPageId.MAIN) {
             return super.dispatchKeyEvent(event)
         }
@@ -225,26 +230,43 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
-    /** While looking around, the tip changes once the user pressed what it says. */
-    private fun noteTourKey(event: KeyEvent, modifierKey: ModifierKey?) {
-        if (event.action != KeyEvent.ACTION_DOWN || setupStage != SetupStage.LOOK_AROUND || tourTried) {
-            return
+    /** True on a real page while setup only shows it. */
+    private fun isLookingAround(): Boolean =
+        setupStage == SetupStage.LOOK_AROUND && currentPage != LauncherPageId.SETUP && currentPage != LauncherPageId.MAIN
+
+    /** True when setup keeps this key from the page; the tip then says so, until a key that works. */
+    private fun isKeptBySetup(event: KeyEvent, map: ModifierKeyMap): Boolean {
+        if (!isLookingAround()) {
+            return false
         }
-        // A modifier key without a label does nothing, so pressing it is no try.
-        val labels = (currentPageFragment() as? ModifierKeyPage)?.modifierKeys()
-        val working = modifierKey?.takeIf { (if (it == ModifierKey.LEFT) labels?.left else labels?.right) != null }
-        if (TourTips.isTry(currentPage, event.keyCode, working)) {
-            tourTried = true
+        val keyCode = if (ModifierKeyCodes.isRemappedCenter(event.keyCode, map)) KeyEvent.KEYCODE_DPAD_CENTER else event.keyCode
+        val isAction = ModifierKeyCodes.modifierKeyFor(event.keyCode, map) != null
+        val allowed = TourTips.allows(currentPage, keyCode, isAction, picksFavorite = favoritePickSlot != null)
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            tourBlocked = !allowed
+            tourTried = tourTried || allowed && TourTips.isTry(currentPage, keyCode)
             refreshTourTip()
         }
+        return !allowed
+    }
+
+    /** Every way a page opens another app ends here, so while looking around nothing opens. */
+    @Suppress("DEPRECATION")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        if (isLookingAround() && intent.component?.packageName != packageName) {
+            tourBlocked = true
+            refreshTourTip()
+            return
+        }
+        super.startActivityForResult(intent, requestCode, options)
     }
 
     /** One line above the modifier keys on the pages opened from setup. */
     private fun refreshTourTip() {
         val tipView = findViewById<TextView>(R.id.tour_tip)
-        val tip = if (setupStage == SetupStage.LOOK_AROUND) {
+        val tip = if (isLookingAround()) {
             val tried = if (currentPage == LauncherPageId.FAVORITES) hasFavorite() else tourTried
-            TourTips.tip(currentPage, tried, picksFavorite = favoritePickSlot != null)
+            if (tourBlocked) R.string.tour_not_now else TourTips.tip(currentPage, tried, picksFavorite = favoritePickSlot != null)
         } else {
             null
         }
@@ -647,6 +669,7 @@ class MainActivity : AppCompatActivity() {
         favoritePickSlot = null
         keyPickSlot = null
         tourTried = false
+        tourBlocked = false
         transaction.commitNow()
         currentPage = page
         updateWallpaperVisibility(page)

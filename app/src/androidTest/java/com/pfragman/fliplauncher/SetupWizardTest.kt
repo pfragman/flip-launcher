@@ -101,6 +101,8 @@ class SetupWizardTest {
         shows(R.id.tour_tip, R.string.tour_apps)
         press(KeyEvent.KEYCODE_6)
         shows(R.id.tour_tip, R.string.tour_apps_done)
+        press(KeyEvent.KEYCODE_DPAD_CENTER) // opens no app
+        shows(R.id.tour_tip, R.string.tour_not_now)
         pressBack()
         shows(R.id.setup_map_hint, R.string.setup_look_more)
 
@@ -113,6 +115,8 @@ class SetupWizardTest {
             assertTrue(FavoritesRepository(context).getSlots().any { it != null })
         }
         shows(R.id.tour_tip, R.string.tour_favorites_done)
+        press(KeyEvent.KEYCODE_1) // nor does its number
+        shows(R.id.tour_tip, R.string.tour_not_now)
         pressBack()
 
         press(KeyEvent.KEYCODE_DPAD_LEFT)
@@ -121,15 +125,9 @@ class SetupWizardTest {
 
         press(KeyEvent.KEYCODE_DPAD_UP)
         shows(R.id.tour_tip, R.string.tour_settings)
-        press(KeyEvent.KEYCODE_F2) // no Info on the menu, so this is no try
-        shows(R.id.tour_tip, R.string.tour_settings)
-        press(KeyEvent.KEYCODE_DPAD_UP) // wraps to Setup, whose lines all have Info
         press(KeyEvent.KEYCODE_DPAD_CENTER)
-        press(KeyEvent.KEYCODE_F2)
-        shows(R.id.tour_tip, R.string.tour_settings_done)
-        pressBack() // the explanation
-        pressBack() // the section
-        pressBack()
+        shows(R.id.tour_tip, R.string.tour_not_now)
+        pressBack() // still the menu, so this is the map again
     }
 
     @Test
@@ -163,8 +161,10 @@ class SetupWizardTest {
         repeat(68) { press(KeyEvent.KEYCODE_DPAD_UP) }
         shows(R.id.setup_note, R.string.setup_wrong_dots)
         press(KeyEvent.KEYCODE_DPAD_UP)
-        shows(R.id.setup_message, R.string.setup_left)
         shows(R.id.setup_note, R.string.setup_wrong_nice)
+        shows(R.id.setup_message, R.string.setup_welcome)
+        LauncherUiTestHelper.waitForCheck(timeoutMs = 5_000L) { assertEquals(text(R.string.setup_left), shown(R.id.setup_message)) }
+        assertEquals("", shown(R.id.setup_note))
         press(KeyEvent.KEYCODE_DPAD_CENTER)
         shows(R.id.setup_note, R.string.setup_center_again)
         press(KeyEvent.KEYCODE_DPAD_CENTER) // the way on for a phone without a free key
@@ -180,9 +180,15 @@ class SetupWizardTest {
         press(KeyEvent.KEYCODE_DPAD_CENTER)
         LauncherUiTestHelper.waitForCheck { assertTrue(shown(R.id.setup_counter).endsWith("seconds left")) }
         assertEquals("" to "", labels())
+        assertTrue(shown(R.id.setup_note).let { it.isNotEmpty() && "127.0.0.1" !in it })
+
+        setup.setWaitUntil(System.currentTimeMillis() + 5_000L) // not the whole minute in a test
+        activityRule.scenario.recreate() // as when the phone is closed and opened
+        LauncherUiTestHelper.waitForCheck { assertTrue(shown(R.id.setup_counter).endsWith("seconds left")) }
         listOf(KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_F2, KeyEvent.KEYCODE_DPAD_CENTER).forEach(::press)
-        shows(R.id.setup_message, R.string.setup_right)
-        LauncherUiTestHelper.waitForCheck(timeoutMs = 33_000L) { assertEquals(text(R.string.setup_look), shown(R.id.setup_map_hint)) }
+        assertEquals(SetupStage.RIGHT_KEY, setup.stage())
+        LauncherUiTestHelper.waitForCheck(timeoutMs = 7_000L) { assertEquals(text(R.string.setup_look), shown(R.id.setup_map_hint)) }
+        assertNull(setup.waitUntilMs())
     }
 
     private fun press(keyCode: Int) {

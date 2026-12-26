@@ -2,7 +2,6 @@ package com.pfragman.fliplauncher.ui
 
 import android.app.Activity
 import android.content.Intent
-import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
@@ -28,6 +27,7 @@ import com.pfragman.fliplauncher.keys.PhoneKeys
 import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.notifications.NotificationAccess
 import com.pfragman.fliplauncher.setup.KeyChoice
+import com.pfragman.fliplauncher.setup.OwnAddress
 import com.pfragman.fliplauncher.setup.SetupJokes
 import com.pfragman.fliplauncher.setup.SetupKeys
 import com.pfragman.fliplauncher.setup.SetupStage
@@ -60,6 +60,10 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
     /** Until then the right key's screen takes no key; null while nobody has to wait. */
     private var waitUntilMs: Long? = null
     private val waitTick = Runnable { showWait() }
+
+    /** True while the answer to the last wrong press stays for a moment before setup goes on. */
+    private var goingOn = false
+    private val goOnTick = Runnable { goTo(SetupStage.LEFT_KEY) }
     private var listening = false
     private var note: String? = null
     private var homeAskedAtMs = 0L
@@ -95,6 +99,8 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
             SystemScreens.open(context, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
         stage = setup.stage() ?: SetupStage.WELCOME
+        waitUntilMs = setup.waitUntilMs()?.coerceAtMost(System.currentTimeMillis() + SetupJokes.WAIT_MS)
+        if (waitUntilMs != null) note = waitText()
     }
 
     override fun onResume() {
@@ -105,10 +111,12 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         root.post { if (view != null) focusStage() }
         listen()
         showWait()
+        if (goingOn) root.postDelayed(goOnTick, SetupJokes.NICE_MS)
     }
 
     override fun onPause() {
         root.removeCallbacks(waitTick)
+        root.removeCallbacks(goOnTick)
         stopListening()
         super.onPause()
     }
@@ -119,6 +127,7 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         stopListening()
         stage = next
         skippedLeft = false
+        goingOn = false
         launcher()?.setSetupStage(next)
         render(note)
         focusStage()
@@ -158,7 +167,7 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
     }
 
     private fun onAnswer(keyCode: Int?) {
-        if (waitUntilMs != null) {
+        if (waitUntilMs != null || goingOn) {
             listen() // Every key ends here until the time is up.
             return
         }
@@ -193,7 +202,9 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
     private fun onWrongPress() {
         val count = setup.addWrongPress()
         val answer = SetupJokes.answer(count)
-        if (count >= SetupJokes.NICE) goTo(SetupStage.LEFT_KEY, getString(answer)) else askAgain(answer)
+        goingOn = count >= SetupJokes.NICE
+        askAgain(answer)
+        if (goingOn) root.postDelayed(goOnTick, SetupJokes.NICE_MS)
     }
 
     /**
@@ -202,8 +213,8 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
      */
     private fun onCenterInstead() {
         if (stage == SetupStage.RIGHT_KEY) {
-            waitUntilMs = SystemClock.elapsedRealtime() + SetupJokes.WAIT_MS
-            showNote(getString(R.string.setup_wait, wifiAddress()))
+            waitUntilMs = (System.currentTimeMillis() + SetupJokes.WAIT_MS).also(setup::setWaitUntil)
+            render(waitText())
             launcher()?.refreshModifierKeys()
             listen()
             showWait()
@@ -217,9 +228,10 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
 
     /** Counts down, and goes on when the time is up. */
     private fun showWait() {
-        val left = (waitUntilMs ?: return) - SystemClock.elapsedRealtime()
+        val left = (waitUntilMs ?: return) - System.currentTimeMillis()
         if (left <= 0) {
             waitUntilMs = null
+            setup.setWaitUntil(null)
             goOn()
             return
         }
@@ -227,12 +239,8 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         root.postDelayed(waitTick, (left - 1) % MS_PER_SECOND + 1)
     }
 
-    /** Only ever shown on this screen. The launcher has no internet permission, so it can't send it anywhere. */
-    private fun wifiAddress(): String {
-        @Suppress("DEPRECATION") // The newer way needs one more permission.
-        val address = requireContext().applicationContext.getSystemService(WifiManager::class.java)?.connectionInfo?.ipAddress ?: 0
-        return if (address == 0) NO_ADDRESS else (0..3).joinToString(".") { (address shr (it * 8) and 0xFF).toString() }
-    }
+    private fun waitText(): String =
+        OwnAddress.find(requireContext())?.let { getString(R.string.setup_wait, it) } ?: getString(R.string.setup_wait_no_address)
 
     private fun askAgain(@StringRes note: Int) {
         showNote(getString(note))
@@ -244,7 +252,7 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         if (view == null) {
             return
         }
-        if (waitUntilMs != null) {
+        if (waitUntilMs != null || goingOn) {
             listen()
             return
         }
@@ -371,6 +379,7 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         } else {
             resources.getText(message)
         }
+        scrollView.isVisible = waitUntilMs == null // Its question can wait, too.
         scrollView.scrollTo(0, 0)
         if (stage == SetupStage.ALLOW) {
             homeRow.setValue(doneOrToDo(HomeApp.isDefault(requireContext())))
@@ -445,7 +454,7 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         val wrong = setup.wrongPresses()
         val wait = waitUntilMs
         val text = when {
-            wait != null -> getString(R.string.setup_wait_left, (wait - SystemClock.elapsedRealtime() + MS_PER_SECOND - 1) / MS_PER_SECOND)
+            wait != null -> getString(R.string.setup_wait_left, (wait - System.currentTimeMillis() + MS_PER_SECOND - 1) / MS_PER_SECOND)
             stage == SetupStage.WELCOME && wrong > 0 -> getString(R.string.setup_wrong_count, wrong)
             isTextCut() -> getString(if (scrollView.canScrollVertically(1)) R.string.setup_more_down else R.string.setup_more_up)
             else -> null
@@ -496,7 +505,6 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         const val STEPS = 5
         const val UNSEEN_MS = 700L
         const val MS_PER_SECOND = 1000L
-        const val NO_ADDRESS = "127.0.0.1"
 
         val TILES = listOf(
             R.id.setup_tile_up to KeyEvent.KEYCODE_DPAD_UP,

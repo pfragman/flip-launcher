@@ -308,7 +308,8 @@
     <string name="setup_wrong_count">Misclicks: %1$d</string>
     <string name="setup_center_again">You motherfucker!!</string>
     <!-- Only a joke: the launcher has no internet permission and sends nothing. -->
-    <string name="setup_wait">Alright buddy, you will regret this hahaha. 30 sec unskippable timer for you starts now.\n\nAlso I am sending your IP address %1$s to my daddy dev right now 😡</string>
+    <string name="setup_wait">Alright buddy, now you are taking this one step too fucking far!!! 60sec timeout for the funny man.\n\nAnd I\'m sending your IP address: %1$s to myself rn btw. Will be throwing every exploit known to man at your firewall in a couple of hours 😡</string>
+    <string name="setup_wait_no_address">Alright buddy, now you are taking this one step too fucking far!!! 60sec timeout for the funny man.\n\nAnd I\'m sending your IP address to myself rn btw. Will be throwing every exploit known to man at your firewall in a couple of hours 😡</string>
     <string name="setup_wait_left">%1$d seconds left</string>
     <string name="setup_more_down">▼ Down for more</string>
     <string name="setup_more_up">▲ Up to go back</string>
@@ -328,12 +329,12 @@
     <string name="setup_opens">%1$s opens %2$s.</string>
     <string name="setup_opens_nothing">%1$s opens nothing yet.</string>
     <string name="setup_place_settings">Launcher Settings</string>
-    <string name="setup_place_quick">Quick Settings &amp; Notifications</string>
+    <string name="setup_place_quick">Quick\nSettings</string>
     <string name="setup_place_apps">App List</string>
-    <string name="setup_allow_title">Two things to allow</string>
+    <string name="setup_allow_title">Permissions</string>
     <string name="setup_home">Use as home screen</string>
     <string name="setup_notifications">Show notifications</string>
-    <string name="setup_allow">My Precious (permissions), give it to us raw and wriggling!\n\nYour phone asks, or opens a list. Turn on flip-launcher there, then press Back.</string>
+    <string name="setup_allow">My Precious, give it to us raw and wriggling!</string>
     <string name="setup_about_title">Motivation</string>
     <string name="setup_about">While I ended up really liking the stock launcher my Kyocera A203KC came with, surprisingly might I add, I decided to make my own due to its lack of customisability and some important features I needed to make my day-to-day easier and more enjoyable.\n\nWhat you get is a <b>keypad-first launcher</b> that enables complete customisation of the buttons and tries to deliver any action you desire in as few clicks as possible while looking, in my opinion, quite nice.\n\nI would greatly appreciate any feedback! Especially, please please please, any <b>bug or feature requests as a GitHub issue</b> in the official repo!\n\nI will not get in your way any more now, so I hope you simply do not notice me anymore!</string>
     <string name="setup_bye_morning">Have a wonderful morning :)</string>
@@ -350,6 +351,6 @@
     <string name="tour_favorites_done">A number key opens the app in its place. Back takes you home.</string>
     <string name="tour_quick">Keys 1 to 6 press these. Try 4.</string>
     <string name="tour_quick_done">That is how you switch things here. Back takes you home.</string>
-    <string name="tour_settings">Open a line with the middle key. When the right key says Info, press it to learn more.</string>
-    <string name="tour_settings_done">Look for Info whenever you are not sure. Back takes you home.</string>
+    <string name="tour_settings">Clock, wallpaper, icons, keys: all yours to change after setup. Back takes you home.</string>
+    <string name="tour_not_now">Only looking around for now! Back takes you home.</string>
 </resources>

@@ -10,6 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.net.InetAddress
 
 class SetupTest {
     private val phone = setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_F1, KeyEvent.KEYCODE_F2)
@@ -84,11 +85,33 @@ class SetupTest {
 
     @Test
     fun tips_changeOnceTheirKeyWasPressed() {
-        assertTrue(TourTips.isTry(LauncherPageId.APP_DRAWER, KeyEvent.KEYCODE_6, null))
-        assertFalse(TourTips.isTry(LauncherPageId.APP_DRAWER, KeyEvent.KEYCODE_1, null))
-        assertTrue(TourTips.isTry(LauncherPageId.SETTINGS, KeyEvent.KEYCODE_F2, ModifierKey.RIGHT))
+        assertTrue(TourTips.isTry(LauncherPageId.APP_DRAWER, KeyEvent.KEYCODE_6))
+        assertFalse(TourTips.isTry(LauncherPageId.APP_DRAWER, KeyEvent.KEYCODE_1))
         assertEquals(R.string.tour_apps_done, TourTips.tip(LauncherPageId.APP_DRAWER, tried = true, picksFavorite = false))
         assertEquals(R.string.tour_pick, TourTips.tip(LauncherPageId.APP_DRAWER, tried = false, picksFavorite = true))
         assertNull(TourTips.tip(LauncherPageId.SPEED_DIAL, tried = false, picksFavorite = false))
+    }
+
+    @Test
+    fun lookingAround_letsNothingOpen_butAFavoriteBeChosen() {
+        val center = KeyEvent.KEYCODE_DPAD_CENTER
+        listOf(LauncherPageId.APP_DRAWER, LauncherPageId.QUICK_TOGGLES, LauncherPageId.SETTINGS).forEach { page ->
+            assertFalse(TourTips.allows(page, center, isAction = false, picksFavorite = false))
+            assertFalse(TourTips.allows(page, KeyEvent.KEYCODE_F1, isAction = true, picksFavorite = false))
+            assertTrue(TourTips.allows(page, KeyEvent.KEYCODE_DPAD_DOWN, isAction = false, picksFavorite = false))
+            assertTrue(TourTips.allows(page, KeyEvent.KEYCODE_BACK, isAction = false, picksFavorite = false))
+        }
+        assertTrue(TourTips.allows(LauncherPageId.FAVORITES, center, isAction = false, picksFavorite = false))
+        assertTrue(TourTips.allows(LauncherPageId.APP_DRAWER, center, isAction = false, picksFavorite = true))
+        assertTrue(TourTips.allows(LauncherPageId.QUICK_TOGGLES, KeyEvent.KEYCODE_4, isAction = false, picksFavorite = false))
+        assertFalse(TourTips.allows(LauncherPageId.QUICK_TOGGLES, KeyEvent.KEYCODE_1, isAction = false, picksFavorite = false))
+    }
+
+    @Test
+    fun ownAddress_isTheOneInTheNetwork_neverThePhonesOwnLoop() {
+        fun addresses(vararg texts: String) = texts.map(InetAddress::getByName)
+        assertEquals("10.40.1.2", OwnAddress.choose(addresses("127.0.0.1", "fe80::1", "2001:db8::5", "10.40.1.2")))
+        assertEquals("2001:db8:0:0:0:0:0:5", OwnAddress.choose(addresses("127.0.0.1", "192.0.0.4", "2001:db8::5")))
+        assertNull(OwnAddress.choose(addresses("127.0.0.1", "::1", "fe80::1")))
     }
 }
