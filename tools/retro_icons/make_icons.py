@@ -104,20 +104,34 @@ def chat(c, main, light, dark):
 
 
 def phone(c):
-    def body(l):
-        l.poly([(7, 14), (24, 14), (28, 27), (3, 27)], "S")
-        l.hl(8, 23, 14, "W"), l.line(7, 15, 4, 26, "W")
-        l.hl(4, 27, 27, "G"), l.line(25, 15, 27, 26, "G")
-        for row in range(3):
-            for key in range(3):
-                x, y = 10 + key * 4, 17 + row * 3
-                l.rect(x, y, x + 2, y + 1, "W"), l.hl(x, x + 2, y + 2, "G")
-    c.part(body)
+    """A candy-bar mobile from around 2000 with a game of Snake on: widest in the middle, narrower at both ends."""
+    blue, shade, light = (40, 62, 120), (22, 34, 78), (92, 120, 184)
+    # Half the width of each row, from the top; both halves mirror each other.
+    body_rows = [4, 6, 7, 7, 7, 8, 8, 8, 8] + [9] * 10 + [8, 8, 8, 8, 7, 7, 7, 6, 6, 5, 4]
+    frame_rows = [5, 6, 7, 7, 8, 8, 8, 8, 8, 7, 6, 5]
 
-    def handset(l):
-        l.rect(5, 5, 26, 8, "m"), l.rect(2, 6, 7, 11, "m"), l.rect(24, 6, 29, 11, "m")
-        l.hl(5, 26, 5, "R"), l.vl(2, 6, 10, "R"), l.hl(3, 6, 11, "r"), l.hl(25, 28, 11, "r"), l.hl(8, 23, 8, "r")
-    c.part(handset)
+    def body(l):
+        last = len(body_rows) - 1
+        for i, half in enumerate(body_rows):
+            y, x0, x1 = i + 1, 16 - half, 15 + half
+            l.hl(x0, x1, y, blue), l.px(x0, y, light), l.px(x1, y, shade)
+            if i > 0 and body_rows[i - 1] < half:
+                l.hl(x0, 15 - body_rows[i - 1], y, light)
+            if i < last and body_rows[i + 1] < half:
+                l.hl(16 + body_rows[i + 1], x1, y, shade)
+        l.hl(12, 19, 1, light), l.hl(12, 19, 30, shade), l.hl(14, 17, 2, "K")
+
+        for i, half in enumerate(frame_rows):
+            l.hl(16 - half, 15 + half, 4 + i, "S"), l.px(16 - half, 4 + i, "W"), l.px(15 + half, 4 + i, "G")
+        l.hl(11, 20, 4, "W"), l.hl(11, 20, 15, "G")
+        l.rect(10, 6, 21, 12, "g"), l.rect(11, 7, 20, 11, "l")
+        l.hl(12, 15, 10, "E"), l.vl(15, 8, 10, "E"), l.hl(15, 17, 8, "E"), l.px(19, 8, "E")
+
+        l.hl(13, 18, 16, "W"), l.hl(13, 18, 17, "S"), l.hl(14, 17, 17, "b")
+        l.hl(10, 11, 17, "S"), l.hl(20, 21, 17, "S"), l.hl(9, 10, 18, "S"), l.hl(21, 22, 18, "S")
+        for y, half in ((20, 7), (22, 7), (24, 6), (26, 5)):
+            l.hl(16 - half, 12, y, "w"), l.hl(14, 17, y, "w"), l.hl(19, 15 + half, y, "w")
+    c.part(body)
 
 
 def contacts(c):
