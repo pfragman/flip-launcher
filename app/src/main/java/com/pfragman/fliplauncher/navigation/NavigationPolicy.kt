@@ -8,7 +8,10 @@ enum class LauncherPageId {
     FAVORITES,
     QUICK_TOGGLES,
     APP_DRAWER,
-    SPEED_DIAL
+    SPEED_DIAL,
+
+    /** The first-start setup; it stands in for home until it is finished. */
+    SETUP
 }
 
 object NavigationPolicy {
@@ -36,7 +39,7 @@ object NavigationPolicy {
             LauncherPageId.QUICK_TOGGLES -> if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) LauncherPageId.MAIN else null
             LauncherPageId.APP_DRAWER -> if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) LauncherPageId.MAIN else null
             LauncherPageId.SPEED_DIAL -> null
-            LauncherPageId.MAIN -> null
+            LauncherPageId.MAIN, LauncherPageId.SETUP -> null
         }
     }
 }

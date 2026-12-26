@@ -29,6 +29,11 @@ class KeyLearner {
         waiting.onKey(null)
     }
 
+    /** Asks for no key any more, but still watches the last one: the phone may answer it a moment later. */
+    fun stopWaiting() {
+        request = null
+    }
+
     /** True when the event belongs to learning and nothing else may see it. */
     fun onKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_UP && event.keyCode == swallowUpKeyCode) {

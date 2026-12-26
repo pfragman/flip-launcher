@@ -5,25 +5,28 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
-import android.os.SystemClock
-import android.view.KeyEvent
-import android.view.WindowManager
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.SystemClock
 import android.view.FocusFinder
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.activity.addCallback
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
-import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.RecyclerView
+import com.pfragman.fliplauncher.data.FavoritesRepository
+import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.keys.KeyAction
 import com.pfragman.fliplauncher.keys.KeyActionRunner
 import com.pfragman.fliplauncher.keys.KeyLearner
@@ -36,6 +39,9 @@ import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.navigation.NavigationPolicy
 import com.pfragman.fliplauncher.notifications.CallCommands
 import com.pfragman.fliplauncher.notifications.NotificationActionType
+import com.pfragman.fliplauncher.setup.SetupStage
+import com.pfragman.fliplauncher.setup.SetupStore
+import com.pfragman.fliplauncher.setup.TourTips
 import com.pfragman.fliplauncher.theme.LauncherTheme
 import com.pfragman.fliplauncher.ui.AlphabetRailAdapter
 import com.pfragman.fliplauncher.ui.AppDrawerAdapter
@@ -44,16 +50,17 @@ import com.pfragman.fliplauncher.ui.AppListWarmUp
 import com.pfragman.fliplauncher.ui.FavoritesFragment
 import com.pfragman.fliplauncher.ui.LauncherPopup
 import com.pfragman.fliplauncher.ui.MainPageFragment
-import com.pfragman.fliplauncher.ui.PageNavigationHandler
-import com.pfragman.fliplauncher.ui.QuickTogglesFragment
-import com.pfragman.fliplauncher.ui.SettingsFragment
-import com.pfragman.fliplauncher.ui.SpeedDialFragment
+import com.pfragman.fliplauncher.ui.ModifierKey
 import com.pfragman.fliplauncher.ui.ModifierKeyBar
 import com.pfragman.fliplauncher.ui.ModifierKeyCodes
 import com.pfragman.fliplauncher.ui.ModifierKeyPage
 import com.pfragman.fliplauncher.ui.ModifierKeys
+import com.pfragman.fliplauncher.ui.PageNavigationHandler
+import com.pfragman.fliplauncher.ui.QuickTogglesFragment
+import com.pfragman.fliplauncher.ui.SettingsFragment
+import com.pfragman.fliplauncher.ui.SetupFragment
+import com.pfragman.fliplauncher.ui.SpeedDialFragment
 import com.pfragman.fliplauncher.ui.SystemBars
-import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.wallpaper.WallpaperBackdrop
 import com.pfragman.fliplauncher.wallpaper.WallpaperController
 
@@ -93,6 +100,14 @@ class MainActivity : AppCompatActivity() {
 
     private var answeredWithKey = false
 
+    private val setupStore by lazy { SetupStore(this) }
+
+    /** Null once setup is finished. Until then its page stands in for home. */
+    private var setupStage: SetupStage? = null
+
+    /** True once the user did what the tip on this page says. */
+    private var tourTried = false
+
     /** When the screen last lost the front; far in the past once something else covered it. */
     private var pausedAtMs = NOT_PAUSED
 
@@ -105,6 +120,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         SystemBars.drawBehind(window)
         padPagesForSystemBars()
+        setupStage = setupStore.stage()
         setupWallpaper()
         setupModifierKeyBar()
         registerBackHandler()
@@ -186,6 +202,7 @@ class MainActivity : AppCompatActivity() {
             return true
         }
         val modifierKey = ModifierKeyCodes.modifierKeyFor(event.keyCode, map)
+        noteTourKey(event, modifierKey)
         if (modifierKey == null || currentPage == LauncherPageId.MAIN) {
             return super.dispatchKeyEvent(event)
         }
@@ -194,6 +211,54 @@ class MainActivity : AppCompatActivity() {
             refreshModifierKeys()
         }
         return true
+    }
+
+    /** While looking around, the tip changes once the user pressed what it says. */
+    private fun noteTourKey(event: KeyEvent, modifierKey: ModifierKey?) {
+        if (event.action != KeyEvent.ACTION_DOWN || setupStage != SetupStage.LOOK_AROUND || tourTried) {
+            return
+        }
+        // A modifier key without a label does nothing, so pressing it is no try.
+        val labels = (currentPageFragment() as? ModifierKeyPage)?.modifierKeys()
+        val working = modifierKey?.takeIf { (if (it == ModifierKey.LEFT) labels?.left else labels?.right) != null }
+        if (TourTips.isTry(currentPage, event.keyCode, working)) {
+            tourTried = true
+            refreshTourTip()
+        }
+    }
+
+    /** One line above the modifier keys on the pages opened from setup. */
+    private fun refreshTourTip() {
+        val tipView = findViewById<TextView>(R.id.tour_tip)
+        val tip = if (setupStage == SetupStage.LOOK_AROUND) {
+            val tried = if (currentPage == LauncherPageId.FAVORITES) hasFavorite() else tourTried
+            TourTips.tip(currentPage, tried, picksFavorite = favoritePickSlot != null)
+        } else {
+            null
+        }
+        tipView.isVisible = tip != null
+        if (tip != null) tipView.setText(tip)
+    }
+
+    private fun hasFavorite(): Boolean = FavoritesRepository(this).getSlots().any { it != null }
+
+    /** Setup went on to this screen; it opens there again after a restart. */
+    fun setSetupStage(stage: SetupStage) {
+        setupStage = stage
+        setupStore.goTo(stage)
+    }
+
+    /** Shows the whole setup again, from Settings. */
+    fun startSetup() {
+        setupStore.start()
+        setupStage = setupStore.stage()
+        showPage(LauncherPageId.MAIN, addToBackStack = false)
+    }
+
+    fun finishSetup() {
+        setupStore.finish()
+        setupStage = null
+        showPage(LauncherPageId.MAIN, addToBackStack = false)
     }
 
     /** On any page, the pick-up key answers an app's call that is ringing. The rest of that press does nothing else. */
@@ -271,6 +336,9 @@ class MainActivity : AppCompatActivity() {
     /** Also called before Settings opens another app itself, so that is not taken for the phone's doing. */
     fun cancelKeyCapture() = keyLearner.cancel()
 
+    /** The key asked for last is still watched, see [KeyLearner.stopWaiting]. */
+    fun stopWaitingForKey() = keyLearner.stopWaiting()
+
     /** A popup shows its own labels (e.g. Close) while it is open, and all but it and the bar goes dark. */
     fun setModifierKeyOverride(popup: Dialog, keys: ModifierKeys?) {
         if (keys == null) modifierKeyOverrides.remove(popup) else modifierKeyOverrides[popup] = keys
@@ -294,6 +362,7 @@ class MainActivity : AppCompatActivity() {
         if (!::modifierKeyBar.isInitialized) {
             return
         }
+        refreshTourTip()
         if (currentPage == LauncherPageId.MAIN) {
             modifierKeyBar.visibility = View.GONE
             return
@@ -539,7 +608,9 @@ class MainActivity : AppCompatActivity() {
      * Home stays added, hidden and paused, while another page is open, so going back to it does not
      * rebuild its views. Every other page is created for its visit and removed when the user leaves it.
      */
-    private fun showPage(page: LauncherPageId, addToBackStack: Boolean) {
+    private fun showPage(wanted: LauncherPageId, addToBackStack: Boolean) {
+        // Until setup is finished, everything that leads home leads back to it.
+        val page = if (wanted == LauncherPageId.MAIN && setupStage != null) LauncherPageId.SETUP else wanted
         val manager = supportFragmentManager
         val transaction = manager.beginTransaction().setReorderingAllowed(true)
         manager.fragments
@@ -563,6 +634,7 @@ class MainActivity : AppCompatActivity() {
         // Any page change other than the pick itself ends picking an app.
         favoritePickSlot = null
         keyPickSlot = null
+        tourTried = false
         transaction.commitNow()
         currentPage = page
         updateWallpaperVisibility(page)
@@ -584,6 +656,7 @@ class MainActivity : AppCompatActivity() {
                 LauncherPageId.QUICK_TOGGLES -> QuickTogglesFragment()
                 LauncherPageId.APP_DRAWER -> AppDrawerFragment()
                 LauncherPageId.SPEED_DIAL -> SpeedDialFragment()
+                LauncherPageId.SETUP -> SetupFragment()
             }
     }
 
@@ -595,6 +668,7 @@ class MainActivity : AppCompatActivity() {
             LauncherPageId.QUICK_TOGGLES -> "page_quick_toggles"
             LauncherPageId.APP_DRAWER -> "page_app_drawer"
             LauncherPageId.SPEED_DIAL -> "page_speed_dial"
+            LauncherPageId.SETUP -> "page_setup"
         }
 
     private fun fromName(name: String?): LauncherPageId {

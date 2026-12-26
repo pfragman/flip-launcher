@@ -37,17 +37,6 @@ class KeyMappingStore(context: Context) {
 
     fun setPhoneKey(keyCode: Int, phoneKey: Boolean) = prefs.edit().putBoolean(PHONE + keyCode, phoneKey).apply()
 
-    /** The button check goes on where it was if the phone drops the launcher halfway. */
-    fun isSeen(keyCode: Int): Boolean = prefs.contains(SEEN + keyCode)
-
-    fun setSeen(keyCode: Int) = prefs.edit().putBoolean(SEEN + keyCode, true).apply()
-
-    fun isCheckDone(): Boolean = prefs.getBoolean(CHECK_DONE, false)
-
-    fun setCheckDone() = prefs.edit().putBoolean(CHECK_DONE, true).apply()
-
-    fun restartCheck() = removeAll { it.startsWith(SEEN) }
-
     /** The one key of this phone that Android never hands to apps, so a press that never arrives was probably it. */
     fun keyKeptByAndroid(present: Set<Int>): Int? = KeyCatalog.listed(present, emptySet()).firstOrNull(KeyCatalog::isKeptByAndroid)
 
@@ -75,7 +64,5 @@ class KeyMappingStore(context: Context) {
         const val HOLD = "hold_"
         const val NAME = "name_"
         const val PHONE = "phone_"
-        const val SEEN = "seen_"
-        const val CHECK_DONE = "check_done"
     }
 }

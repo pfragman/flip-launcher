@@ -57,6 +57,10 @@
         <item name="themeIconKeys">@drawable/retro_keyboard</item>
         <item name="themeIconKeepAlive">@drawable/retro_heart</item>
         <item name="themeIconSetup">@drawable/retro_computer</item>
+        <item name="themeIconQuickSettings">@drawable/retro_network</item>
+        <item name="themeIconApps">@drawable/retro_folder</item>
+        <item name="themeIconFavorites">@drawable/retro_heart</item>
+        <item name="themeIconContacts">@drawable/retro_contacts</item>
         <item name="themeIconCalls">@drawable/retro_phone</item>
         <item name="themeIconPack">@drawable/retro_package</item>
         <item name="themeIconRemove">@drawable/retro_trash</item>

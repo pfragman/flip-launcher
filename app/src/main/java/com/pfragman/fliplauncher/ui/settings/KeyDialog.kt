@@ -142,7 +142,7 @@ class KeyDialog(
 
     private fun choosePage(slot: KeySlot) {
         val chooser = openChooser(context.getString(R.string.key_choose_page))
-        LauncherPageId.entries.filter { it != LauncherPageId.MAIN }.forEach { page ->
+        LauncherPageId.entries.filter { it != LauncherPageId.MAIN && it != LauncherPageId.SETUP }.forEach { page ->
             chooser.addRow(labels.page(page)) { save(slot, KeyAction.Page(page)) }
         }
         chooser.show()

@@ -199,7 +199,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
             MenuEntry(
                 view.findViewById(R.id.menu_setup), R.string.settings_section_setup, R.attr.themeIconSetup, R.layout.settings_setup,
                 summary = { SetupSettingsSection.summary(context) },
-                createSection = { SetupSettingsSection(it, settings) }
+                createSection = { SetupSettingsSection(it) }
             )
         )
     }

@@ -67,6 +67,7 @@ class KeyLabels(private val context: Context, private val store: KeyMappingStore
             LauncherPageId.QUICK_TOGGLES -> R.string.key_page_quick_settings
             LauncherPageId.APP_DRAWER -> R.string.key_page_app_list
             LauncherPageId.SPEED_DIAL -> R.string.key_page_call_favorites
+            LauncherPageId.SETUP -> R.string.settings_section_setup
         }
     )
 

@@ -30,6 +30,20 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
+        <!-- What to try on this page, only while setup shows the pages. -->
+        <TextView
+            android:id="@+id/tour_tip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/themeWindow"
+            android:paddingStart="10dp"
+            android:paddingTop="7dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="10dp"
+            android:textColor="?attr/themeWindowText"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
         <!-- Shown on every page except home, like the stock launcher's modifier key bar. -->
         <com.pfragman.fliplauncher.ui.ModifierKeyBar
             android:id="@+id/modifier_key_bar"

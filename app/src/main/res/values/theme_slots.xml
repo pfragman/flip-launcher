@@ -64,6 +64,11 @@
         <attr name="themeIconKeys" format="reference" />
         <attr name="themeIconKeepAlive" format="reference" />
         <attr name="themeIconSetup" format="reference" />
+        <!-- Pictures of the pages on the setup's map. -->
+        <attr name="themeIconQuickSettings" format="reference" />
+        <attr name="themeIconApps" format="reference" />
+        <attr name="themeIconFavorites" format="reference" />
+        <attr name="themeIconContacts" format="reference" />
         <attr name="themeIconCalls" format="reference" />
         <attr name="themeIconPack" format="reference" />
         <attr name="themeIconRemove" format="reference" />

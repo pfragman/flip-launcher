@@ -1,0 +1,44 @@
+package com.pfragman.fliplauncher.setup
+
+import android.content.Context
+
+/**
+ * Where the setup is, so it goes on from the same screen after the phone was closed or restarted.
+ * Kept out of backups (backup_rules.xml): another phone has other keys and needs its own setup.
+ */
+class SetupStore(context: Context) {
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    /** Null when setup is finished. It starts by itself on a fresh install only, never after an update. */
+    fun stage(): SetupStage? {
+        if (!prefs.contains(STAGE)) {
+            if (isFreshInstall()) start() else finish()
+        }
+        val name = prefs.getString(STAGE, null)
+        return SetupStage.entries.firstOrNull { it.name == name }
+    }
+
+    fun start() = prefs.edit().clear().putString(STAGE, SetupStage.WELCOME.name).apply()
+
+    fun goTo(stage: SetupStage) = prefs.edit().putString(STAGE, stage.name).apply()
+
+    fun finish() = prefs.edit().clear().putString(STAGE, FINISHED).apply()
+
+    /** The keys of the map whose place the user has looked at. */
+    fun seenKeys(): Set<Int> = prefs.all.keys.filter { it.startsWith(SEEN) }.mapNotNull { it.removePrefix(SEEN).toIntOrNull() }.toSet()
+
+    fun setSeen(keyCode: Int) = prefs.edit().putBoolean(SEEN + keyCode, true).apply()
+
+    private fun isFreshInstall(): Boolean = runCatching {
+        val info = appContext.packageManager.getPackageInfo(appContext.packageName, 0)
+        info.firstInstallTime == info.lastUpdateTime
+    }.getOrDefault(false)
+
+    private companion object {
+        const val PREFS_NAME = "setup_wizard"
+        const val STAGE = "stage"
+        const val SEEN = "seen_"
+        const val FINISHED = "finished"
+    }
+}

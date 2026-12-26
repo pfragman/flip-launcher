@@ -20,15 +20,15 @@
         app:settingTitle="@string/settings_setup_notifications_title" />
 
     <com.pfragman.fliplauncher.ui.SettingsItemView
-        android:id="@+id/setting_setup_buttons"
-        style="@style/SettingsItem"
-        app:settingInfo="@string/settings_info_setup_buttons"
-        app:settingTitle="@string/settings_setup_buttons_title" />
-
-    <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_setup_dnd"
         style="@style/SettingsItem"
         app:settingInfo="@string/settings_info_setup_dnd"
         app:settingTitle="@string/settings_setup_dnd_title" />
+
+    <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_setup_tour"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_setup_tour"
+        app:settingTitle="@string/settings_setup_tour_title" />
 
 </LinearLayout>

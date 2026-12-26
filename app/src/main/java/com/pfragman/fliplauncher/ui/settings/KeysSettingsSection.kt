@@ -34,7 +34,6 @@ class KeysSettingsSection(
     private val labels = KeyLabels(context, store, settings::getModifierKeyMap)
     private val present = PhoneKeys.present()
     private val pressRow: SettingsItemView = root.findViewById(R.id.setting_key_find)
-    private val checkRow: SettingsItemView = root.findViewById(R.id.setting_key_check)
     private val keysHeading: View = root.findViewById(R.id.keys_heading_home)
     private val leftRow: SettingsItemView = root.findViewById(R.id.setting_key_left)
     private val rightRow: SettingsItemView = root.findViewById(R.id.setting_key_right)
@@ -46,9 +45,6 @@ class KeysSettingsSection(
 
     init {
         pressRow.setOnClickListener { findKey(pressRow, expected = null) }
-        checkRow.setOnClickListener {
-            (context as? MainActivity)?.let { ButtonCheck(it, settings, store, ::render).start() }
-        }
         leftRow.setOnClickListener { capture(leftRow) { map, code -> ModifierKeyRoles.withModifierKey(map, ModifierKey.LEFT, code) } }
         rightRow.setOnClickListener { capture(rightRow) { map, code -> ModifierKeyRoles.withModifierKey(map, ModifierKey.RIGHT, code) } }
         centerRow.setOnClickListener { capture(centerRow) { map, code -> ModifierKeyRoles.withCenter(map, code) } }
@@ -202,7 +198,7 @@ class KeysSettingsSection(
             val map = code?.let { assign(settings.getModifierKeyMap(), it) }
             if (map != null) save(map) else render()
             if (code != null && map == null) {
-                SettingInfoDialog.show(context, row.title, context.getString(R.string.check_refused))
+                SettingInfoDialog.show(context, row.title, context.getString(R.string.key_taken))
             }
         }
     }
