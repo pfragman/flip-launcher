@@ -17,6 +17,9 @@ object QuickTileLooks {
         if (enabled) TileLook(R.drawable.ic_qs_wifi, true, R.string.quick_tile_state_on)
         else TileLook(R.drawable.ic_qs_wifi_off, false, R.string.quick_tile_state_off)
 
+    fun hotspot(on: Boolean): TileLook =
+        TileLook(R.drawable.ic_qs_wifi_tethering, on, if (on) R.string.quick_tile_state_on else R.string.quick_tile_state_off)
+
     /** [adapterState] is a BluetoothAdapter.STATE_* value, null without Bluetooth hardware. */
     fun bluetooth(adapterState: Int?, audioConnected: Boolean): TileLook = when {
         adapterState == BluetoothAdapter.STATE_ON && audioConnected ->

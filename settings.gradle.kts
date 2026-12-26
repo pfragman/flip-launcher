@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "flip-launcher"
 include(":app")
+include(":framework-stubs")

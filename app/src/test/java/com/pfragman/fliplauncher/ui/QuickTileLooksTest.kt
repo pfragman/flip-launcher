@@ -18,6 +18,13 @@ class QuickTileLooksTest {
     }
 
     @Test
+    fun hotspot_isLitFromTheMomentItStarts() {
+        assertEquals(listOf(12, 13), (10..14).filter(Hotspot::isOn))
+        assertEquals(TileLook(R.drawable.ic_qs_wifi_tethering, true, R.string.quick_tile_state_on), QuickTileLooks.hotspot(true))
+        assertEquals(TileLook(R.drawable.ic_qs_wifi_tethering, false, R.string.quick_tile_state_off), QuickTileLooks.hotspot(false))
+    }
+
+    @Test
     fun bluetooth_tellsOffOnAndConnectedApart() {
         val off = QuickTileLooks.bluetooth(BluetoothAdapter.STATE_OFF, audioConnected = false)
         val on = QuickTileLooks.bluetooth(BluetoothAdapter.STATE_ON, audioConnected = false)

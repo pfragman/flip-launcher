@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.AlarmClock
 import android.provider.Settings
 
@@ -29,7 +30,7 @@ object SystemScreens {
             openTethering(context)
 
     /** Wi-Fi hotspot, USB tethering and Bluetooth tethering. */
-    fun openTethering(context: Context): Boolean = open(
+    private fun openTethering(context: Context): Boolean = open(
         context,
         Intent().setComponent(ComponentName(KYOCERA_SETTINGS, "$KYOCERA_SETTINGS.core.Settings\$TetherSettingsActivity")),
         Intent().setComponent(ComponentName(AOSP_SETTINGS, "$AOSP_SETTINGS.Settings\$TetherSettingsActivity")),
@@ -46,6 +47,10 @@ object SystemScreens {
 
     fun openDoNotDisturbAccess(context: Context): Boolean =
         open(context, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+
+    /** Where the user allows "Modify system settings", which switching the hotspot needs. */
+    fun openWriteSettingsAccess(context: Context): Boolean =
+        open(context, Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.fromParts("package", context.packageName, null)))
 
     /** The clock app runs and rings the timer, so the launcher keeps nothing running for it. */
     fun startTimer(context: Context, minutes: Int): Boolean {

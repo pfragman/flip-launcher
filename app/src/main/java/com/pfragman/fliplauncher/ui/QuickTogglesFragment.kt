@@ -1,10 +1,8 @@
 package com.pfragman.fliplauncher.ui
 
 import android.content.Context
-import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
@@ -21,10 +19,9 @@ import com.pfragman.fliplauncher.notifications.NotificationState
 /**
  * The page left of home, like a phone's pulled-down shade, drawn as small grey windows: a
  * controls window of six buttons on top, one window per notification below. Center on a button
- * switches it, or opens the phone's page for it where Android lets no app switch it (Wi-Fi,
- * hotspot). Holding center opens its settings (see [QuickTileView]). Keys 1-6 press the buttons in
- * the order they are shown, from anywhere on the page. Right soft key opens System settings; left
- * soft key clears the focused notification.
+ * switches it, or opens the phone's page for it where Android lets no app switch it (Wi-Fi).
+ * Holding center opens its settings (see [QuickTileView]). Keys 1-6 press the buttons in the order
+ * they are shown, from anywhere on the page. Left soft key clears the focused notification.
  */
 class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyPage, PageNavigationHandler {
     private lateinit var watcher: QuickSettingsWatcher
@@ -32,6 +29,7 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
 
     private lateinit var wifiTile: QuickTileView
     private lateinit var bluetoothTile: QuickTileView
+    private lateinit var hotspotTile: QuickTileView
     private lateinit var soundTile: QuickTileView
     private lateinit var dndTile: QuickTileView
 
@@ -80,19 +78,11 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
             return SoftKeys()
         }
         val clear = getString(R.string.soft_key_clear).takeIf { notificationList.focusedClearable() != null }
-        return SoftKeys(left = clear, right = getString(R.string.soft_key_system))
+        return SoftKeys(left = clear)
     }
 
-    override fun onSoftKey(key: SoftKey): Boolean {
-        if (key == SoftKey.LEFT) {
-            return view != null && notificationList.clearFocused()
-        }
-        if (key != SoftKey.RIGHT) {
-            return false
-        }
-        open { SystemScreens.open(it, Intent(Settings.ACTION_SETTINGS)) }
-        return true
-    }
+    override fun onSoftKey(key: SoftKey): Boolean =
+        key == SoftKey.LEFT && view != null && notificationList.clearFocused()
 
     override fun handleBack(): Boolean = false
 
@@ -105,7 +95,7 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
     private fun bindTiles(view: View) {
         wifiTile = bindTile(view, R.id.tile_wifi, { open(SystemScreens::openWifi) }) { open(SystemScreens::openWirelessSettings) }
         bluetoothTile = bindTile(view, R.id.tile_bluetooth, ::toggleBluetooth) { open(SystemScreens::openBluetooth) }
-        val hotspotTile = bindTile(view, R.id.tile_hotspot, { open(SystemScreens::openHotspot) }) { open(SystemScreens::openTethering) }
+        hotspotTile = bindTile(view, R.id.tile_hotspot, ::toggleHotspot) { open(SystemScreens::openHotspot) }
         soundTile = bindTile(view, R.id.tile_sound, ::cycleRingerMode) { open(SystemScreens::openSound) }
         dndTile = bindTile(view, R.id.tile_dnd, ::toggleDoNotDisturb) { open(SystemScreens::openDoNotDisturb) }
         val timerTile = bindTile(view, R.id.tile_timer, ::pickTimer) { open(SystemScreens::showTimers) }
@@ -130,6 +120,7 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
         }
         show(wifiTile, R.string.quick_tile_wifi, QuickTileLooks.wifi(watcher.wifiEnabled()))
         show(bluetoothTile, R.string.quick_tile_bluetooth, QuickTileLooks.bluetooth(watcher.bluetoothState(), watcher.bluetoothAudioConnected()))
+        show(hotspotTile, R.string.quick_tile_hotspot, QuickTileLooks.hotspot(Hotspot.isOn(requireContext())))
         // The sound button names its mode (Normal, Vibrate, Silent), since off alone would not say which.
         val sound = QuickTileLooks.sound(watcher.audio.ringerMode)
         show(soundTile, R.string.quick_tile_sound, sound, label = sound.state)
@@ -161,6 +152,22 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
             open(SystemScreens::openBluetooth)
         }
         renderTiles()
+    }
+
+    /** Needs "Modify system settings"; a phone that still refuses gets its hotspot page instead. */
+    private fun toggleHotspot() {
+        val context = requireContext()
+        if (!Hotspot.isAllowed(context)) {
+            toast(R.string.quick_tile_hotspot_access)
+            open(SystemScreens::openWriteSettingsAccess)
+            return
+        }
+        if (Hotspot.isOn(context)) {
+            if (!Hotspot.stop(context)) open(SystemScreens::openHotspot)
+        } else {
+            // The answer can take seconds; by then the user may have left the page.
+            Hotspot.start(context) { if (isResumed) open(SystemScreens::openHotspot) }
+        }
     }
 
     private fun cycleRingerMode() {

@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# The parent class comes from the phone (see framework-stubs), so R8 cannot see that Android calls these methods.
+-dontwarn android.net.ConnectivityManager$OnStartTetheringCallback
+-keep class com.pfragman.fliplauncher.ui.HotspotStartCallback { *; }

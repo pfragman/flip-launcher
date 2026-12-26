@@ -94,6 +94,14 @@ class QuickTogglesUiTest {
     }
 
     @Test
+    fun rightSoftKey_isEmpty() {
+        openQuickToggles()
+        activityRule.scenario.onActivity { activity ->
+            assertEquals("", activity.findViewById<SoftKeyBar>(R.id.soft_key_bar).rightText().toString())
+        }
+    }
+
+    @Test
     fun timerKey_opensTheTimerPicker() {
         openQuickToggles()
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_6)

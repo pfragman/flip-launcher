@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Allowed by the user in the phone's settings; Android asks for it before an app may switch the hotspot. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <!-- Normal permission: the picked picture becomes the phone's wallpaper, which the system draws for us. -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- Normal permission the clock app's SET_TIMER handler requires. -->

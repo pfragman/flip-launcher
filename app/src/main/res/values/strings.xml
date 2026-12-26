@@ -228,6 +228,7 @@
     <string name="quick_tile_state_off">Off</string>
     <string name="quick_tile_state_connected">Connected</string>
     <string name="quick_tile_dnd_access">Allow Do not disturb access for the launcher.</string>
+    <string name="quick_tile_hotspot_access">Allow the launcher to modify system settings to switch the hotspot.</string>
     <string name="ringer_mode_normal">Normal</string>
     <string name="ringer_mode_vibrate">Vibrate</string>
     <string name="ringer_mode_silent">Silent</string>
@@ -248,7 +249,6 @@
     <string name="soft_key_move">Move</string>
     <string name="soft_key_place">Place</string>
     <string name="soft_key_cancel">Cancel</string>
-    <string name="soft_key_system">System</string>
     <string name="soft_key_clear">Clear</string>
     <string name="quick_tiles_title">Controls</string>
     <string name="quick_tile_dnd_short">DND</string>

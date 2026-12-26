@@ -13,7 +13,7 @@ import android.net.wifi.WifiManager
 import androidx.core.content.ContextCompat
 
 /**
- * Reads what the quick settings tiles show, through public APIs only, and calls [onChanged] when
+ * Reads what the quick settings tiles show and calls [onChanged] when
  * any of it changes. Listens only between [start] and [stop], while the page is on screen.
  */
 class QuickSettingsWatcher(context: Context, private val onChanged: () -> Unit) {
@@ -61,6 +61,7 @@ class QuickSettingsWatcher(context: Context, private val onChanged: () -> Unit) 
 
     private fun changeFilter() = IntentFilter().apply {
         addAction(WifiManager.WIFI_STATE_CHANGED_ACTION)
+        addAction(Hotspot.ACTION_STATE_CHANGED)
         addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
         addAction(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED)
         addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
