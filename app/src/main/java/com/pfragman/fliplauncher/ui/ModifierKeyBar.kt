@@ -20,7 +20,7 @@ class ModifierKeyBar @JvmOverloads constructor(
         orientation = HORIZONTAL
         background = context.slotDrawable(R.attr.themeModifierKeyBar)
         val density = resources.displayMetrics.density
-        setPadding((4 * density).toInt(), (6 * density).toInt(), (4 * density).toInt(), (4 * density).toInt())
+        setPadding((4 * density).toInt(), (3 * density).toInt(), (4 * density).toInt(), (4 * density).toInt())
         inflate(context, R.layout.view_modifier_key_bar, this)
         leftLabel = findViewById(R.id.modifier_key_left)
         rightLabel = findViewById(R.id.modifier_key_right)

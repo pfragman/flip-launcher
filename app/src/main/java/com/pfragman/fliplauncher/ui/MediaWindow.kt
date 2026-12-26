@@ -13,8 +13,8 @@ import com.pfragman.fliplauncher.theme.slotColor
 import com.pfragman.fliplauncher.theme.slotColors
 
 /**
- * The home page's media window: the player's name, a play or pause sign and the time left in the
- * title bar, the cover beside title and artist, and a progress trough. Display only.
+ * The home page's media window: the player's name and the time left in the title bar, the cover
+ * beside title and artist, and a play or pause sign in front of a progress trough. Display only.
  */
 class MediaWindow(private val card: View, private val appLabels: AppLabels) {
     private val appView: TextView = card.findViewById(R.id.media_app)

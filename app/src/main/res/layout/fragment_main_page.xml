@@ -63,20 +63,10 @@
                 android:id="@+id/media_title_stripes"
                 style="@style/WindowTitleFill" />
 
-            <!-- Playing or paused. -->
-            <ImageView
-                android:id="@+id/media_state_icon"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_marginStart="6dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_media_play"
-                app:tint="?attr/themeTitleText" />
-
             <TextView
                 android:id="@+id/media_time"
                 style="@style/WindowTitleText"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="7dp"
                 android:textStyle="normal" />
         </LinearLayout>
 
@@ -131,14 +121,32 @@
             </LinearLayout>
         </LinearLayout>
 
-        <ProgressBar
-            android:id="@+id/media_progress"
-            style="?android:attr/progressBarStyleHorizontal"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="9dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:max="1000"
-            android:progressDrawable="?attr/themeProgress" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Playing or paused. -->
+            <ImageView
+                android:id="@+id/media_state_icon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_media_play"
+                app:tint="?attr/themeWindowText" />
+
+            <ProgressBar
+                android:id="@+id/media_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="0dp"
+                android:layout_height="9dp"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:max="1000"
+                android:progressDrawable="?attr/themeProgress" />
+        </LinearLayout>
     </LinearLayout>
 
 </FrameLayout>

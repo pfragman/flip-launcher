@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The grey bar along the bottom of a 90s desktop, with a light edge on top. -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><color android:color="@color/retro_black" /></item>
-    <item android:top="1dp"><color android:color="#FFFFFF" /></item>
-    <item android:top="2dp"><color android:color="@color/retro_grey" /></item>
-</layer-list>
