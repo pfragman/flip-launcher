@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Setup belongs to one phone: its keys and permissions. A new phone goes through it again. -->
+<!--
+  Only settings and the clock font are backed up. Left out: people's names and numbers (speed_dial, key_mappings),
+  icon packs (they would exceed the backup's size limit), and setup, which belongs to one phone.
+-->
 <full-backup-content>
+    <include domain="sharedpref" path="." />
+    <include domain="file" path="fonts" />
+    <exclude domain="sharedpref" path="speed_dial.xml" />
+    <exclude domain="sharedpref" path="key_mappings.xml" />
     <exclude domain="sharedpref" path="setup_wizard.xml" />
 </full-backup-content>

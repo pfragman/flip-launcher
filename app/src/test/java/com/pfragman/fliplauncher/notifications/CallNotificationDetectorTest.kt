@@ -22,23 +22,26 @@ class CallNotificationDetectorTest {
     }
 
     @Test
-    fun isCall_trueWhenAnswerOrDeclineActionsPresent() {
-        val actions = listOf(
-            NotificationActionInfo("Answer", NotificationActionType.ANSWER, 0),
-            NotificationActionInfo("Decline", NotificationActionType.DECLINE, 1)
-        )
-
-        assertTrue(
-            CallNotificationDetector.isCall(
-                packageName = "com.unknown.app",
-                category = null,
-                isOngoing = false,
-                actions = actions,
-                title = "Someone",
-                body = ""
-            )
-        )
+    fun isCall_trueForOngoingNotificationWithCallButtons() {
+        assertTrue(isCallWithButtons(isOngoing = true))
     }
+
+    @Test
+    fun isCall_falseForAnInvitationWithTheSameButtons() {
+        assertFalse(isCallWithButtons(isOngoing = false))
+    }
+
+    private fun isCallWithButtons(isOngoing: Boolean): Boolean = CallNotificationDetector.isCall(
+        packageName = "com.unknown.app",
+        category = null,
+        isOngoing = isOngoing,
+        actions = listOf(
+            NotificationActionInfo("Accept", NotificationActionType.ANSWER, 0),
+            NotificationActionInfo("Decline", NotificationActionType.DECLINE, 1)
+        ),
+        title = "Someone",
+        body = ""
+    )
 
     @Test
     fun isCall_trueForOngoingVoipPackageWithCallText() {

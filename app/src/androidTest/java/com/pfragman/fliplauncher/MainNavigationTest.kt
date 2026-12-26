@@ -1,5 +1,6 @@
 package com.pfragman.fliplauncher
 
+import android.content.Intent
 import android.view.KeyEvent
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
@@ -110,6 +111,16 @@ class MainNavigationTest {
         LauncherUiAssertions.assertMainPageVisible()
         pressBack()
         LauncherUiAssertions.assertMainPageVisible()
+    }
+
+    /** Android sends the Home key as a new intent to the home screen that is already open. */
+    @Test
+    fun homeKey_leavesTheOpenPageAndItsPopup() {
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
+        LauncherUiAssertions.assertAppDrawerPageVisible()
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F1) // View options
+        activityRule.scenario.onActivity { it.startActivity(Intent(it, MainActivity::class.java).addCategory(Intent.CATEGORY_HOME)) }
+        LauncherUiTestHelper.waitForCheck { LauncherUiAssertions.assertMainPageVisible() }
     }
 
     @Test

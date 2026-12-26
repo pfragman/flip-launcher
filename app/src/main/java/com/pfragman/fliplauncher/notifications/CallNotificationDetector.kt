@@ -34,20 +34,19 @@ object CallNotificationDetector {
         val hasCallAction = actions.any {
             it.type == NotificationActionType.ANSWER || it.type == NotificationActionType.DECLINE
         }
+        // An invitation has the same buttons as a call, but it can be swiped away; a call cannot.
+        if (!isOngoing) {
+            return false
+        }
         if (hasCallAction) {
             return true
         }
-
-        if (!isOngoing || packageName !in VOIP_PACKAGES) {
+        if (packageName !in VOIP_PACKAGES) {
             return false
         }
 
         val combined = "$title $body".lowercase()
         return CALL_TEXT_HINTS.any { combined.contains(it) }
-    }
-
-    fun isVoipPackage(packageName: String): Boolean {
-        return packageName in VOIP_PACKAGES
     }
 
     fun friendlyAppLabel(packageName: String): String {

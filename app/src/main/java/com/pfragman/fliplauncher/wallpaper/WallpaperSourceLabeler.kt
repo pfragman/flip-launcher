@@ -4,21 +4,13 @@ import android.content.Context
 import android.net.Uri
 import android.os.storage.StorageManager
 import android.provider.DocumentsContract
-import android.provider.OpenableColumns
+import com.pfragman.fliplauncher.data.PickedFile
 
 /** Human-readable names for picked documents and folders, shown in Settings and the folder list. */
 class WallpaperSourceLabeler(private val context: Context) {
-    private val contentResolver = context.contentResolver
-    private val scanner = WallpaperFolderScanner(contentResolver)
+    private val scanner = WallpaperFolderScanner(context.contentResolver)
 
-    fun imageName(uri: Uri): String {
-        val name = runCatching {
-            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-                if (it.moveToFirst()) it.getString(0) else null
-            }
-        }.getOrNull()
-        return name ?: uri.lastPathSegment ?: ""
-    }
+    fun imageName(uri: Uri): String = PickedFile.displayName(context, uri) ?: uri.lastPathSegment ?: ""
 
     fun folderName(folder: WallpaperSource.Folder): String {
         val documentId = folder.folderDocumentId ?: return folder.treeUri.lastPathSegment ?: ""

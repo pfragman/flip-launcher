@@ -5,7 +5,10 @@ object CallCommands {
     /** What the call showing now offers; false for both when there is none. */
     fun canAnswer(): Boolean = offers(NotificationActionType.ANSWER)
 
+    /** Also true while a call runs on, where declining hangs up. */
     fun canDecline(): Boolean = offers(NotificationActionType.DECLINE)
+
+    fun isRinging(): Boolean = canAnswer() && canDecline()
 
     fun run(type: NotificationActionType): Boolean = ActiveCallHolder.executeAction(type)
 

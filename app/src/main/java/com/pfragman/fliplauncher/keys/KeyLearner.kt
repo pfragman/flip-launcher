@@ -29,6 +29,9 @@ class KeyLearner {
         waiting.onKey(null)
     }
 
+    /** True while a key is asked for, or while the phone may still answer the last one itself. */
+    fun isBusy(): Boolean = request != null || learned.let { it != null && SystemClock.uptimeMillis() - it.atMs < REACTION_MS }
+
     /** Asks for no key any more, but still watches the last one: the phone may answer it a moment later. */
     fun stopWaiting() {
         request = null

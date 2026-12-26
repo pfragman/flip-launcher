@@ -3,11 +3,11 @@ package com.pfragman.fliplauncher.ui
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import android.provider.OpenableColumns
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.IconSettings
+import com.pfragman.fliplauncher.data.PickedFile
 import com.pfragman.fliplauncher.icons.CustomIconPacks
 import com.pfragman.fliplauncher.icons.IconPacks
 
@@ -31,7 +31,7 @@ class IconPackFilePicker(private val fragment: Fragment, private val onChanged: 
     private fun importInBackground(uri: Uri) {
         val context = fragment.requireContext().applicationContext
         Thread {
-            val name = displayName(uri)?.substringBeforeLast('.')
+            val name = PickedFile.displayName(context, uri)?.substringBeforeLast('.')
             val packId = runCatching {
                 context.contentResolver.openInputStream(uri)?.use { CustomIconPacks.import(context, it, name) }
             }.getOrNull()
@@ -45,15 +45,6 @@ class IconPackFilePicker(private val fragment: Fragment, private val onChanged: 
                 }
             }
         }.start()
-    }
-
-    private fun displayName(uri: Uri): String? {
-        val resolver = fragment.requireContext().applicationContext.contentResolver
-        return runCatching {
-            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-                if (it.moveToFirst()) it.getString(0) else null
-            }
-        }.getOrNull()
     }
 
     private fun showToast(messageRes: Int) {

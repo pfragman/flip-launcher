@@ -1,13 +1,14 @@
 package com.pfragman.fliplauncher.ui
 
+import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import android.provider.OpenableColumns
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.clock.ClockTypefaces
+import com.pfragman.fliplauncher.data.PickedFile
 import com.pfragman.fliplauncher.data.SettingsRepository
 import java.io.File
 
@@ -41,46 +42,28 @@ class ClockFontPicker(
     private fun importInBackground(uri: Uri) {
         val context = fragment.requireContext().applicationContext
         Thread {
-            val target = File(File(context.filesDir, FONT_DIR).apply { mkdirs() }, FONT_FILE)
-            val copied = copyFont(uri, target)
-            val valid = copied && ClockTypefaces.loadFile(target.absolutePath) != null
-            if (!valid) {
-                target.delete()
-            }
-            val displayName = if (valid) queryDisplayName(uri) else null
-            mainHandler.post { onImported(if (valid) target else null, displayName) }
+            val font = importFont(context, uri)
+            val displayName = font?.let { PickedFile.displayName(context, uri) }
+            mainHandler.post { onImported(font, displayName) }
         }.start()
     }
 
-    private fun copyFont(uri: Uri, target: File): Boolean {
-        val resolver = fragment.requireContext().applicationContext.contentResolver
-        return runCatching {
-            resolver.openInputStream(uri)?.use { input ->
-                target.outputStream().use { output -> copyLimited(input, output) }
-            } ?: false
-        }.getOrDefault(false)
-    }
-
-    private fun copyLimited(input: java.io.InputStream, output: java.io.OutputStream): Boolean {
-        val buffer = ByteArray(16 * 1024)
-        var total = 0L
-        while (true) {
-            val read = input.read(buffer)
-            if (read < 0) return total > 0
-            total += read
-            if (total > MAX_FONT_BYTES) return false
-            output.write(buffer, 0, read)
+    /** Copied next to the font in use and checked there, so a broken file does not cost the user the old one. */
+    private fun importFont(context: Context, uri: Uri): File? = runCatching {
+        val directory = File(context.filesDir, FONT_DIR).apply { mkdirs() }
+        val incoming = File(directory, INCOMING_FILE)
+        val copied = context.contentResolver.openInputStream(uri)?.use { input ->
+            incoming.outputStream().use { output -> PickedFile.copyLimited(input, output, MAX_FONT_BYTES) }
         }
-    }
-
-    private fun queryDisplayName(uri: Uri): String? {
-        val resolver = fragment.requireContext().applicationContext.contentResolver
-        return runCatching {
-            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-                if (it.moveToFirst()) it.getString(0) else null
-            }
-        }.getOrNull()
-    }
+        val isFont = copied != null && copied > 0 && ClockTypefaces.loadFile(incoming.absolutePath) != null
+        val target = File(directory, FONT_FILE)
+        if (isFont && incoming.renameTo(target)) {
+            target
+        } else {
+            incoming.delete()
+            null
+        }
+    }.getOrNull()
 
     private fun onImported(file: File?, displayName: String?) {
         if (!fragment.isAdded) {
@@ -105,6 +88,7 @@ class ClockFontPicker(
     companion object {
         private const val FONT_DIR = "fonts"
         private const val FONT_FILE = "clock_font.ttf"
+        private const val INCOMING_FILE = "clock_font_incoming.ttf"
         private const val MAX_FONT_BYTES = 16L * 1024 * 1024
     }
 }

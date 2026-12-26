@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.data.AppChanges
 import com.pfragman.fliplauncher.data.AppLauncher
 import com.pfragman.fliplauncher.data.AppRepository
 import com.pfragman.fliplauncher.data.FavoritesRepository
@@ -48,6 +49,13 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
     private var currentSection: AppSection = AppSection.All
     private var lookingForIconPacks = false
 
+    /** An update is reported as several changes in a row, so the list waits for the last one. */
+    private val appsChangedListener: (String?) -> Unit = {
+        appList.removeCallbacks(reloadApps)
+        appList.postDelayed(reloadApps, RELOAD_DELAY_MS)
+    }
+    private val reloadApps = Runnable { reloadInBackground() }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         settingsRepository = SettingsRepository(requireContext())
@@ -57,6 +65,13 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         showFromPool(appList, appAdapter)
         showFromPool(alphabetRail, railAdapter)
         loadApps()
+        AppChanges.addListener(appsChangedListener)
+    }
+
+    override fun onDestroyView() {
+        AppChanges.removeListener(appsChangedListener)
+        appList.removeCallbacks(reloadApps)
+        super.onDestroyView()
     }
 
     override fun onResume() {
@@ -90,6 +105,31 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         appAdapter.submitList(allApps) { focusAppAt(0) }
         if (settingsRepository.getAppDrawerShowIcons()) {
             AppIconCache.prefetch(requireContext(), allApps, resources.getDimensionPixelSize(R.dimen.list_icon_size))
+        }
+    }
+
+    /** An app came or went while the list is open: the letter and the focused app stay as they are. */
+    private fun reloadInBackground() {
+        val appContext = requireContext().applicationContext
+        Thread {
+            val apps = appRepository.getLaunchableApps(appContext)
+            appList.post { if (view != null) showChangedApps(apps) }
+        }.start()
+    }
+
+    private fun showChangedApps(apps: List<LaunchableApp>) {
+        val position = appList.focusedChild?.let(appList::getChildAdapterPosition) ?: RecyclerView.NO_POSITION
+        val focused = appAdapter.currentList.getOrNull(position)
+        allApps = apps
+        sections = AlphabetSections.sectionsFor(apps.map { it.label })
+        railAdapter.submitList(sections)
+        if (currentSection !in sections) {
+            currentSection = AppSection.All
+        }
+        val shown = apps.filter { AlphabetSections.matches(it.label, currentSection) }
+        appAdapter.submitList(shown) {
+            // Only a removed app takes the focus with it; its neighbour gets it.
+            if (focused != null && focused !in shown) focusAppAt(position.coerceAtMost(shown.lastIndex))
         }
     }
 
@@ -283,5 +323,9 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         list.scrollToPosition(position)
         list.post { list.findViewHolderForAdapterPosition(position)?.itemView?.requestFocus() }
         return true
+    }
+
+    private companion object {
+        const val RELOAD_DELAY_MS = 300L
     }
 }

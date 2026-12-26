@@ -21,6 +21,10 @@ object AppChanges {
         listeners.add(listener)
     }
 
+    fun removeListener(listener: (String?) -> Unit) {
+        listeners.remove(listener)
+    }
+
     /** Starts listening the first time any cache is used; the receiver lives as long as the process. */
     fun watch(context: Context) {
         if (watching) {

@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.util.Xml
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.IconSettings
+import com.pfragman.fliplauncher.data.PickedFile
 import java.io.File
 import java.io.InputStream
 import java.util.zip.ZipInputStream
@@ -118,7 +119,7 @@ object CustomIconPacks {
                     else -> null
                 }
                 val target = name?.let { File(into, it) }?.takeIf { !it.exists() } ?: continue
-                val written = copyLimited(entries, target)
+                val written = target.outputStream().use { PickedFile.copyLimited(entries, it, MAX_ENTRY_BYTES) }
                 if (written == null) {
                     target.delete()
                     continue
@@ -134,25 +135,6 @@ object CustomIconPacks {
             }
         }
         return icons
-    }
-
-    /** Bytes written, or null when the entry is too big. */
-    private fun copyLimited(input: InputStream, target: File): Long? {
-        val buffer = ByteArray(16 * 1024)
-        var total = 0L
-        target.outputStream().use { output ->
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) {
-                    return total
-                }
-                total += read
-                if (total > MAX_ENTRY_BYTES) {
-                    return null
-                }
-                output.write(buffer, 0, read)
-            }
-        }
     }
 
     /**

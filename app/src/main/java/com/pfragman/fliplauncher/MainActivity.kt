@@ -117,6 +117,9 @@ class MainActivity : AppCompatActivity() {
     /** When the screen last lost the front; far in the past once something else covered it. */
     private var pausedAtMs = NOT_PAUSED
 
+    /** True when the key being learned in Settings may be what brought the last new intent. */
+    private var pausedWhileLearning = false
+
     /** A field, because the preferences hold their listeners only weakly. */
     private val keyStoreListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> keyMappings = null }
 
@@ -310,8 +313,21 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         val wasInFront = SystemClock.uptimeMillis() - pausedAtMs < NEW_INTENT_PAUSE_MS
-        if (wasInFront && intent.hasCategory(Intent.CATEGORY_HOME) && CallCommands.canDecline()) {
+        if (!intent.hasCategory(Intent.CATEGORY_HOME)) {
+            return
+        }
+        if (wasInFront && CallCommands.canDecline()) {
             CallCommands.run(NotificationActionType.DECLINE)
+        } else if (!pausedWhileLearning) {
+            goHome()
+        }
+    }
+
+    /** The Home key always leads to the home page, also from a page or popup that was left open. */
+    private fun goHome() {
+        modifierKeyOverrides.keys.toList().forEach { it.dismiss() }
+        if (currentPage != LauncherPageId.MAIN && currentPage != LauncherPageId.SETUP) {
+            showPage(LauncherPageId.MAIN, addToBackStack = false)
         }
     }
 
@@ -455,6 +471,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         pausedAtMs = SystemClock.uptimeMillis()
+        pausedWhileLearning = keyLearner.isBusy()
         // Closing the phone also covers us; only another screen coming up says something about a key.
         if (isPhoneAwake()) {
             keyLearner.onCovered()
@@ -574,7 +591,8 @@ class MainActivity : AppCompatActivity() {
             if (mainFragment?.view == null) {
                 return false
             }
-            if (CallCommands.canDecline()) {
+            // Only while it rings: Back is pressed too easily to hang up a call that runs.
+            if (CallCommands.isRinging()) {
                 return CallCommands.run(NotificationActionType.DECLINE)
             }
             return mainFragment.returnToEmptyState()
