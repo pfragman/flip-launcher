@@ -21,11 +21,16 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs next to the real launcher, so tests and experiments can't wipe its settings.
+            applicationIdSuffix = ".debug"
+        }
         release {
             // R8 cuts the dex from about 9 MB to under 1 MB, which on a 1 GB phone is RAM, not just APK size.
             isMinifyEnabled = true
             isShrinkResources = true
-            // Sideloaded only: the debug key lets Android Studio install release over a debug build, data kept.
+            // Sideloaded only, so the Mac's debug key signs it. A phone takes updates only from the same key: keep
+            // ~/.android/debug.keystore safe, or give the release a key of its own before anyone else installs it.
             signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

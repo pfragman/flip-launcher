@@ -1,5 +1,7 @@
 # FlipLauncher Implementation Plan
 
+The checklist is kept up to date. Sections 1 to 8 are the plan from the start of the project; where they differ from the code, the code is right.
+
 ## Current Sprint TODO (Live Checklist)
 - [x] Step 1 scaffold: launcher shell with 5-page structure
 - [x] Fix first-run white/blank screen risk with explicit background
@@ -33,7 +35,7 @@
 Build a secure, minimalist Android launcher for flip phones with D-pad-first navigation and a 5-page layout.
 
 Primary target device:
-- Kyocera A202KC (DIGNO Keitai 4)
+- Kyocera DIGNO Keitai 4 (A202KC, A203KC)
 - Android 10 (custom ROM family)
 - 1 GB RAM, 8 GB storage
 - Main display: 3.4 in, 480x854 (portrait)
@@ -84,11 +86,9 @@ Primary target device:
   - `AppRepository`
   - `FavoritesRepository`
   - `SettingsRepository`
-  - `WallpaperScheduler`
+  - `WallpaperController` and `WallpaperRotator`
   - `NotificationBridge`
-- State:
-  - `ViewModel` + `StateFlow`
-  - `SharedPreferences` for lightweight settings/favorites
+- State: `SharedPreferences`, read when a page opens. No `ViewModel`, no background jobs.
 
 ## 5) Step-by-Step Build Plan
 
@@ -160,7 +160,7 @@ Definition of done:
 - Settings apply immediately and persist.
 
 ### Step 9: Wallpaper rotation (safe and light)
-- Use `WorkManager` periodic task.
+- Change the picture when home is shown or hidden and the interval is over; nothing runs in the background.
 - Validate folder and image files before decode.
 - Use sampled bitmap decode to reduce memory pressure.
 - Catch and surface errors without crashing.
@@ -191,7 +191,7 @@ Definition of done:
 - Test every key flow with D-pad only.
 - Test permission denied and revoked flows.
 - Test launcher as default after reboot.
-- Test wallpaper scheduler over extended runtime.
+- Test wallpaper rotation over several days.
 
 Definition of done:
 - All critical flows pass on emulator and A202KC.
