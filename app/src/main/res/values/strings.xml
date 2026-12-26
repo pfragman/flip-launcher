@@ -89,9 +89,62 @@
     <string name="icon_picker_empty">This pack lists no icons.</string>
     <string name="icon_picker_hint">Center picks. Keys 2-9 jump by letter.</string>
     <string name="settings_section_keys">Keys</string>
-    <string name="settings_key_left_title">Left key</string>
-    <string name="settings_key_right_title">Right key</string>
-    <string name="settings_key_center_title">Center key</string>
+    <string name="settings_key_left_title">Left soft key is</string>
+    <string name="settings_key_right_title">Right soft key is</string>
+    <string name="settings_key_center_title">Extra center key</string>
+    <string name="settings_key_find_title">Press a button…</string>
+    <string name="settings_info_key_find">Center, then press any button to set what it does on the home screen. If the phone uses that button itself, you are sent to the phone\'s own settings for it.</string>
+    <string name="key_tap">Tap</string>
+    <string name="key_hold">Hold</string>
+    <string name="key_title_tap">Tap %1$s</string>
+    <string name="key_title_hold">Hold %1$s</string>
+    <string name="key_rename">Name…</string>
+    <string name="key_test">Test this button</string>
+    <string name="key_value_phone">Set by phone</string>
+    <string name="key_value_tap_hold">%1$s · %2$s</string>
+    <string name="key_phone_title">Phone button</string>
+    <string name="key_phone_message">The phone answers this button itself, in every app. What it opens is set in the phone\'s own settings.</string>
+    <string name="key_phone_settings">Open phone settings</string>
+    <string name="key_digit_message">If you change this, you can\'t start a phone number with this key on the home screen. Hold is free to use.</string>
+    <string name="key_settings_unreachable">This is the only button that opens Launcher Settings. Give Settings to another button first, for example by holding a number.</string>
+    <string name="key_choose_default">Default</string>
+    <string name="key_choose_app">App…</string>
+    <string name="key_choose_page">Launcher page…</string>
+    <string name="key_choose_call">Call someone…</string>
+    <string name="key_action_nothing">Nothing</string>
+    <string name="key_action_dial">Dial</string>
+    <string name="key_action_contacts">Contacts</string>
+    <string name="key_action_camera">Camera</string>
+    <string name="key_action_app_missing">App missing</string>
+    <string name="key_page_settings">Launcher settings</string>
+    <string name="key_page_favorites">Favorites</string>
+    <string name="key_page_quick_settings">Quick settings</string>
+    <string name="key_page_app_list">App list</string>
+    <string name="key_page_call_favorites">Call favorites</string>
+    <string name="key_name_up">Up</string>
+    <string name="key_name_down">Down</string>
+    <string name="key_name_left">Left</string>
+    <string name="key_name_right">Right</string>
+    <string name="key_name_center">Center</string>
+    <string name="key_name_call">Call</string>
+    <string name="key_name_recents">Recent apps</string>
+    <string name="key_name_soft_left">Left soft key</string>
+    <string name="key_name_soft_right">Right soft key</string>
+    <string-array name="key_names">
+        <item>Mail</item>
+        <item>Browser</item>
+        <item>Calendar</item>
+        <item>Camera</item>
+        <item>Side button</item>
+        <item>Contacts</item>
+        <item>Music</item>
+        <item>Key I</item>
+        <item>Key II</item>
+        <item>Key III</item>
+        <item>Key A</item>
+        <item>Key B</item>
+        <item>Key C</item>
+    </string-array>
     <string name="settings_key_press">Press a key…</string>
     <string name="settings_keys_reset_title">Reset keys</string>
     <string name="settings_keys_summary_default">Default</string>

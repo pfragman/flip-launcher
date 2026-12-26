@@ -32,9 +32,9 @@ class RetroListDialog(private val context: Context, onBack: ((KeyEvent) -> Boole
         titleView.text = text
     }
 
-    fun setMessage(text: CharSequence) {
+    fun setMessage(text: CharSequence?) {
         messageView.text = text
-        messageView.visibility = View.VISIBLE
+        messageView.visibility = if (text == null) View.GONE else View.VISIBLE
     }
 
     fun clearRows() = rows.removeAllViews()

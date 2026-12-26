@@ -1,11 +1,7 @@
 package com.pfragman.fliplauncher
 
-import android.content.Intent
+import android.content.SharedPreferences
 import android.graphics.Color
-import android.net.Uri
-import android.provider.ContactsContract
-import android.provider.MediaStore
-import com.pfragman.fliplauncher.navigation.HomeKeys
 import android.graphics.drawable.ColorDrawable
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -23,6 +19,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.RecyclerView
+import com.pfragman.fliplauncher.keys.KeyAction
+import com.pfragman.fliplauncher.keys.KeyActionRunner
+import com.pfragman.fliplauncher.keys.KeyLearner
+import com.pfragman.fliplauncher.keys.KeyMappingStore
+import com.pfragman.fliplauncher.keys.KeyMappings
+import com.pfragman.fliplauncher.keys.KeyPress
+import com.pfragman.fliplauncher.keys.KeyPressTracker
+import com.pfragman.fliplauncher.keys.KeySlot
 import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.navigation.NavigationPolicy
 import com.pfragman.fliplauncher.ui.AlphabetRailAdapter
@@ -65,8 +69,19 @@ class MainActivity : AppCompatActivity() {
     private var favoriteFocusSlot: Int? = null
     private var favoriteReturnToEdit = false
     private var softKeyOverride: SoftKeys? = null
-    private var keyCapture: ((Int?) -> Unit)? = null
-    private var swallowUpKeyCode: Int? = null
+
+    /** Set while the app list is open to choose the app this key opens. */
+    var keyPickSlot: KeySlot? = null
+        private set
+    private var keyToShow: Int? = null
+    private val keyLearner = KeyLearner()
+    private val keyPresses = KeyPressTracker()
+    private val keyActions = KeyActionRunner(this)
+    private val keyStore by lazy { KeyMappingStore(this).also { it.addListener(keyStoreListener) } }
+    private var keyMappings: KeyMappings? = null
+
+    /** A field, because the preferences hold their listeners only weakly. */
+    private val keyStoreListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> keyMappings = null }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -108,6 +123,9 @@ class MainActivity : AppCompatActivity() {
         if (hasFocus) {
             SystemBars.drawBehind(window)
             setSoftKeyOverride(null)
+        } else {
+            keyPresses.reset()
+            if (isPhoneAwake()) keyLearner.onFocusLost()
         }
     }
 
@@ -129,18 +147,20 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * Keys are routed before any view sees them: a key being learned in Settings is captured,
-     * a remapped center key is delivered as DPAD_CENTER, and soft keys act on the current page
-     * everywhere except home.
+     * a remapped center key is delivered as DPAD_CENTER, keys the user gave another meaning act on
+     * home, and soft keys act on the current page everywhere except home.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (captureKey(event)) {
+        if (keyLearner.onKeyEvent(event)) {
             return true
         }
         val map = settingsRepository.getSoftKeyMap()
         if (SoftKeyCodes.isRemappedCenter(event.keyCode, map)) {
-            return super.dispatchKeyEvent(
-                KeyEvent(event.downTime, event.eventTime, event.action, KeyEvent.KEYCODE_DPAD_CENTER, event.repeatCount)
-            )
+            val center = KeyEvent(event.downTime, event.eventTime, event.action, KeyEvent.KEYCODE_DPAD_CENTER, event.repeatCount)
+            return handleMappedKey(center) || super.dispatchKeyEvent(center)
+        }
+        if (handleMappedKey(event)) {
+            return true
         }
         val softKey = SoftKeyCodes.softKeyFor(event.keyCode, map)
         if (softKey == null || currentPage == LauncherPageId.MAIN) {
@@ -153,30 +173,59 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
-    /** Settings asks for the next key the user presses; Back cancels. The key's release is swallowed too. */
-    fun captureNextKey(onCaptured: (Int?) -> Unit) {
-        keyCapture = onCaptured
-    }
-
-    fun cancelKeyCapture() {
-        keyCapture?.invoke(null)
-        keyCapture = null
-    }
-
-    private fun captureKey(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_UP && event.keyCode == swallowUpKeyCode) {
-            swallowUpKeyCode = null
-            return true
+    /**
+     * Keys with a meaning the user chose, on home only. A key stays ours until its release, so the
+     * page it opened does not get the rest of the press. Keys the phone answers itself do nothing here.
+     */
+    private fun handleMappedKey(event: KeyEvent): Boolean {
+        val keyCode = event.keyCode
+        val owned = keyPresses.owns(keyCode)
+        if (event.action == KeyEvent.ACTION_UP) {
+            val press = keyPresses.onUp(keyCode)
+            if (press != null && !event.isCanceled) runMapped(KeySlot(keyCode, press))
+            return owned
         }
-        val capture = keyCapture ?: return false
         if (event.action != KeyEvent.ACTION_DOWN) {
+            return false
+        }
+        if (event.repeatCount > 0) {
+            keyPresses.onDown(keyCode, event.repeatCount, waitsForHold = false)?.let { runMapped(KeySlot(keyCode, it)) }
+            return owned
+        }
+        if (currentPage != LauncherPageId.MAIN) {
+            return false
+        }
+        val mappings = mappings()
+        if (!mappings.isChanged(keyCode) || homePage()?.needsKey(keyCode) != false) {
+            return false
+        }
+        if (keyStore.isPhoneKey(keyCode)) {
             return true
         }
-        keyCapture = null
-        swallowUpKeyCode = event.keyCode
-        capture(if (event.keyCode == KeyEvent.KEYCODE_BACK) null else event.keyCode)
+        keyPresses.onDown(keyCode, 0, mappings.waitsForHold(keyCode))?.let { runMapped(KeySlot(keyCode, it)) }
         return true
     }
+
+    private fun runMapped(slot: KeySlot) {
+        if (currentPage == LauncherPageId.MAIN) {
+            mappings().actionFor(slot)?.let(keyActions::run)
+        }
+    }
+
+    private fun mappings(): KeyMappings = keyMappings ?: keyStore.load().also { keyMappings = it }
+
+    private fun homePage(): MainPageFragment? = supportFragmentManager.findFragmentByTag(LauncherPageId.MAIN.tag) as? MainPageFragment
+
+    /**
+     * Settings asks for the next key the user presses; Back cancels and gives null. [onPhoneReacted]
+     * is told when the phone opened something for that key itself, with null when the key never got here.
+     */
+    fun captureNextKey(onPhoneReacted: ((Int?) -> Unit)? = null, onCaptured: (Int?) -> Unit) {
+        keyLearner.start(onPhoneReacted, onCaptured)
+    }
+
+    /** Also called before Settings opens another app itself, so that is not taken for the phone's doing. */
+    fun cancelKeyCapture() = keyLearner.cancel()
 
     /** A popup shows its own labels (e.g. Close) while it is open. */
     fun setSoftKeyOverride(keys: SoftKeys?) {
@@ -215,6 +264,26 @@ class MainActivity : AppCompatActivity() {
         showPage(LauncherPageId.FAVORITES, addToBackStack = false)
     }
 
+    /** Opens the app list so the app chosen next is what [slot] opens. */
+    fun pickAppForKey(slot: KeySlot) {
+        showPage(LauncherPageId.APP_DRAWER, addToBackStack = false)
+        keyPickSlot = slot
+        refreshSoftKeys()
+    }
+
+    /** Leaves picking, with the chosen app or null when cancelled, and returns to that key's line in Settings. */
+    fun endKeyPick(componentKey: String?) {
+        val slot = keyPickSlot ?: return
+        if (componentKey != null) {
+            keyStore.set(slot, KeyAction.App(componentKey))
+        }
+        keyToShow = slot.keyCode
+        showPage(LauncherPageId.SETTINGS, addToBackStack = false)
+    }
+
+    /** The key whose line Settings should open at, once. */
+    fun takeKeyToShow(): Int? = keyToShow.also { keyToShow = null }
+
     fun takeFavoriteFocusSlot(): Int? = favoriteFocusSlot.also { favoriteFocusSlot = null }
 
     /** True once after a pick that was started from the favorites edit mode. */
@@ -223,13 +292,19 @@ class MainActivity : AppCompatActivity() {
     private fun currentPageFragment(): Fragment? = supportFragmentManager.findFragmentByTag(currentPage.tag)
 
     override fun onPause() {
+        // Closing the phone also covers us; only another screen coming up says something about a key.
+        if (isPhoneAwake()) {
+            keyLearner.onCovered()
+        }
         wallpaperController.stop()
         super.onPause()
     }
 
+    private fun isPhoneAwake(): Boolean = getSystemService(PowerManager::class.java).isInteractive
+
     /** Out of sight: an "On open" folder changes its picture now, so home already shows the new one. */
     override fun onStop() {
-        wallpaperController.onHidden(screenOff = !getSystemService(PowerManager::class.java).isInteractive)
+        wallpaperController.onHidden(screenOff = !isPhoneAwake())
         super.onStop()
     }
 
@@ -294,35 +369,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * The camera key opens the camera from every page. On home, the pick-up key opens the call
-     * favorites and a keypad key opens the dialer with that digit already typed; the dialer then
-     * has the keys, so the rest of the number goes to it. Other pages get the key themselves.
+     * The camera key does the same on every page. On home, the pick-up key opens the call favorites
+     * and a keypad key the dialer with that digit already typed; the dialer then has the keys, so
+     * the rest of the number goes to it. Other pages get the key themselves.
      */
     private fun handleDedicatedKey(keyCode: Int, event: KeyEvent): Boolean {
-        if (event.repeatCount > 0) {
+        if (event.repeatCount > 0 || keyStore.isPhoneKey(keyCode)) {
             return false
         }
-        if (keyCode == KeyEvent.KEYCODE_CAMERA) {
-            return startOutside(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
-        }
-        if (currentPage != LauncherPageId.MAIN) {
+        if (keyCode != KeyEvent.KEYCODE_CAMERA && currentPage != LauncherPageId.MAIN) {
             return currentPageHandler()?.handleKey(keyCode) == true
         }
-        if (keyCode == KeyEvent.KEYCODE_CALL) {
-            showPage(LauncherPageId.SPEED_DIAL, addToBackStack = false)
-            return true
+        // Center acts only on the empty home screen, which takes that key itself.
+        if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER) {
+            return false
         }
-        val digits = HomeKeys.dialText(keyCode) ?: return false
-        return startOutside(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", digits, null)))
-    }
-
-    /** DOWN on home with nothing below to move to opens the phone book, as the key's print says. */
-    private fun openContacts(): Boolean {
-        return startOutside(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI))
-    }
-
-    private fun startOutside(intent: Intent): Boolean {
-        return runCatching { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+        return mappings().actionFor(KeySlot(keyCode, KeyPress.TAP))?.let(keyActions::run) == true
     }
 
     fun showFavoritesGrid() {
@@ -370,7 +432,8 @@ class MainActivity : AppCompatActivity() {
                 return true
             }
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-                return !hasFocusableTargetInDirection(keyCode) && openContacts()
+                // With nothing below to move to, DOWN opens the phone book, as the key's print says.
+                return !hasFocusableTargetInDirection(keyCode) && keyActions.run(KeyAction.Contacts)
             }
             val targetPage = NavigationPolicy.edgeFallbackForDirection(currentPage, keyCode) ?: return false
             showPage(targetPage, addToBackStack = false)
@@ -433,8 +496,9 @@ class MainActivity : AppCompatActivity() {
             transaction.addToBackStack(page.tag)
         }
 
-        // Any page change other than the pick itself ends picking a favorite.
+        // Any page change other than the pick itself ends picking an app.
         favoritePickSlot = null
+        keyPickSlot = null
         transaction.commitNow()
         currentPage = page
         updateWallpaperVisibility(page)

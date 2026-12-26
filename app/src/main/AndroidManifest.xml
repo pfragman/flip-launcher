@@ -19,6 +19,10 @@
 
     <!-- Icon packs are found by the theme intents they answer; Android 11+ hides them otherwise. -->
     <queries>
+        <!-- Any app a key can open, and the phone's own screen for its programmable keys. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+        </intent>
         <intent>
             <action android:name="org.adw.launcher.THEMES" />
         </intent>

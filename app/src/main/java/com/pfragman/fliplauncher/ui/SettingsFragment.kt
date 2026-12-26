@@ -1,5 +1,8 @@
 package com.pfragman.fliplauncher.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -7,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.LayoutRes
 import androidx.annotation.StringRes
@@ -15,6 +19,10 @@ import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.icons.IconBitmaps
+import com.pfragman.fliplauncher.keys.KeyAction
+import com.pfragman.fliplauncher.keys.KeyMappingStore
+import com.pfragman.fliplauncher.keys.KeyPress
+import com.pfragman.fliplauncher.keys.KeySlot
 import com.pfragman.fliplauncher.ui.settings.ClockSettingsSection
 import com.pfragman.fliplauncher.ui.settings.IconsSettingsSection
 import com.pfragman.fliplauncher.ui.settings.KeysSettingsSection
@@ -31,6 +39,21 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
     private lateinit var wallpaperPicker: WallpaperSourcePicker
     private lateinit var clockFontPicker: ClockFontPicker
     private lateinit var iconPackPicker: IconPackFilePicker
+
+    /** The key a contact is being picked for; saved, because the phone may drop us behind its picker. */
+    private var contactSlot: KeySlot? = null
+    private val contactPicker = ContactNumberPicker(this) { entry ->
+        val slot = contactSlot
+        contactSlot = null
+        if (entry != null && slot != null) {
+            KeyMappingStore(requireContext()).set(slot, KeyAction.Call(entry.name, entry.number))
+            // Asked now rather than at the first call; without it the dialer opens with the number.
+            if (requireContext().checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+                askToCall.launch(Manifest.permission.CALL_PHONE)
+            }
+        }
+    }
+    private val askToCall = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     private lateinit var titleView: TextView
     private lateinit var titleIconView: ImageView
@@ -55,6 +78,9 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settingsRepository = SettingsRepository(requireContext())
+        contactSlot = savedInstanceState?.getString(KEY_CONTACT_SLOT)?.split(' ')?.let { (code, press) ->
+            KeySlot(code.toInt(), KeyPress.valueOf(press))
+        }
         // Activity result launchers must be registered before the fragment starts.
         wallpaperPicker = WallpaperSourcePicker(this, settingsRepository) {
             renderState()
@@ -79,11 +105,26 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         entries = buildEntries(view)
         entries.forEach { entry -> entry.row.setOnClickListener { openSection(entry) } }
 
+        val keyToShow = (activity as? MainActivity)?.takeKeyToShow()
+        if (keyToShow != null) {
+            showKey(keyToShow)
+            return
+        }
         val restored = savedInstanceState?.getInt(KEY_OPEN_SECTION, -1)?.let(entries::getOrNull)
         // onResume fills in the values, so they are read from the system only once per visit.
         if (restored != null) showSection(restored) else showMenu(entries.first().row)
         // The first focus request can land before the page is attached; repeat it once laid out.
         view.post { focusTarget()?.requestFocus() }
+    }
+
+    /** Back from choosing an app for a key: the Keys section again, at that key's line. */
+    private fun showKey(keyCode: Int) {
+        showSection(entries.first { it.layoutRes == R.layout.settings_keys })
+        scrollView.post {
+            val row = (openEntry?.section as? KeysSettingsSection)?.rowOf(keyCode) ?: focusTarget() ?: return@post
+            row.requestFocus()
+            row.requestRectangleOnScreen(Rect(0, 0, row.width, row.height), true)
+        }
     }
 
     override fun onResume() {
@@ -94,6 +135,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         openEntry?.let { outState.putInt(KEY_OPEN_SECTION, entries.indexOf(it)) }
+        contactSlot?.let { outState.putString(KEY_CONTACT_SLOT, "${it.keyCode} ${it.press.name}") }
     }
 
     override fun onPause() {
@@ -138,7 +180,12 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
             MenuEntry(
                 view.findViewById(R.id.menu_keys), R.string.settings_section_keys, R.drawable.retro_keyboard, R.layout.settings_keys,
                 summary = { KeysSettingsSection.summary(context, settings) },
-                createSection = { KeysSettingsSection(it, settings) }
+                createSection = {
+                    KeysSettingsSection(it, settings) { slot ->
+                        contactSlot = slot
+                        contactPicker.pick()
+                    }
+                }
             ),
             MenuEntry(
                 view.findViewById(R.id.menu_setup), R.string.settings_section_setup, R.drawable.retro_computer, R.layout.settings_setup,
@@ -226,5 +273,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
 
     companion object {
         private const val KEY_OPEN_SECTION = "open_settings_section"
+        private const val KEY_CONTACT_SLOT = "key_contact_slot"
     }
 }

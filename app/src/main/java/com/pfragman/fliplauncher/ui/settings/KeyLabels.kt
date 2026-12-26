@@ -1,0 +1,73 @@
+package com.pfragman.fliplauncher.ui.settings
+
+import android.content.ComponentName
+import android.content.Context
+import android.view.KeyEvent
+import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.keys.KeyAction
+import com.pfragman.fliplauncher.keys.KeyMappingStore
+import com.pfragman.fliplauncher.keys.KeyMappings
+import com.pfragman.fliplauncher.navigation.LauncherPageId
+import com.pfragman.fliplauncher.ui.KeyNames
+import com.pfragman.fliplauncher.ui.SoftKey
+import com.pfragman.fliplauncher.ui.SoftKeyCodes
+import com.pfragman.fliplauncher.ui.SoftKeyMap
+
+/** The words the Keys page uses for keys and for what they do. */
+class KeyLabels(private val context: Context, private val store: KeyMappingStore, private val softKeys: () -> SoftKeyMap) {
+
+    /** Android knows what is printed on a key only for digits, * and #; the rest get a usual name the user can change. */
+    fun name(keyCode: Int): String = store.nameOf(keyCode) ?: standardName(keyCode)
+
+    fun standardName(keyCode: Int): String {
+        (KeyMappings.builtInDigit(keyCode))?.let { return it }
+        val fixed = when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP -> R.string.key_name_up
+            KeyEvent.KEYCODE_DPAD_DOWN -> R.string.key_name_down
+            KeyEvent.KEYCODE_DPAD_LEFT -> R.string.key_name_left
+            KeyEvent.KEYCODE_DPAD_RIGHT -> R.string.key_name_right
+            KeyEvent.KEYCODE_DPAD_CENTER -> R.string.key_name_center
+            KeyEvent.KEYCODE_CALL -> R.string.key_name_call
+            KeyEvent.KEYCODE_APP_SWITCH -> R.string.key_name_recents
+            else -> when (SoftKeyCodes.softKeyFor(keyCode, softKeys())) {
+                SoftKey.LEFT -> R.string.key_name_soft_left
+                SoftKey.RIGHT -> R.string.key_name_soft_right
+                null -> return KeyNames.of(keyCode)
+            }
+        }
+        return context.getString(fixed)
+    }
+
+    /** Digits and arrows say what they are; every other key may be printed with something else. */
+    fun canRename(keyCode: Int): Boolean {
+        return KeyMappings.builtInDigit(keyCode) == null && keyCode !in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_CENTER
+    }
+
+    fun action(action: KeyAction?): String = when (action) {
+        null, KeyAction.Nothing -> context.getString(R.string.key_action_nothing)
+        is KeyAction.App -> appName(action.componentKey)
+        is KeyAction.Page -> page(action.page)
+        is KeyAction.Call -> action.name
+        is KeyAction.Dial -> context.getString(R.string.key_action_dial)
+        KeyAction.Contacts -> context.getString(R.string.key_action_contacts)
+        KeyAction.Camera -> context.getString(R.string.key_action_camera)
+    }
+
+    fun page(page: LauncherPageId): String = context.getString(
+        when (page) {
+            LauncherPageId.MAIN -> R.string.page_main
+            LauncherPageId.SETTINGS -> R.string.key_page_settings
+            LauncherPageId.FAVORITES -> R.string.key_page_favorites
+            LauncherPageId.QUICK_TOGGLES -> R.string.key_page_quick_settings
+            LauncherPageId.APP_DRAWER -> R.string.key_page_app_list
+            LauncherPageId.SPEED_DIAL -> R.string.key_page_call_favorites
+        }
+    )
+
+    private fun appName(componentKey: String): String {
+        val component = ComponentName.unflattenFromString(componentKey)
+        val packages = context.packageManager
+        return runCatching { packages.getActivityInfo(component!!, 0).loadLabel(packages).toString() }
+            .getOrDefault(context.getString(R.string.key_action_app_missing))
+    }
+}

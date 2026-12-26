@@ -158,12 +158,18 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
         }
     }
 
-    private fun focusFirstItem(): Boolean {
-        val first = listOf(notificationAccessButton, callCard)
-            .firstOrNull { it.visibility == View.VISIBLE && it.isFocusable }
-            ?: return false
-        return first.requestFocus()
+    /** True while [keyCode] has a job on what home is showing, such as answering a call, whatever the user set it to. */
+    fun needsKey(keyCode: Int): Boolean {
+        if (view == null || keyCode !in MOVING_KEYS) {
+            return false
+        }
+        val onItem = pageRoot.findFocus().let { it != null && it != pageRoot }
+        return onItem || (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && firstItem() != null)
     }
+
+    private fun firstItem(): View? = listOf(notificationAccessButton, callCard).firstOrNull { it.visibility == View.VISIBLE && it.isFocusable }
+
+    private fun focusFirstItem(): Boolean = firstItem()?.requestFocus() == true
 
     private fun returnToEmptyStateIfTopmost(): Boolean {
         val focused = view?.findFocus() ?: return false
@@ -357,5 +363,9 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
 
     companion object {
         private const val MEDIA_REFRESH_INTERVAL_MS = 1000L
+        private val MOVING_KEYS = setOf(
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER
+        )
     }
 }

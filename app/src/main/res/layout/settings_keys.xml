@@ -7,6 +7,13 @@
     android:orientation="vertical"
     android:visibility="gone">
 
+    <!-- The phone's own keys are added below this line. -->
+    <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_key_find"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_key_find"
+        app:settingTitle="@string/settings_key_find_title" />
+
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_key_left"
         style="@style/SettingsItem"

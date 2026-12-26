@@ -27,7 +27,8 @@ import com.pfragman.fliplauncher.icons.IconPacks
  * row to the first, in the list and in the rail. 2-9 jump by letter. Left soft key: View options.
  * Right soft key, when an icon pack is installed: pick another icon for the focused app.
  * Opened from a favorites cell, center puts the app into that cell instead of launching it,
- * the right soft key empties the cell and the left one cancels.
+ * the right soft key empties the cell and the left one cancels. Opened from Settings > Keys, center
+ * makes the app what that key opens.
  */
 class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapter.Callbacks,
     SoftKeyPage, PageNavigationHandler {
@@ -99,6 +100,10 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
     }
 
     override fun onAppSelected(app: LaunchableApp) {
+        if (launcher()?.keyPickSlot != null) {
+            launcher()?.endKeyPick(app.componentKey)
+            return
+        }
         val slot = launcher()?.favoritePickSlot
         if (slot != null) {
             favoritesRepository.setSlot(slot, app.componentKey)
@@ -115,6 +120,9 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         if (!isAdded) {
             return SoftKeys()
         }
+        if (launcher()?.keyPickSlot != null) {
+            return SoftKeys(left = getString(R.string.soft_key_cancel))
+        }
         val slot = launcher()?.favoritePickSlot ?: return SoftKeys(
             left = getString(R.string.soft_key_view),
             right = getString(R.string.soft_key_icon).takeIf { focusedApp() != null && iconPacks().isNotEmpty() }
@@ -124,6 +132,10 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
     }
 
     override fun onSoftKey(key: SoftKey): Boolean {
+        if (launcher()?.keyPickSlot != null) {
+            if (key == SoftKey.LEFT) launcher()?.endKeyPick(null)
+            return key == SoftKey.LEFT
+        }
         val slot = launcher()?.favoritePickSlot
         if (slot == null) {
             if (key == SoftKey.LEFT) openPageSettings()
@@ -139,8 +151,12 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         return true
     }
 
-    /** BACK while picking a favorite returns to the favorites grid instead of home. */
+    /** BACK while picking returns to the favorites grid or the Keys page instead of home. */
     override fun handleBack(): Boolean {
+        if (launcher()?.keyPickSlot != null) {
+            launcher()?.endKeyPick(null)
+            return true
+        }
         if (launcher()?.favoritePickSlot == null) {
             return false
         }
