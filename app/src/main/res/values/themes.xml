@@ -162,16 +162,4 @@
         <item name="android:layout_marginStart">7dp</item>
         <item name="android:background">?attr/themeTitleFill</item>
     </style>
-
-    <!-- One arrow of the picture that shows which key setup means. -->
-    <style name="SetupArrow">
-        <item name="android:layout_width">34dp</item>
-        <item name="android:layout_height">34dp</item>
-        <item name="android:layout_margin">1dp</item>
-        <item name="android:background">?attr/themeKeycap</item>
-        <item name="android:gravity">center</item>
-        <item name="android:includeFontPadding">false</item>
-        <item name="android:textColor">?attr/themeKeycapText</item>
-        <item name="android:textSize">13sp</item>
-    </style>
 </resources>

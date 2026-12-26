@@ -43,6 +43,10 @@
         <item name="themeProgressColor">@color/retro_navy</item>
         <item name="themeProgressColorPaused">@color/retro_shade</item>
 
+        <item name="themeDpad">@drawable/retro_dpad</item>
+        <item name="themeDpadMap">@drawable/retro_dpad_map</item>
+        <item name="themeDpadText">@color/retro_wallpaper_text</item>
+
         <item name="themeModifierKeyBar">@drawable/retro_task_bar</item>
         <item name="themeModifierKey">@drawable/retro_button_up</item>
         <item name="themeModifierKeyText">@color/retro_black</item>

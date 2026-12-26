@@ -58,7 +58,10 @@ class SetupWizardTest {
     fun wholeSetup_fromTheFirstKeyToHome() {
         shows(R.id.setup_message, R.string.setup_welcome)
         press(KeyEvent.KEYCODE_DPAD_UP)
-        shows(R.id.setup_note, R.string.setup_not_middle)
+        shows(R.id.setup_note, R.string.setup_wrong_1)
+        press(KeyEvent.KEYCODE_BACK)
+        shows(R.id.setup_note, R.string.setup_wrong_2)
+        assertEquals("Misclicks: 2", shown(R.id.setup_counter))
         press(KeyEvent.KEYCODE_DPAD_CENTER)
 
         shows(R.id.setup_message, R.string.setup_left)
@@ -80,7 +83,7 @@ class SetupWizardTest {
         press(KeyEvent.KEYCODE_F2)
         shows(R.id.setup_message, R.string.setup_allow)
         press(KeyEvent.KEYCODE_F2)
-        shows(R.id.setup_message, R.string.setup_about)
+        LauncherUiTestHelper.waitForCheck { assertTrue(shown(R.id.setup_message).startsWith(text(R.string.setup_about))) }
         press(KeyEvent.KEYCODE_F2)
         shows(R.id.setup_map_hint, R.string.setup_ready)
         press(KeyEvent.KEYCODE_DPAD_CENTER)
@@ -144,13 +147,42 @@ class SetupWizardTest {
 
     @Test
     fun setup_goesOnFromTheSameScreen() {
-        repeat(3) { press(KeyEvent.KEYCODE_DPAD_CENTER) } // skips both modifier keys
+        press(KeyEvent.KEYCODE_DPAD_CENTER)
+        press(KeyEvent.KEYCODE_F1)
+        press(KeyEvent.KEYCODE_F2)
         press(KeyEvent.KEYCODE_F2)
         shows(R.id.setup_message, R.string.setup_allow)
         activityRule.scenario.recreate()
         shows(R.id.setup_message, R.string.setup_allow)
         assertEquals(SetupStage.ALLOW, setup.stage())
         assertTrue(settings.getModifierKeyMap().isDefault)
+    }
+
+    @Test
+    fun wrongKey69Times_goesOnByItself_andCenterIsRememberedForIt() {
+        repeat(68) { press(KeyEvent.KEYCODE_DPAD_UP) }
+        shows(R.id.setup_note, R.string.setup_wrong_dots)
+        press(KeyEvent.KEYCODE_DPAD_UP)
+        shows(R.id.setup_message, R.string.setup_left)
+        shows(R.id.setup_note, R.string.setup_wrong_nice)
+        press(KeyEvent.KEYCODE_DPAD_CENTER)
+        shows(R.id.setup_note, R.string.setup_center_again)
+        press(KeyEvent.KEYCODE_DPAD_CENTER) // the way on for a phone without a free key
+        shows(R.id.setup_message, R.string.setup_right)
+    }
+
+    @Test
+    fun centerForTheRightKey_meansWaiting_andNoKeyHelps() {
+        press(KeyEvent.KEYCODE_DPAD_CENTER)
+        press(KeyEvent.KEYCODE_DPAD_CENTER)
+        shows(R.id.setup_note, R.string.key_taken) // no dots seen, so the plain answer
+        press(KeyEvent.KEYCODE_F1)
+        press(KeyEvent.KEYCODE_DPAD_CENTER)
+        LauncherUiTestHelper.waitForCheck { assertTrue(shown(R.id.setup_counter).endsWith("seconds left")) }
+        assertEquals("" to "", labels())
+        listOf(KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_F2, KeyEvent.KEYCODE_DPAD_CENTER).forEach(::press)
+        shows(R.id.setup_message, R.string.setup_right)
+        LauncherUiTestHelper.waitForCheck(timeoutMs = 33_000L) { assertEquals(text(R.string.setup_look), shown(R.id.setup_map_hint)) }
     }
 
     private fun press(keyCode: Int) {

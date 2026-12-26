@@ -48,6 +48,11 @@
         <attr name="themeProgressColor" format="color" />
         <attr name="themeProgressColorPaused" format="color" />
 
+        <!-- The phone's arrow keys: with the middle one marked, and as the ground of the setup's map. -->
+        <attr name="themeDpad" format="reference" />
+        <attr name="themeDpadMap" format="reference" />
+        <attr name="themeDpadText" format="color" />
+
         <!-- The modifier key bar and the three keys on it. -->
         <attr name="themeModifierKeyBar" format="reference|color" />
         <attr name="themeModifierKey" format="reference" />

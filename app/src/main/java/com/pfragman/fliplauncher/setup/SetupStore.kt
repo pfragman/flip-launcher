@@ -30,6 +30,12 @@ class SetupStore(context: Context) {
 
     fun setSeen(keyCode: Int) = prefs.edit().putBoolean(SEEN + keyCode, true).apply()
 
+    /** How often the user pressed something else than the middle key on the first screen. */
+    fun wrongPresses(): Int = prefs.getInt(WRONG_PRESSES, 0)
+
+    /** Counts one more and gives the new number. */
+    fun addWrongPress(): Int = (wrongPresses() + 1).also { prefs.edit().putInt(WRONG_PRESSES, it).apply() }
+
     private fun isFreshInstall(): Boolean = runCatching {
         val info = appContext.packageManager.getPackageInfo(appContext.packageName, 0)
         info.firstInstallTime == info.lastUpdateTime
@@ -39,6 +45,7 @@ class SetupStore(context: Context) {
         const val PREFS_NAME = "setup_wizard"
         const val STAGE = "stage"
         const val SEEN = "seen_"
+        const val WRONG_PRESSES = "wrong_presses"
         const val FINISHED = "finished"
     }
 }

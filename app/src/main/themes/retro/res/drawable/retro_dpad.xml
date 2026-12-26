@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The arrow keys as a real phone has them: four black keys around a silver ring. The middle one is lit, because that is the one setup asks for. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <path android:pathData="M0,0h200v200h-200z" android:fillColor="#6E6E6E" />
+    <path android:pathData="M2,2h198v198h-198z" android:fillColor="#E8E8E8" />
+    <path android:pathData="M2,2h196v196h-196z" android:fillColor="#050505" />
+    <path android:pathData="M5,5L195,5L150,50L50,50z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="100.0" android:startY="5" android:endX="100.0" android:endY="50" android:startColor="#4A4A4A" android:endColor="#1C1C1C" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M5,195L195,195L150,150L50,150z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="100.0" android:startY="150" android:endX="100.0" android:endY="195" android:startColor="#262626" android:endColor="#101010" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M5,5L50,50L50,150L5,195z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="5" android:startY="100.0" android:endX="50" android:endY="100.0" android:startColor="#383838" android:endColor="#181818" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M195,5L150,50L150,150L195,195z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="150" android:startY="100.0" android:endX="195" android:endY="100.0" android:startColor="#1C1C1C" android:endColor="#303030" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M5,5L50,50M195,5L150,50M5,195L50,150M195,195L150,150" android:strokeColor="#000000" android:strokeWidth="1.5" />
+    <path android:pathData="M50,50H150V150H50z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="50" android:startY="50" android:endX="150" android:endY="150" android:startColor="#F4F4F4" android:endColor="#8A8A8A" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M50,150L68,132H132V68L150,50V150z" android:fillColor="#33000000" />
+    <path android:pathData="M66,66H134V134H66z" android:fillColor="#202020" />
+    <path android:pathData="M68,68H132V132H68z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="100.0" android:startY="68" android:endX="100.0" android:endY="132" android:startColor="#2A2AD0" android:endColor="#000070" />
+        </aapt:attr>
+    </path>
+    <path android:pathData="M100,17L110,35H90z" android:strokeColor="#F2F2F2" android:strokeWidth="3" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    <path android:pathData="M100,170C95,166 88,165 83,167V183C88,181 95,182 100,186C105,182 112,181 117,183V167C112,165 105,166 100,170zM100,170V186" android:strokeColor="#F2F2F2" android:strokeWidth="2.6" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    <path android:pathData="M20,91V86H35V102H32M13,94H29V111H13zM13,98L21,104L29,98" android:strokeColor="#F2F2F2" android:strokeWidth="2.4" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    <path android:pathData="M166,104V87H179V92M171,92H184V113H171zM178,103H192M188,99L192,103L188,107" android:strokeColor="#F2F2F2" android:strokeWidth="2.4" android:strokeLineJoin="round" android:strokeLineCap="round" />
+    <path android:pathData="M94,94h12v12h-12z" android:fillColor="#FFFFFF" />
+</vector>

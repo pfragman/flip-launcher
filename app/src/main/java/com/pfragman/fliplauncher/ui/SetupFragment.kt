@@ -2,11 +2,14 @@ package com.pfragman.fliplauncher.ui
 
 import android.app.Activity
 import android.content.Intent
+import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
+import android.text.TextUtils
 import android.view.KeyEvent
 import android.view.View
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.AttrRes
@@ -25,10 +28,12 @@ import com.pfragman.fliplauncher.keys.PhoneKeys
 import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.notifications.NotificationAccess
 import com.pfragman.fliplauncher.setup.KeyChoice
+import com.pfragman.fliplauncher.setup.SetupJokes
 import com.pfragman.fliplauncher.setup.SetupKeys
 import com.pfragman.fliplauncher.setup.SetupStage
 import com.pfragman.fliplauncher.setup.SetupStore
 import com.pfragman.fliplauncher.ui.settings.KeyLabels
+import java.time.LocalTime
 
 /**
  * The first-start setup: each key pressed teaches one thing and sets it up at the same time. The
@@ -43,13 +48,18 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
     private lateinit var labels: KeyLabels
     private lateinit var root: View
     private lateinit var noteView: TextView
+    private lateinit var scrollView: ScrollView
     private lateinit var homeRow: SettingsItemView
     private lateinit var notificationsRow: SettingsItemView
     private lateinit var tiles: List<SetupMapTile>
     private val present by lazy { PhoneKeys.present() }
 
     private var stage = SetupStage.WELCOME
-    private var askedForKey: Int? = null
+    private var skippedLeft = false
+
+    /** Until then the right key's screen takes no key; null while nobody has to wait. */
+    private var waitUntilMs: Long? = null
+    private val waitTick = Runnable { showWait() }
     private var listening = false
     private var note: String? = null
     private var homeAskedAtMs = 0L
@@ -71,6 +81,10 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         labels = KeyLabels(context, keyStore, settings::getModifierKeyMap)
         root = view
         noteView = view.findViewById(R.id.setup_note)
+        scrollView = view.findViewById(R.id.setup_scroll)
+        scrollView.setOnScrollChangeListener { _, _, _, _, _ -> showCounter() }
+        // Whether the text fits is known only once it is laid out.
+        scrollView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> scrollView.post { if (this.view != null) showCounter() } }
         homeRow = view.findViewById<SettingsItemView>(R.id.setup_home).also { it.onWindow = true }
         notificationsRow = view.findViewById<SettingsItemView>(R.id.setup_notifications).also { it.onWindow = true }
         tiles = TILES.map { (id, keyCode) -> SetupMapTile(view.findViewById(id), keyCode) }
@@ -90,9 +104,11 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         // The first focus request can land before the page is attached; repeat it once laid out.
         root.post { if (view != null) focusStage() }
         listen()
+        showWait()
     }
 
     override fun onPause() {
+        root.removeCallbacks(waitTick)
         stopListening()
         super.onPause()
     }
@@ -102,7 +118,7 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
     private fun goTo(next: SetupStage, note: String? = null) {
         stopListening()
         stage = next
-        askedForKey = null
+        skippedLeft = false
         launcher()?.setSetupStage(next)
         render(note)
         focusStage()
@@ -142,17 +158,25 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
     }
 
     private fun onAnswer(keyCode: Int?) {
+        if (waitUntilMs != null) {
+            listen() // Every key ends here until the time is up.
+            return
+        }
         if (keyCode == null) {
-            if (stage.previous() != null) handleBack() else listen()
+            if (stage == SetupStage.WELCOME) onWrongPress() else handleBack()
+            return
+        }
+        // Arrows can't be modifier keys, so they are free to scroll a text that does not fit.
+        if (stage != SetupStage.WELCOME && isTextCut() && scroll(keyCode)) {
+            listen()
             return
         }
         val map = settings.getModifierKeyMap()
         val choice = when (stage) {
             SetupStage.LEFT_KEY -> SetupKeys.modifier(map, ModifierKey.LEFT, keyCode)
             SetupStage.RIGHT_KEY -> SetupKeys.modifier(map, ModifierKey.RIGHT, keyCode)
-            else -> SetupKeys.select(map, keyCode, present, askedForKey)
+            else -> SetupKeys.select(map, keyCode, present)
         }
-        askedForKey = keyCode
         when (choice) {
             is KeyChoice.Take -> {
                 // It arrived, so it is ours, unless the phone opens something in the next moment.
@@ -160,11 +184,54 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
                 settings.setModifierKeyMap(choice.map)
                 goOn()
             }
-            KeyChoice.Skip -> goOn()
-            KeyChoice.Taken -> askAgain(if (stage == SetupStage.WELCOME) R.string.setup_not_middle else R.string.key_taken)
+            KeyChoice.Skip -> onCenterInstead()
+            KeyChoice.Taken -> if (stage == SetupStage.WELCOME) onWrongPress() else askAgain(R.string.key_taken)
             KeyChoice.OtherSide -> askAgain(R.string.setup_key_other_side)
-            KeyChoice.AskAgain -> askAgain(R.string.setup_not_middle_again)
         }
+    }
+
+    private fun onWrongPress() {
+        val count = setup.addWrongPress()
+        val answer = SetupJokes.answer(count)
+        if (count >= SetupJokes.NICE) goTo(SetupStage.LEFT_KEY, getString(answer)) else askAgain(answer)
+    }
+
+    /**
+     * The middle key where a modifier key was asked for. On a phone without a free key it is the way
+     * on: for the left one at the second press, for the right one after a wait.
+     */
+    private fun onCenterInstead() {
+        if (stage == SetupStage.RIGHT_KEY) {
+            waitUntilMs = SystemClock.elapsedRealtime() + SetupJokes.WAIT_MS
+            showNote(getString(R.string.setup_wait, wifiAddress()))
+            launcher()?.refreshModifierKeys()
+            listen()
+            showWait()
+        } else if (skippedLeft) {
+            goOn()
+        } else {
+            skippedLeft = true
+            askAgain(if (SetupJokes.hasSeenDots(setup.wrongPresses())) R.string.setup_center_again else R.string.key_taken)
+        }
+    }
+
+    /** Counts down, and goes on when the time is up. */
+    private fun showWait() {
+        val left = (waitUntilMs ?: return) - SystemClock.elapsedRealtime()
+        if (left <= 0) {
+            waitUntilMs = null
+            goOn()
+            return
+        }
+        showCounter()
+        root.postDelayed(waitTick, (left - 1) % MS_PER_SECOND + 1)
+    }
+
+    /** Only ever shown on this screen. The launcher has no internet permission, so it can't send it anywhere. */
+    private fun wifiAddress(): String {
+        @Suppress("DEPRECATION") // The newer way needs one more permission.
+        val address = requireContext().applicationContext.getSystemService(WifiManager::class.java)?.connectionInfo?.ipAddress ?: 0
+        return if (address == 0) NO_ADDRESS else (0..3).joinToString(".") { (address shr (it * 8) and 0xFF).toString() }
     }
 
     private fun askAgain(@StringRes note: Int) {
@@ -175,6 +242,10 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
     /** The phone did something of its own for the key pressed on [asked], maybe a moment after it was taken. */
     private fun onPhoneReacted(asked: SetupStage, keyCode: Int?) {
         if (view == null) {
+            return
+        }
+        if (waitUntilMs != null) {
+            listen()
             return
         }
         if (keyCode != null && labels.canRename(keyCode)) {
@@ -194,7 +265,8 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         }
         val isCenter = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
         val known = isCenter || KeyMappings.types(keyCode) || keyCode in OTHER_KEYS
-        if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) {
+        val scrolls = stage == SetupStage.ABOUT && !isCenter
+        if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0 && !scrolls) {
             return known
         }
         // From here on, nothing that happens is the phone's answer to a key pressed before.
@@ -202,9 +274,23 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         when {
             stage == SetupStage.LOOK_AROUND -> lookAt(if (isCenter) KeyEvent.KEYCODE_DPAD_CENTER else keyCode)
             isCenter -> goOn()
+            else -> scroll(keyCode)
         }
         return known
     }
+
+    /** Up and Down move through a long text; false for every other key. */
+    private fun scroll(keyCode: Int): Boolean {
+        val direction = when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP -> -1
+            KeyEvent.KEYCODE_DPAD_DOWN -> 1
+            else -> return false
+        }
+        scrollView.smoothScrollBy(0, direction * scrollView.height / 2)
+        return true
+    }
+
+    private fun isTextCut(): Boolean = scrollView.isShown && (scrollView.canScrollVertically(1) || scrollView.canScrollVertically(-1))
 
     /** Opens the place this key leads to on home. What lies outside the launcher is only told, so nobody gets lost. */
     private fun lookAt(keyCode: Int) {
@@ -271,7 +357,7 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
             else -> R.string.setup_modifier_title
         }
         showTitle(window, getString(title), getString(R.string.setup_step, stepOf(stage), STEPS))
-        window.findViewById<View>(R.id.setup_arrows).isVisible = stage == SetupStage.WELCOME
+        window.findViewById<View>(R.id.setup_dpad).isVisible = stage == SetupStage.WELCOME
         window.findViewById<View>(R.id.setup_allow_list).isVisible = stage == SetupStage.ALLOW
         val message = when (stage) {
             SetupStage.WELCOME -> R.string.setup_welcome
@@ -280,7 +366,12 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
             SetupStage.ALLOW -> R.string.setup_allow
             else -> R.string.setup_about
         }
-        window.findViewById<TextView>(R.id.setup_message).text = resources.getText(message)
+        window.findViewById<TextView>(R.id.setup_message).text = if (stage == SetupStage.ABOUT) {
+            TextUtils.concat(resources.getText(message), " ", getString(SetupJokes.goodbye(LocalTime.now().hour)))
+        } else {
+            resources.getText(message)
+        }
+        scrollView.scrollTo(0, 0)
         if (stage == SetupStage.ALLOW) {
             homeRow.setValue(doneOrToDo(HomeApp.isDefault(requireContext())))
             notificationsRow.setValue(doneOrToDo(NotificationAccess.isEnabled(requireContext())))
@@ -346,6 +437,23 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         }
         noteView.text = note
         noteView.isVisible = note != null
+        showCounter()
+    }
+
+    /** The line below: how long there is still to wait, the wrong presses, or that the text goes on. */
+    private fun showCounter() {
+        val wrong = setup.wrongPresses()
+        val wait = waitUntilMs
+        val text = when {
+            wait != null -> getString(R.string.setup_wait_left, (wait - SystemClock.elapsedRealtime() + MS_PER_SECOND - 1) / MS_PER_SECOND)
+            stage == SetupStage.WELCOME && wrong > 0 -> getString(R.string.setup_wrong_count, wrong)
+            isTextCut() -> getString(if (scrollView.canScrollVertically(1)) R.string.setup_more_down else R.string.setup_more_up)
+            else -> null
+        }
+        root.findViewById<TextView>(R.id.setup_counter).apply {
+            if (this.text.toString() != text.orEmpty()) this.text = text
+            isVisible = text != null
+        }
     }
 
     /** The page itself holds the focus, except where there are lines to choose from. */
@@ -365,7 +473,7 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         return when (stage) {
             SetupStage.WELCOME -> ModifierKeys()
             SetupStage.LEFT_KEY -> ModifierKeys(left = getString(R.string.setup_this_one))
-            SetupStage.RIGHT_KEY -> ModifierKeys(right = getString(R.string.setup_this_one))
+            SetupStage.RIGHT_KEY -> if (waitUntilMs != null) ModifierKeys() else ModifierKeys(right = getString(R.string.setup_this_one))
             SetupStage.LOOK_AROUND -> ModifierKeys(right = getString(if (seenTiles().size == tiles.size) R.string.modifier_key_next else R.string.modifier_key_skip))
             SetupStage.ALLOW -> ModifierKeys(right = getString(if (isAllAllowed()) R.string.modifier_key_next else R.string.modifier_key_later))
             SetupStage.ABOUT -> ModifierKeys(right = getString(R.string.modifier_key_next))
@@ -387,6 +495,8 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
     private companion object {
         const val STEPS = 5
         const val UNSEEN_MS = 700L
+        const val MS_PER_SECOND = 1000L
+        const val NO_ADDRESS = "127.0.0.1"
 
         val TILES = listOf(
             R.id.setup_tile_up to KeyEvent.KEYCODE_DPAD_UP,

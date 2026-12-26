@@ -41,7 +41,8 @@ class KeyLearner {
             return true
         }
         val waiting = request ?: return false
-        if (event.action != KeyEvent.ACTION_DOWN) {
+        // A key still held from before was not pressed for this request.
+        if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) {
             return true
         }
         request = null

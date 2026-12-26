@@ -16,23 +16,37 @@ class SetupTest {
     private val none = ModifierKeyMap()
 
     @Test
-    fun select_takesTheMiddleKeyAtOnce_andAnotherKeyOnlyTheSecondTime() {
-        assertEquals(KeyChoice.Take(none), SetupKeys.select(none, KeyEvent.KEYCODE_DPAD_CENTER, phone, null))
-        assertEquals(KeyChoice.AskAgain, SetupKeys.select(none, KeyEvent.KEYCODE_F1, phone, null))
-        assertEquals(KeyChoice.AskAgain, SetupKeys.select(none, KeyEvent.KEYCODE_F1, phone, KeyEvent.KEYCODE_F2))
-        assertEquals(KeyChoice.Take(ModifierKeyMap(center = KeyEvent.KEYCODE_F1)), SetupKeys.select(none, KeyEvent.KEYCODE_F1, phone, KeyEvent.KEYCODE_F1))
+    fun select_isTheMiddleKey_andNoOther() {
+        assertEquals(KeyChoice.Take(none), SetupKeys.select(none, KeyEvent.KEYCODE_DPAD_CENTER, phone))
+        assertEquals(KeyChoice.Taken, SetupKeys.select(none, KeyEvent.KEYCODE_F1, phone))
     }
 
     @Test
     fun select_onAPhoneWithoutAMiddleKey_takesTheFirstKey() {
-        val choice = SetupKeys.select(none, KeyEvent.KEYCODE_F1, setOf(KeyEvent.KEYCODE_F1), null)
+        val choice = SetupKeys.select(none, KeyEvent.KEYCODE_F1, setOf(KeyEvent.KEYCODE_F1))
         assertEquals(KeyChoice.Take(ModifierKeyMap(center = KeyEvent.KEYCODE_F1)), choice)
+    }
+
+    @Test
+    fun wrongPresses_areAnsweredInTurn_thenWithDotsUpTo69() {
+        val first = listOf(R.string.setup_wrong_1, R.string.setup_wrong_2, R.string.setup_wrong_3, R.string.setup_wrong_4)
+        assertEquals(first, (1..4).map(SetupJokes::answer))
+        assertTrue((5..68).all { SetupJokes.answer(it) == R.string.setup_wrong_dots && SetupJokes.hasSeenDots(it) })
+        assertEquals(R.string.setup_wrong_nice, SetupJokes.answer(69))
+        assertFalse(SetupJokes.hasSeenDots(4))
+    }
+
+    @Test
+    fun goodbye_followsTheClock() {
+        val hours = mapOf(3 to R.string.setup_bye_night, 4 to R.string.setup_bye_morning, 6 to R.string.setup_bye_morning, 7 to R.string.setup_bye_day,
+            17 to R.string.setup_bye_day, 18 to R.string.setup_bye_evening, 19 to R.string.setup_bye_evening, 20 to R.string.setup_bye_night, 0 to R.string.setup_bye_night)
+        hours.forEach { (hour, text) -> assertEquals("at $hour", text, SetupJokes.goodbye(hour)) }
     }
 
     @Test
     fun arrowsNumbersAndBack_keepTheirJob() {
         listOf(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_5, KeyEvent.KEYCODE_POUND, KeyEvent.KEYCODE_VOLUME_UP).forEach {
-            assertEquals(KeyChoice.Taken, SetupKeys.select(none, it, phone, null))
+            assertEquals(KeyChoice.Taken, SetupKeys.select(none, it, phone))
             assertEquals(KeyChoice.Taken, SetupKeys.modifier(none, ModifierKey.LEFT, it))
         }
     }
