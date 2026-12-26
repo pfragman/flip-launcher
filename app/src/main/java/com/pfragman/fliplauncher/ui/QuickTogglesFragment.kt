@@ -22,10 +22,11 @@ import com.pfragman.fliplauncher.notifications.NotificationState
  * The page left of home, like a phone's pulled-down shade, drawn as small grey windows: a
  * controls window of six buttons on top, one window per notification below. Center on a button
  * switches it, or opens the phone's page for it where Android lets no app switch it (Wi-Fi,
- * hotspot). Holding center opens its settings (see [QuickTileView]). Right soft key opens System
- * settings; left soft key clears the focused notification.
+ * hotspot). Holding center opens its settings (see [QuickTileView]). Keys 1-6 press the buttons in
+ * the order they are shown, from anywhere on the page. Right soft key opens System settings; left
+ * soft key clears the focused notification.
  */
-class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyPage {
+class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyPage, PageNavigationHandler {
     private lateinit var watcher: QuickSettingsWatcher
     private lateinit var notificationList: NotificationListSection
 
@@ -33,6 +34,9 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
     private lateinit var bluetoothTile: QuickTileView
     private lateinit var soundTile: QuickTileView
     private lateinit var dndTile: QuickTileView
+
+    /** All buttons as shown, left to right and top to bottom; key 1 presses the first. */
+    private var tilesInOrder: List<QuickTileView> = emptyList()
 
     private val notificationListener: (NotificationState) -> Unit = { renderNotifications(it) }
 
@@ -90,13 +94,22 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
         return true
     }
 
+    override fun handleBack(): Boolean = false
+
+    /** Focus stays where it is, so a number pressed on a notification does not lose the place in the list. */
+    override fun handleKey(keyCode: Int): Boolean {
+        val tile = FavoriteKeys.slotForKey(keyCode)?.let(tilesInOrder::getOrNull) ?: return false
+        return tile.performClick()
+    }
+
     private fun bindTiles(view: View) {
         wifiTile = bindTile(view, R.id.tile_wifi, { open(SystemScreens::openWifi) }) { open(SystemScreens::openWirelessSettings) }
         bluetoothTile = bindTile(view, R.id.tile_bluetooth, ::toggleBluetooth) { open(SystemScreens::openBluetooth) }
-        bindTile(view, R.id.tile_hotspot, { open(SystemScreens::openHotspot) }) { open(SystemScreens::openTethering) }
+        val hotspotTile = bindTile(view, R.id.tile_hotspot, { open(SystemScreens::openHotspot) }) { open(SystemScreens::openTethering) }
         soundTile = bindTile(view, R.id.tile_sound, ::cycleRingerMode) { open(SystemScreens::openSound) }
         dndTile = bindTile(view, R.id.tile_dnd, ::toggleDoNotDisturb) { open(SystemScreens::openDoNotDisturb) }
-        bindTile(view, R.id.tile_timer, ::pickTimer) { open(SystemScreens::showTimers) }
+        val timerTile = bindTile(view, R.id.tile_timer, ::pickTimer) { open(SystemScreens::showTimers) }
+        tilesInOrder = listOf(wifiTile, bluetoothTile, hotspotTile, soundTile, dndTile, timerTile)
     }
 
     private fun bindTile(view: View, @IdRes id: Int, onPress: () -> Unit, onHold: () -> Unit): QuickTileView {

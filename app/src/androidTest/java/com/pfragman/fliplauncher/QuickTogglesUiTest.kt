@@ -21,6 +21,7 @@ import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.notifications.NotificationBridge
 import com.pfragman.fliplauncher.notifications.NotificationSnapshot
 import com.pfragman.fliplauncher.notifications.NotificationState
+import com.pfragman.fliplauncher.ui.QuickTileView
 import com.pfragman.fliplauncher.ui.SoftKeyBar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -68,6 +69,35 @@ class QuickTogglesUiTest {
 
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
         LauncherUiAssertions.assertMainPageVisible()
+    }
+
+    @Test
+    fun numberKeys_pressTheTilesInOrder_fromTheTilesAndFromANotification() {
+        openQuickToggles()
+        val pressed = mutableListOf<Int>()
+        activityRule.scenario.onActivity { activity ->
+            // Records the press instead of switching the phone's Wi-Fi, sound and so on.
+            tiles.forEach { id -> activity.findViewById<QuickTileView>(id).bind({ pressed += id }, {}) }
+        }
+        (KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_7).forEach(LauncherUiTestHelper::pressDpad)
+        assertEquals(tiles, pressed)
+        LauncherUiAssertions.assertQuickTogglesPageVisible()
+
+        sendNotificationState(NotificationState(activeCall = null, latestNotification = messageSnapshot("Bob", "Hello")))
+        LauncherUiTestHelper.pressDpadUntil(activityRule.scenario, KeyEvent.KEYCODE_DPAD_DOWN, maxPresses = 5) {
+            it.currentFocus?.tag is NotificationSnapshot
+        }
+        pressed.clear()
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_5)
+        assertEquals(listOf(R.id.tile_dnd), pressed)
+        activityRule.scenario.onActivity { assertTrue(it.currentFocus?.tag is NotificationSnapshot) }
+    }
+
+    @Test
+    fun timerKey_opensTheTimerPicker() {
+        openQuickToggles()
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_6)
+        timerValue().check(matches(isDisplayed()))
     }
 
     @Test

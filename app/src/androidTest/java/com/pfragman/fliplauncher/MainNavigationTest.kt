@@ -41,7 +41,8 @@ class MainNavigationTest {
 
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_LEFT)
         LauncherUiAssertions.assertQuickTogglesPageVisible()
-        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
+        // RIGHT walks along the buttons first (see QuickTogglesUiTest); Back is the way home from any of them.
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_BACK)
         LauncherUiAssertions.assertMainPageVisible()
 
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER) // empty home screen -> favorites grid
