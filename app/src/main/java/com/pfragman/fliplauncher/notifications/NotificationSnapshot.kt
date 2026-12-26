@@ -16,6 +16,8 @@ data class NotificationSnapshot(
     /** A player's own notification; the home page's media window shows it instead. */
     val isMedia: Boolean = false
 ) {
+    fun offers(type: NotificationActionType): Boolean = actions.any { it.type == type }
+
     fun hasDisplayText(): Boolean {
         return title.isNotBlank() || body.isNotBlank()
     }

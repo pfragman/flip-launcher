@@ -14,6 +14,7 @@
     <style name="ThemeSlots.Retro" parent="">
         <item name="themeWindow">@drawable/retro_window</item>
         <item name="themeWindowTitle">@color/retro_shade</item>
+        <item name="themeWindowTitleActive">@color/retro_navy</item>
         <item name="themeWindowTitleFocusable">@drawable/retro_window_title_focusable</item>
         <item name="themePageTitle">@drawable/retro_page_title</item>
         <item name="themeTitleFill">@drawable/retro_stripes</item>
@@ -22,6 +23,8 @@
         <item name="themeWindowTextFaint">@color/retro_window_text_faint</item>
         <item name="themeField">@drawable/retro_field</item>
         <item name="themeStatusField">@drawable/retro_status_field</item>
+
+        <item name="themeMessage">@drawable/retro_window</item>
 
         <item name="themeRow">@drawable/retro_row</item>
         <item name="themeRowTextFocused">@color/retro_black</item>

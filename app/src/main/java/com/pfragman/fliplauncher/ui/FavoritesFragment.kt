@@ -9,7 +9,6 @@ import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
@@ -172,7 +171,7 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), SoftKeyPage, Pa
         val removed = favoritesRepository.trimTo(options().capacity)
         if (removed > 0) {
             val message = resources.getQuantityString(R.plurals.favorites_trimmed, removed, removed)
-            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+            ShortMessage.show(requireContext(), message)
         }
     }
 
@@ -295,7 +294,7 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), SoftKeyPage, Pa
     private fun openSlot(index: Int) {
         val app = slots.getOrNull(index) ?: return pickAppFor(index)
         if (!AppLauncher.launch(requireContext(), app)) {
-            Toast.makeText(requireContext(), R.string.error_app_launch_failed, Toast.LENGTH_SHORT).show()
+            ShortMessage.show(requireContext(), R.string.error_app_launch_failed)
         }
     }
 

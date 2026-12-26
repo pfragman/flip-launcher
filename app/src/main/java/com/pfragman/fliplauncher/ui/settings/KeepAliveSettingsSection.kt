@@ -8,7 +8,6 @@ import android.text.format.DateUtils
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.Toast
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.keepalive.KeepAlive
 import com.pfragman.fliplauncher.keepalive.KeepAlivePolicy
@@ -17,6 +16,7 @@ import com.pfragman.fliplauncher.notifications.NotificationAccess
 import com.pfragman.fliplauncher.ui.ListWindow
 import com.pfragman.fliplauncher.ui.SettingInfoDialog
 import com.pfragman.fliplauncher.ui.SettingsItemView
+import com.pfragman.fliplauncher.ui.ShortMessage
 import java.util.Date
 
 /** The apps the launcher starts again when they die, and the least time between two restarts. */
@@ -130,7 +130,7 @@ class KeepAliveSettingsSection(override val root: View) : SettingsSection {
     private fun openNotificationAccess() {
         val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { context.startActivity(intent) }.onFailure {
-            Toast.makeText(context, R.string.settings_open_failed, Toast.LENGTH_SHORT).show()
+            ShortMessage.show(context, R.string.settings_open_failed)
         }
     }
 

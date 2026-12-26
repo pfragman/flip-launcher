@@ -6,11 +6,11 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.MediaStore
-import android.widget.Toast
 import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.AppLauncher
 import com.pfragman.fliplauncher.data.LaunchableApp
+import com.pfragman.fliplauncher.ui.ShortMessage
 
 /** Carries out what a key is set to. */
 class KeyActionRunner(private val activity: MainActivity) {
@@ -32,7 +32,7 @@ class KeyActionRunner(private val activity: MainActivity) {
     private fun launch(action: KeyAction.App): Boolean {
         val (packageName, className) = action.componentKey.split("/", limit = 2)
         if (!AppLauncher.launch(activity, LaunchableApp("", packageName, className))) {
-            Toast.makeText(activity, R.string.error_app_launch_failed, Toast.LENGTH_SHORT).show()
+            ShortMessage.show(activity, R.string.error_app_launch_failed)
         }
         return true
     }

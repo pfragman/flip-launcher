@@ -16,6 +16,16 @@ object IconBitmaps {
         return bitmap
     }
 
+    /** The middle square of a photo, made smaller without jagged edges: halved until close, then fitted. */
+    fun shrunk(source: Bitmap, sizePx: Int): Bitmap {
+        val side = minOf(source.width, source.height)
+        var result = Bitmap.createBitmap(source, (source.width - side) / 2, (source.height - side) / 2, side, side)
+        while (result.width >= sizePx * 2) {
+            result = Bitmap.createScaledBitmap(result, result.width / 2, result.height / 2, true)
+        }
+        return Bitmap.createScaledBitmap(result, sizePx, sizePx, true)
+    }
+
     /**
      * A small pixel-art picture enlarged without blurring it: first by a whole factor with hard
      * pixel edges, then smoothed down the last bit to the exact size.

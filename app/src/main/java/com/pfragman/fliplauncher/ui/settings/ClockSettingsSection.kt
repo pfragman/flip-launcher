@@ -78,6 +78,7 @@ class ClockSettingsSection(
             "sans-serif-condensed" -> R.string.settings_clock_font_condensed
             "serif" -> R.string.settings_clock_font_serif
             "monospace" -> R.string.settings_clock_font_mono
+            ClockTypefaces.PIXEL -> R.string.settings_clock_font_pixel
             else -> R.string.settings_clock_font_sans
         }
         return context.getString(labelRes)

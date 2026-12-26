@@ -9,18 +9,18 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.annotation.StringRes
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.AppLauncher
+import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.notifications.NotificationCommands
 import com.pfragman.fliplauncher.notifications.NotificationSnapshot
 
 /**
  * The notification cards under the controls window, each a small grey window of its own. Center
  * opens a notification the way the system shade would, [clearFocused] clears the focused one and
- * the strip above the first card counts them and clears them all. Without notification access it offers the
- * settings screen instead. When the focused row goes away, focus moves to the next one or to [onEmptied].
+ * the strip above the first card counts them and clears them all. Without notification access one
+ * card offers to allow it; it can be cleared like the others and then stays away. When the focused row goes away, focus moves to the next one or to [onEmptied].
  */
 class NotificationListSection(
     private val container: LinearLayout,
@@ -30,6 +30,7 @@ class NotificationListSection(
     private val onFocusMoved: () -> Unit
 ) {
     private val context: Context = container.context
+    private val settings = SettingsRepository(context)
     private var shown: List<NotificationSnapshot>? = null
     private var shownWithAccess: Boolean? = null
 
@@ -39,9 +40,14 @@ class NotificationListSection(
         }
         val focusedIndex = container.focusedChild?.let(container::indexOfChild) ?: -1
         container.removeAllViews()
+        if (hasAccess && settings.isAccessOfferCleared()) {
+            settings.setAccessOfferCleared(false) // Offer it again if access is ever lost.
+        }
         // Notifications only arrive through access, so the offer to allow it is shown only for an empty list.
         if (notifications.isEmpty() && !hasAccess) {
-            addActionRow(R.string.enable_notification_access, ::openAccessSettings)
+            if (!settings.isAccessOfferCleared()) {
+                addAccessOffer()
+            }
         } else {
             addNotificationRows(notifications)
         }
@@ -53,13 +59,21 @@ class NotificationListSection(
         container.post(onFocusMoved)
     }
 
-    /** The focused notification, if the user could swipe it away. */
-    fun focusedClearable(): NotificationSnapshot? {
+    /** Whether the focused card is one the user could swipe away. */
+    fun canClearFocused(): Boolean = container.focusedChild?.id == R.id.notification_access_offer || focusedClearable() != null
+
+    private fun focusedClearable(): NotificationSnapshot? {
         val snapshot = container.focusedChild?.tag as? NotificationSnapshot
         return snapshot?.takeIf { it.isClearable && it.systemKey.isNotEmpty() }
     }
 
     fun clearFocused(): Boolean {
+        if (container.focusedChild?.id == R.id.notification_access_offer) {
+            settings.setAccessOfferCleared(true)
+            shown = null
+            render(emptyList(), hasAccess = false)
+            return true
+        }
         val snapshot = focusedClearable() ?: return false
         if (!NotificationCommands.clear(snapshot.systemKey)) {
             toast(R.string.main_notifications_clear_failed)
@@ -73,20 +87,32 @@ class NotificationListSection(
             addHeader(inflater, notifications.size, canClear = notifications.any { it.isClearable })
         }
         notifications.forEach { snapshot ->
-            val row = inflater.inflate(R.layout.item_notification_row, container, false)
-            row.findViewById<TextView>(R.id.notification_app).text = appLabels.labelFor(snapshot.packageName)
-            row.findViewById<TextView>(R.id.notification_time).text = timeLabel(snapshot.postTime)
-            val text = row.findViewById<TextView>(R.id.notification_text)
-            text.text = listOf(snapshot.title, snapshot.body).filter { it.isNotBlank() }.joinToString(": ")
+            val text = listOf(snapshot.title, snapshot.body).filter { it.isNotBlank() }.joinToString(": ")
+            val row = addCard(inflater, appLabels.labelFor(snapshot.packageName), timeLabel(snapshot.postTime), text) { open(snapshot) }
             row.tag = snapshot
-            // The focused card opens up to show more of its text.
-            row.setOnFocusChangeListener { _, hasFocus ->
-                text.maxLines = if (hasFocus) FOCUSED_LINES else RESTING_LINES
-                container.post(onFocusMoved)
-            }
-            onCenter(row) { open(snapshot) }
-            container.addView(row)
         }
+    }
+
+    private fun addCard(inflater: LayoutInflater, title: String, time: String, body: String, action: () -> Unit): View {
+        val row = inflater.inflate(R.layout.item_notification_row, container, false)
+        row.findViewById<TextView>(R.id.notification_app).text = title
+        row.findViewById<TextView>(R.id.notification_time).text = time
+        val text = row.findViewById<TextView>(R.id.notification_text)
+        text.text = body
+        // The focused card opens up to show more of its text.
+        row.setOnFocusChangeListener { _, hasFocus ->
+            text.maxLines = if (hasFocus) FOCUSED_LINES else RESTING_LINES
+            container.post(onFocusMoved)
+        }
+        onCenter(row, action)
+        container.addView(row)
+        return row
+    }
+
+    private fun addAccessOffer() {
+        val name = context.getString(R.string.notification_access_offer_title)
+        addCard(LayoutInflater.from(context), name, "", context.getString(R.string.notification_access_offer), ::openAccessSettings)
+            .id = R.id.notification_access_offer
     }
 
     private fun addHeader(inflater: LayoutInflater, count: Int, canClear: Boolean) {
@@ -111,14 +137,6 @@ class NotificationListSection(
             }
         }
         return false
-    }
-
-    private fun addActionRow(@StringRes text: Int, action: () -> Unit): View {
-        val row = LayoutInflater.from(context).inflate(R.layout.item_notification_action, container, false) as TextView
-        row.setText(text)
-        onCenter(row, action)
-        container.addView(row)
-        return row
     }
 
     /** Acts on key down, like the launcher's other rows; the matching key up lands on whatever has focus next. */
@@ -171,7 +189,7 @@ class NotificationListSection(
     }
 
     private fun toast(@StringRes message: Int) {
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        ShortMessage.show(context, message)
     }
 
     private companion object {

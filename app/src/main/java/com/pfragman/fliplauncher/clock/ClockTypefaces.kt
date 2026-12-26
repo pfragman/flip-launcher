@@ -1,16 +1,21 @@
 package com.pfragman.fliplauncher.clock
 
+import android.content.Context
 import android.graphics.Typeface
+import com.pfragman.fliplauncher.R
 import java.io.File
 
 /**
- * Android has no user font folder; these families ship with every device.
+ * Android has no user font folder; these families ship with every device, except [PIXEL], which is ours.
  * A custom .ttf/.otf copied into app storage is offered on top of them.
  */
 object ClockTypefaces {
     /** The regular system font, as on the stock home screen's clock. */
     const val DEFAULT_FAMILY = "sans-serif"
     const val CUSTOM = "custom"
+
+    /** Our own font of square dots, made by tools/pixel_clock_font. */
+    const val PIXEL = "pixel"
 
     /** family name to label key; order is the cycle order in Settings. */
     val BUILT_IN: List<String> = listOf(
@@ -19,7 +24,8 @@ object ClockTypefaces {
         "sans-serif-thin",
         "sans-serif-condensed",
         "serif",
-        "monospace"
+        "monospace",
+        PIXEL
     )
 
     fun nextFamily(current: String, hasCustomFile: Boolean): String {
@@ -28,9 +34,12 @@ object ClockTypefaces {
         return cycle[(index + 1) % cycle.size]
     }
 
-    fun resolve(settings: ClockSettings): Typeface {
+    fun resolve(context: Context, settings: ClockSettings): Typeface {
         if (settings.fontFamily == CUSTOM) {
             loadFile(settings.customFontPath)?.let { return it }
+        }
+        if (settings.fontFamily == PIXEL) {
+            return context.resources.getFont(R.font.pixel_clock)
         }
         val family = settings.fontFamily.takeIf { it in BUILT_IN } ?: DEFAULT_FAMILY
         return Typeface.create(family, Typeface.NORMAL)

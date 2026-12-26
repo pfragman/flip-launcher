@@ -1,9 +1,11 @@
 package com.pfragman.fliplauncher
 
 import android.app.Dialog
+import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.os.Bundle
@@ -32,6 +34,8 @@ import com.pfragman.fliplauncher.keys.KeyPressTracker
 import com.pfragman.fliplauncher.keys.KeySlot
 import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.navigation.NavigationPolicy
+import com.pfragman.fliplauncher.notifications.CallCommands
+import com.pfragman.fliplauncher.notifications.NotificationActionType
 import com.pfragman.fliplauncher.theme.LauncherTheme
 import com.pfragman.fliplauncher.ui.AlphabetRailAdapter
 import com.pfragman.fliplauncher.ui.AppDrawerAdapter
@@ -86,6 +90,11 @@ class MainActivity : AppCompatActivity() {
     private val keyActions = KeyActionRunner(this)
     private val keyStore by lazy { KeyMappingStore(this).also { it.addListener(keyStoreListener) } }
     private var keyMappings: KeyMappings? = null
+
+    private var answeredWithKey = false
+
+    /** When the screen last lost the front; far in the past once something else covered it. */
+    private var pausedAtMs = NOT_PAUSED
 
     /** A field, because the preferences hold their listeners only weakly. */
     private val keyStoreListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> keyMappings = null }
@@ -165,6 +174,9 @@ class MainActivity : AppCompatActivity() {
         if (keyLearner.onKeyEvent(event)) {
             return true
         }
+        if (event.keyCode == KeyEvent.KEYCODE_CALL && answerWithPickUpKey(event)) {
+            return true
+        }
         val map = settingsRepository.getSoftKeyMap()
         if (SoftKeyCodes.isRemappedCenter(event.keyCode, map)) {
             val center = KeyEvent(event.downTime, event.eventTime, event.action, KeyEvent.KEYCODE_DPAD_CENTER, event.repeatCount)
@@ -182,6 +194,26 @@ class MainActivity : AppCompatActivity() {
             refreshSoftKeys()
         }
         return true
+    }
+
+    /** On any page, the pick-up key answers an app's call that is ringing. The rest of that press does nothing else. */
+    private fun answerWithPickUpKey(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            answeredWithKey = CallCommands.canAnswer() && CallCommands.run(NotificationActionType.ANSWER)
+        }
+        return answeredWithKey
+    }
+
+    /**
+     * Android never hands the end key to apps. On phones where it goes to the home screen, we get
+     * that as a new intent; when home is already in front it can only mean the call on it.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val wasInFront = SystemClock.uptimeMillis() - pausedAtMs < NEW_INTENT_PAUSE_MS
+        if (wasInFront && intent.hasCategory(Intent.CATEGORY_HOME) && CallCommands.canDecline()) {
+            CallCommands.run(NotificationActionType.DECLINE)
+        }
     }
 
     /**
@@ -319,6 +351,7 @@ class MainActivity : AppCompatActivity() {
     private fun currentPageFragment(): Fragment? = supportFragmentManager.findFragmentByTag(currentPage.tag)
 
     override fun onPause() {
+        pausedAtMs = SystemClock.uptimeMillis()
         // Closing the phone also covers us; only another screen coming up says something about a key.
         if (isPhoneAwake()) {
             keyLearner.onCovered()
@@ -331,6 +364,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Out of sight: an "On open" folder changes its picture now, so home already shows the new one. */
     override fun onStop() {
+        pausedAtMs = NOT_PAUSED
         wallpaperController.onHidden(screenOff = !isPhoneAwake())
         super.onStop()
     }
@@ -437,8 +471,8 @@ class MainActivity : AppCompatActivity() {
             if (mainFragment?.view == null) {
                 return false
             }
-            if (mainFragment.handleCallDeclineKey()) {
-                return true
+            if (CallCommands.canDecline()) {
+                return CallCommands.run(NotificationActionType.DECLINE)
             }
             return mainFragment.returnToEmptyState()
         }
@@ -461,6 +495,9 @@ class MainActivity : AppCompatActivity() {
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
                 // With nothing below to move to, DOWN opens the phone book, as the key's print says.
                 return !hasFocusableTargetInDirection(keyCode) && keyActions.run(KeyAction.Contacts)
+            }
+            if (hasFocusableTargetInDirection(keyCode)) {
+                return false // From Answer to Decline and back.
             }
             val targetPage = NavigationPolicy.edgeFallbackForDirection(currentPage, keyCode) ?: return false
             showPage(targetPage, addToBackStack = false)
@@ -570,5 +607,9 @@ class MainActivity : AppCompatActivity() {
         /** A little more than one screen of app rows, and every letter the rail can show. */
         private const val MAX_KEPT_ROWS = 18
         private const val MAX_KEPT_LETTERS = 28
+
+        /** A new intent for the screen in front pauses it for only a moment. */
+        private const val NEW_INTENT_PAUSE_MS = 500L
+        private const val NOT_PAUSED = -NEW_INTENT_PAUSE_MS
     }
 }

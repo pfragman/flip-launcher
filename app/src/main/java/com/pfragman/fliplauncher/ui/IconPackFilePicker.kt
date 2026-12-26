@@ -4,7 +4,6 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.pfragman.fliplauncher.R
@@ -61,7 +60,7 @@ class IconPackFilePicker(private val fragment: Fragment, private val onChanged: 
 
     private fun showToast(messageRes: Int) {
         if (fragment.isAdded) {
-            Toast.makeText(fragment.requireContext(), messageRes, Toast.LENGTH_SHORT).show()
+            ShortMessage.show(fragment.requireContext(), messageRes)
         }
     }
 }

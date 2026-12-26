@@ -35,8 +35,8 @@ class ClockFormatterTest {
     @Test
     fun nextFamily_cyclesAndIncludesCustomOnlyWithFile() {
         assertEquals("sans-serif-light", ClockTypefaces.nextFamily("sans-serif", hasCustomFile = false))
-        assertEquals("sans-serif", ClockTypefaces.nextFamily("monospace", hasCustomFile = false))
-        assertEquals(ClockTypefaces.CUSTOM, ClockTypefaces.nextFamily("monospace", hasCustomFile = true))
+        assertEquals("sans-serif", ClockTypefaces.nextFamily(ClockTypefaces.PIXEL, hasCustomFile = false))
+        assertEquals(ClockTypefaces.CUSTOM, ClockTypefaces.nextFamily(ClockTypefaces.PIXEL, hasCustomFile = true))
         assertEquals("sans-serif", ClockTypefaces.nextFamily(ClockTypefaces.CUSTOM, hasCustomFile = true))
     }
 }

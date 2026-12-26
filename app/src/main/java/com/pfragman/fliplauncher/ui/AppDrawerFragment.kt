@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -107,12 +106,12 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         val slot = launcher()?.favoritePickSlot
         if (slot != null) {
             favoritesRepository.setSlot(slot, app.componentKey)
-            Toast.makeText(requireContext(), getString(R.string.favorite_added, app.label), Toast.LENGTH_SHORT).show()
+            ShortMessage.show(requireContext(), getString(R.string.favorite_added, app.label))
             launcher()?.endFavoritePick()
             return
         }
         if (!AppLauncher.launch(requireContext(), app)) {
-            Toast.makeText(requireContext(), R.string.error_app_launch_failed, Toast.LENGTH_SHORT).show()
+            ShortMessage.show(requireContext(), R.string.error_app_launch_failed)
         }
     }
 

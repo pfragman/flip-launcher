@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.ContactsContract.CommonDataKinds.Phone
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.pfragman.fliplauncher.R
@@ -46,5 +45,5 @@ class ContactNumberPicker(private val fragment: Fragment, private val onPicked: 
             }
     }.getOrNull()
 
-    private fun toast(messageRes: Int) = Toast.makeText(fragment.requireContext(), messageRes, Toast.LENGTH_SHORT).show()
+    private fun toast(messageRes: Int) = ShortMessage.show(fragment.requireContext(), messageRes)
 }

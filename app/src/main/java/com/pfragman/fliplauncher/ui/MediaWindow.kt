@@ -13,24 +13,26 @@ import com.pfragman.fliplauncher.theme.slotColor
 import com.pfragman.fliplauncher.theme.slotColors
 
 /**
- * The home page's media window: the player's name and the time left in the title bar, a play or
- * pause keycap, title and artist in a white field, and a progress trough. Display only.
+ * The home page's media window: the player's name, a play or pause sign and the time left in the
+ * title bar, the cover beside title and artist, and a progress trough. Display only.
  */
 class MediaWindow(private val card: View, private val appLabels: AppLabels) {
     private val appView: TextView = card.findViewById(R.id.media_app)
     private val timeView: TextView = card.findViewById(R.id.media_time)
     private val stateIcon: ImageView = card.findViewById(R.id.media_state_icon)
+    private val artView: ImageView = card.findViewById(R.id.media_art)
+    private val art = MediaArt(artView)
     private val titleView: TextView = card.findViewById(R.id.media_title)
     private val artistView: TextView = card.findViewById(R.id.media_artist)
     private val progress: ProgressBar = card.findViewById(R.id.media_progress)
 
     init {
-        // The keycap is as tall as the text field beside it, whatever the font size; keep it square.
-        stateIcon.addOnLayoutChangeListener { icon, left, top, right, bottom, _, _, _, _ ->
+        // The cover is as tall as the text field beside it, whatever the font size; keep it square.
+        artView.addOnLayoutChangeListener { cover, left, top, right, bottom, _, _, _, _ ->
             val height = bottom - top
             if (height > 0 && right - left != height) {
-                icon.post {
-                    icon.layoutParams = icon.layoutParams.apply { width = height }
+                cover.post {
+                    cover.layoutParams = cover.layoutParams.apply { width = height }
                 }
             }
         }
@@ -77,6 +79,7 @@ class MediaWindow(private val card: View, private val appLabels: AppLabels) {
             progress.visibility = View.GONE
         }
         card.visibility = View.VISIBLE
+        art.show(controller, track = "${controller.packageName}\n${track.title}\n${track.artist}")
     }
 
     private fun nowPlaying(controller: MediaController): NowPlaying {
@@ -99,5 +102,4 @@ class MediaWindow(private val card: View, private val appLabels: AppLabels) {
         val sinceUpdate = SystemClock.elapsedRealtime() - state.lastPositionUpdateTime
         return state.position + (sinceUpdate * state.playbackSpeed).toLong()
     }
-
 }

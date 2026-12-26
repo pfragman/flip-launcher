@@ -12,7 +12,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -212,7 +211,7 @@ class SpeedDialFragment : Fragment(R.layout.fragment_speed_dial), SoftKeyPage, P
         runCatching { startActivity(intent) }.onFailure { toast(R.string.speed_dial_open_failed) }
     }
 
-    private fun toast(messageRes: Int) = Toast.makeText(requireContext(), messageRes, Toast.LENGTH_SHORT).show()
+    private fun toast(messageRes: Int) = ShortMessage.show(requireContext(), messageRes)
 
     private companion object {
         const val NO_SLOT = -1

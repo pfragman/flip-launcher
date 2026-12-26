@@ -34,6 +34,15 @@ class SettingsRepository(context: Context) {
             .apply()
     }
 
+    /** The user cleared the card that offers to allow notification access. */
+    fun isAccessOfferCleared(): Boolean = sharedPreferences.getBoolean(KEY_ACCESS_OFFER_CLEARED, false)
+
+    fun setAccessOfferCleared(cleared: Boolean) {
+        sharedPreferences.edit()
+            .putBoolean(KEY_ACCESS_OFFER_CLEARED, cleared)
+            .apply()
+    }
+
     fun getFavoritesOptions(): FavoritesOptions {
         val defaults = FavoritesOptions()
         return FavoritesOptions(
@@ -194,6 +203,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_CLOCK_FONT_PATH = "clock_font_path"
         private const val KEY_CLOCK_FONT_NAME = "clock_font_name"
         private const val KEY_APP_DRAWER_SHOW_ICONS = "app_drawer_show_icons"
+        private const val KEY_ACCESS_OFFER_CLEARED = "access_offer_cleared"
         private const val KEY_TIMER_MINUTES = "timer_minutes"
         private const val KEY_FAVORITES_COLUMNS = "favorites_columns"
         private const val KEY_FAVORITES_ROWS = "favorites_rows"

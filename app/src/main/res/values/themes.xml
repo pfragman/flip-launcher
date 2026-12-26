@@ -68,6 +68,22 @@
         <item name="android:focusableInTouchMode">false</item>
     </style>
 
+    <!-- A text button inside a window; buttons side by side share the width. -->
+    <style name="WindowButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">?attr/themeButton</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingVertical">9dp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">?attr/themeButtonContent</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <!-- One line of the Settings page: name on the left, value on the right. -->
     <style name="SettingsItem">
         <item name="android:layout_width">match_parent</item>

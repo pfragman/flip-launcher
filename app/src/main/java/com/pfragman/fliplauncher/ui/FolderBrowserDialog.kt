@@ -6,7 +6,6 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
 import android.view.KeyEvent
-import android.widget.Toast
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.wallpaper.FolderEntry
 import com.pfragman.fliplauncher.wallpaper.WallpaperFolderPaths
@@ -109,7 +108,7 @@ class FolderBrowserDialog(
 
     private fun choose(level: Step, pictures: Int) {
         if (pictures == 0) {
-            Toast.makeText(context, R.string.settings_wallpaper_folder_empty, Toast.LENGTH_SHORT).show()
+            ShortMessage.show(context, R.string.settings_wallpaper_folder_empty)
             return
         }
         finish { listener.onFolderChosen(WallpaperSource.Folder(treeUri, level.documentId)) }

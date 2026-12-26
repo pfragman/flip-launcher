@@ -9,6 +9,8 @@
         <!-- Windows: popups, notification cards, the controls and the media window. -->
         <attr name="themeWindow" format="reference" />
         <attr name="themeWindowTitle" format="reference|color" />
+        <!-- The title bar of a window that asks for attention, such as a call. -->
+        <attr name="themeWindowTitleActive" format="reference|color" />
         <!-- The title bar of a card that can be focused; its state follows the card. -->
         <attr name="themeWindowTitleFocusable" format="reference" />
         <!-- The bar across the top of a full page. -->
@@ -22,6 +24,9 @@
         <attr name="themeField" format="reference" />
         <!-- A line of status text inside a window. -->
         <attr name="themeStatusField" format="reference" />
+
+        <!-- The short messages that come and go. -->
+        <attr name="themeMessage" format="reference" />
 
         <!-- Rows of Settings and of lists in windows. -->
         <attr name="themeRow" format="reference" />

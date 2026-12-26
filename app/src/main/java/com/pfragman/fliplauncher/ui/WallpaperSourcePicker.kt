@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.pfragman.fliplauncher.R
@@ -131,7 +130,7 @@ class WallpaperSourcePicker(
         if (!fragment.isAdded) {
             return
         }
-        Toast.makeText(fragment.requireContext(), messageRes, Toast.LENGTH_SHORT).show()
+        ShortMessage.show(fragment.requireContext(), messageRes)
     }
 
     /** Same as OpenDocument but starts in the Pictures folder, since the picker hides internal storage by default. */

@@ -6,13 +6,13 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
 import android.view.View
-import android.widget.Toast
 import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.keys.KeyMappingStore
 import com.pfragman.fliplauncher.notifications.NotificationAccess
 import com.pfragman.fliplauncher.ui.SettingsItemView
+import com.pfragman.fliplauncher.ui.ShortMessage
 
 /** What the launcher needs to do its job: the buttons checked once, and what the phone has to allow in its own settings. */
 class SetupSettingsSection(override val root: View, private val settings: SettingsRepository) : SettingsSection {
@@ -52,7 +52,7 @@ class SetupSettingsSection(override val root: View, private val settings: Settin
     private fun open(action: String) {
         val intent = Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { context.startActivity(intent) }.onFailure {
-            Toast.makeText(context, R.string.settings_open_failed, Toast.LENGTH_SHORT).show()
+            ShortMessage.show(context, R.string.settings_open_failed)
         }
     }
 

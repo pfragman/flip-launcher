@@ -9,32 +9,24 @@ import android.media.session.MediaSessionManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.view.FocusFinder
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.ViewGroup
-import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
-import com.pfragman.fliplauncher.notifications.NotificationActionExecutor
-import com.pfragman.fliplauncher.notifications.NotificationActionType
-import com.pfragman.fliplauncher.notifications.NotificationAccess
 import com.pfragman.fliplauncher.notifications.NotificationBridge
 import com.pfragman.fliplauncher.notifications.NotificationState
 import com.pfragman.fliplauncher.service.FlipNotificationListenerService
 
 class MainPageFragment : Fragment(R.layout.fragment_main_page) {
     private lateinit var pageRoot: ViewGroup
-    private lateinit var callCard: View
+    private lateinit var callWindow: CallWindow
     private lateinit var mediaWindow: MediaWindow
-    private lateinit var callSummary: TextView
-    private lateinit var notificationAccessButton: TextView
     private lateinit var homeClock: ClockView
 
     /**
@@ -58,9 +50,6 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
         }
     }
 
-    private var callHasAnswer = false
-    private var callHasDecline = false
-
     private val mainHandler = Handler(Looper.getMainLooper())
     private lateinit var appLabels: AppLabels
     private val mediaRefreshRunnable = object : Runnable {
@@ -82,8 +71,7 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
         settingsRepository = SettingsRepository(requireContext())
         appLabels = AppLabels(requireContext())
         mediaWindow = MediaWindow(view.findViewById(R.id.media_card), appLabels)
-        setupNotificationAccessButton()
-        setupCallCardKeyHandling()
+        callWindow = CallWindow(view.findViewById(R.id.call_card), appLabels)
         setupHomeKeyHandling()
         windowTreeObserver().addOnTouchModeChangeListener(touchModeListener)
         renderDefaultStates()
@@ -102,7 +90,6 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
 
     override fun onResume() {
         super.onResume()
-        updateNotificationPermissionUi()
         // Coming back to the home screen always lands in the empty state, so center means favorites.
         returnToEmptyState()
         homeClock.apply(settingsRepository.getClockSettings())
@@ -167,7 +154,7 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
         return onItem || (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && firstItem() != null)
     }
 
-    private fun firstItem(): View? = listOf(notificationAccessButton, callCard).firstOrNull { it.visibility == View.VISIBLE && it.isFocusable }
+    private fun firstItem(): View? = callWindow.firstButton()
 
     private fun focusFirstItem(): Boolean = firstItem()?.requestFocus() == true
 
@@ -204,71 +191,13 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
 
     private fun bindViews(view: View) {
         pageRoot = view.findViewById(R.id.main_page_root)
-        callCard = view.findViewById(R.id.call_card)
-        callSummary = view.findViewById(R.id.call_summary)
-        notificationAccessButton = view.findViewById(R.id.notification_access_button)
         homeClock = view.findViewById(R.id.home_clock)
     }
 
-    private fun setupNotificationAccessButton() {
-        notificationAccessButton.setOnClickListener { openNotificationAccessSettings() }
-        notificationAccessButton.setOnKeyListener { v, keyCode, event ->
-            if (event.action != KeyEvent.ACTION_DOWN) {
-                return@setOnKeyListener false
-            }
-            val isCenter = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
-            if (!isCenter) {
-                return@setOnKeyListener false
-            }
-            v.performClick()
-            true
-        }
-    }
-
-    private fun setupCallCardKeyHandling() {
-        callCard.setOnKeyListener { _, keyCode, event ->
-            if (event.action != KeyEvent.ACTION_DOWN) {
-                return@setOnKeyListener false
-            }
-            val isCenter = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
-            if (isCenter && callHasAnswer) {
-                NotificationActionExecutor.execute(NotificationActionType.ANSWER)
-                return@setOnKeyListener true
-            }
-            false
-        }
-    }
-
-    fun handleCallDeclineKey(): Boolean {
-        if (callCard.visibility != View.VISIBLE || !callHasDecline) {
-            return false
-        }
-        return NotificationActionExecutor.execute(NotificationActionType.DECLINE)
-    }
-
-    private fun openNotificationAccessSettings() {
-        val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { startActivity(intent) }.onFailure {
-            Toast.makeText(requireContext(), R.string.settings_open_failed, Toast.LENGTH_SHORT).show()
-        }
-    }
-
     private fun renderDefaultStates() {
-        callSummary.text = ""
-        callCard.visibility = View.GONE
+        callWindow.show(null)
         mediaWindow.hide()
-        callHasAnswer = false
-        callHasDecline = false
     }
-
-    private fun updateNotificationPermissionUi() {
-        val enabled = isNotificationListenerEnabled()
-        // Not auto-focused: the center key on the empty home screen always means favorites.
-        notificationAccessButton.visibility = if (enabled) View.GONE else View.VISIBLE
-        ensureSomethingFocused()
-    }
-
-    private fun isNotificationListenerEnabled(): Boolean = NotificationAccess.isEnabled(requireContext())
 
     private fun registerNotificationReceiver() {
         NotificationBridge.addListener(notificationListener)
@@ -279,66 +208,8 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
     }
 
     private fun applyNotificationState(state: NotificationState) {
-        val call = state.activeCall
-        if (call == null) {
-            renderCallCard(
-                packageName = "",
-                title = "",
-                body = "",
-                hasAnswer = false,
-                hasDecline = false
-            )
-        } else {
-            renderCallCard(
-                packageName = call.packageName,
-                title = call.title,
-                body = call.body,
-                hasAnswer = call.actions.any { it.type == NotificationActionType.ANSWER },
-                hasDecline = call.actions.any { it.type == NotificationActionType.DECLINE }
-            )
-        }
-    }
-
-    private fun renderCallCard(
-        packageName: String,
-        title: String,
-        body: String,
-        hasAnswer: Boolean,
-        hasDecline: Boolean
-    ) {
-        callHasAnswer = hasAnswer
-        callHasDecline = hasDecline
-
-        if (packageName.isBlank() || (title.isBlank() && body.isBlank())) {
-            callSummary.text = ""
-            callCard.visibility = View.GONE
-            return
-        }
-
-        val appLabel = appLabels.labelFor(packageName)
-        callSummary.text = buildCardSummary(appLabel = appLabel, title = title, body = body)
-        val hasContent = !callSummary.text.isNullOrBlank()
-        callCard.visibility = if (hasContent) View.VISIBLE else View.GONE
-        callCard.isFocusable = hasContent && (hasAnswer || hasDecline)
-        if (callCard.isFocusable) {
-            callCard.requestFocus()
-        }
-    }
-
-    private fun buildCardSummary(appLabel: String, title: String, body: String): String {
-        return buildString {
-            if (appLabel.isNotBlank()) {
-                append(appLabel)
-            }
-            if (title.isNotBlank()) {
-                if (isNotEmpty()) append(" - ")
-                append(title)
-            }
-            if (body.isNotBlank()) {
-                if (isNotEmpty()) append(": ")
-                append(body)
-            }
-        }
+        callWindow.show(state.activeCall)
+        ensureSomethingFocused()
     }
 
     private fun startMediaPolling() {

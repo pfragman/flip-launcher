@@ -18,6 +18,7 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pfragman.fliplauncher.data.SettingsRepository
+import com.pfragman.fliplauncher.notifications.NotificationAccess
 import com.pfragman.fliplauncher.notifications.NotificationBridge
 import com.pfragman.fliplauncher.notifications.NotificationSnapshot
 import com.pfragman.fliplauncher.notifications.NotificationState
@@ -25,6 +26,7 @@ import com.pfragman.fliplauncher.ui.QuickTileView
 import com.pfragman.fliplauncher.ui.SoftKeyBar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -142,6 +144,21 @@ class QuickTogglesUiTest {
             val focused = activity.currentFocus
             assertTrue("focus went to $focused", focused?.tag is NotificationSnapshot)
         }
+    }
+
+    @Test
+    fun accessOffer_isACardThatClearRemovesForGood() {
+        assumeFalse(NotificationAccess.isEnabled(context))
+        SettingsRepository(context).setAccessOfferCleared(false)
+        openQuickToggles()
+        LauncherUiTestHelper.pressDpadUntil(activityRule.scenario, KeyEvent.KEYCODE_DPAD_DOWN, maxPresses = 4) {
+            it.currentFocus?.id == R.id.notification_access_offer
+        }
+        onView(withId(R.id.soft_key_left)).check(matches(withText(R.string.soft_key_clear)))
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F1)
+        onView(withId(R.id.notification_access_offer)).check(doesNotExist())
+        assertTrue(SettingsRepository(context).isAccessOfferCleared())
+        SettingsRepository(context).setAccessOfferCleared(false)
     }
 
     @Test

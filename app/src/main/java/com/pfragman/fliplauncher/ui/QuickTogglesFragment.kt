@@ -5,7 +5,6 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
-import android.widget.Toast
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
@@ -76,7 +75,7 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
         if (!isAdded || view == null) {
             return SoftKeys()
         }
-        val clear = getString(R.string.soft_key_clear).takeIf { notificationList.focusedClearable() != null }
+        val clear = getString(R.string.soft_key_clear).takeIf { notificationList.canClearFocused() }
         return SoftKeys(left = clear)
     }
 
@@ -197,11 +196,11 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
             settings.setTimerMinutes(minutes)
             val started = SystemScreens.startTimer(context, minutes)
             val message = if (started) context.getString(R.string.timer_started, minutes) else context.getString(R.string.timer_failed)
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            ShortMessage.show(context, message)
         }.show()
     }
 
     private fun toast(@StringRes message: Int) {
-        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+        ShortMessage.show(requireContext(), message)
     }
 }

@@ -44,7 +44,7 @@ class ClockView @JvmOverloads constructor(
         timePattern = ClockFormatter.timePattern(settings.timeFormat, DateFormat.is24HourFormat(context))
         datePattern = DateFormat.getBestDateTimePattern(locale, "EEEdMMM")
 
-        val typeface = ClockTypefaces.resolve(settings)
+        val typeface = ClockTypefaces.resolve(context, settings)
         timeView.typeface = typeface
         dateView.typeface = typeface
         timeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, settings.timeSp.toFloat())
