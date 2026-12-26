@@ -12,8 +12,8 @@
         <item name="android:windowDisablePreview">true</item>
     </style>
 
-    <style name="Theme.Fliplauncher.Popup" parent="Theme.AppCompat.Dialog">
-        <item name="android:windowBackground">@drawable/popup_background</item>
+    <style name="Theme.Fliplauncher.Window" parent="Theme.AppCompat.Dialog">
+        <item name="android:windowBackground">?attr/themeWindow</item>
         <item name="android:windowMinWidthMajor">92%</item>
         <item name="android:windowMinWidthMinor">92%</item>
         <item name="android:windowAnimationStyle">@null</item>
@@ -84,6 +84,26 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- The signs beside the timer's number; Up and Down on the D-pad do the work. -->
+    <style name="TimerArrow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">?attr/themeButton</item>
+        <item name="android:gravity">center</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:textColor">?attr/themeWindowText</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <style name="TimerScale">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">?attr/themeWindowText</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
     <!-- One line of the Settings page: name on the left, value on the right. -->
     <style name="SettingsItem">
         <item name="android:layout_width">match_parent</item>
@@ -141,9 +161,5 @@
         <item name="android:minWidth">16dp</item>
         <item name="android:layout_marginStart">7dp</item>
         <item name="android:background">?attr/themeTitleFill</item>
-    </style>
-
-    <style name="Theme.Fliplauncher.Window" parent="Theme.Fliplauncher.Popup">
-        <item name="android:windowBackground">?attr/themeWindow</item>
     </style>
 </resources>

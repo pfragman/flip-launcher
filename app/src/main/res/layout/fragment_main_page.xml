@@ -2,6 +2,7 @@
 <!-- The page root holds focus in the empty state (center = favorites); Android's default focus
      tint would then darken the whole page, so it is turned off. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main_page_root"
     android:defaultFocusHighlightEnabled="false"
     android:layout_width="match_parent"
@@ -70,7 +71,7 @@
                 android:layout_marginStart="6dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_media_play"
-                android:tint="?attr/themeTitleText" />
+                app:tint="?attr/themeTitleText" />
 
             <TextView
                 android:id="@+id/media_time"

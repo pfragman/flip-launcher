@@ -9,7 +9,9 @@ import androidx.test.espresso.ViewInteraction
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.hasFocus
+import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -23,7 +25,10 @@ import com.pfragman.fliplauncher.notifications.NotificationBridge
 import com.pfragman.fliplauncher.notifications.NotificationSnapshot
 import com.pfragman.fliplauncher.notifications.NotificationState
 import com.pfragman.fliplauncher.ui.QuickTileView
+import com.pfragman.fliplauncher.ui.SettingsItemView
 import com.pfragman.fliplauncher.ui.SoftKeyBar
+import com.pfragman.fliplauncher.ui.TimerMinutes
+import org.hamcrest.Matchers.allOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeFalse
@@ -107,7 +112,25 @@ class QuickTogglesUiTest {
     fun timerKey_opensTheTimerPicker() {
         openQuickToggles()
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_6)
-        timerValue().check(matches(isDisplayed()))
+        timerList().check(matches(isDisplayed()))
+    }
+
+    @Test
+    fun timerList_offersSixLengthsFromTwoMinutes_opensOnTheLastOne_andOtherAsksForANumber() {
+        assertEquals(listOf(2, 5, 10, 15, 30, 60), TimerMinutes.PRESETS)
+        SettingsRepository(context).setTimerMinutes(10)
+        try {
+            openQuickToggles()
+            LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_6)
+            onView(allOf(isAssignableFrom(SettingsItemView::class.java), hasFocus())).inRoot(isDialog())
+                .check(matches(hasDescendant(withText(minutes(10)))))
+            LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_7)
+            timerValue().check(matches(withText(minutes(10))))
+            pressBack()
+            timerList().check(matches(isDisplayed()))
+        } finally {
+            SettingsRepository(context).setTimerMinutes(TimerMinutes.DEFAULT)
+        }
     }
 
     @Test
@@ -205,7 +228,8 @@ class QuickTogglesUiTest {
         timerValue().check(matches(withText(minutes(24))))
 
         pressBack()
-        onView(withId(R.id.timer_value)).check(doesNotExist())
+        timerList().check(matches(isDisplayed()))
+        pressBack()
         LauncherUiAssertions.assertQuickTogglesPageVisible()
         assertEquals(5, SettingsRepository(context).getTimerMinutes())
     }
@@ -215,7 +239,8 @@ class QuickTogglesUiTest {
         openTimerPicker()
 
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F1)
-        onView(withId(R.id.timer_value)).check(doesNotExist())
+        timerList().check(matches(isDisplayed()))
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F1)
         LauncherUiAssertions.assertQuickTogglesPageVisible()
     }
 
@@ -235,6 +260,7 @@ class QuickTogglesUiTest {
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_DOWN)
         onView(withId(R.id.tile_timer)).check(matches(hasFocus()))
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER)
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_7) // Other…
         timerValue().check(matches(isDisplayed()))
     }
 
@@ -253,6 +279,8 @@ class QuickTogglesUiTest {
         actions = emptyList(),
         notificationKey = "com.whatsapp:2:"
     )
+
+    private fun timerList(): ViewInteraction = onView(withText(R.string.timer_other)).inRoot(isDialog())
 
     private fun timerValue(): ViewInteraction = onView(withId(R.id.timer_value)).inRoot(isDialog())
 

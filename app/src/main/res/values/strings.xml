@@ -253,6 +253,9 @@
     <string name="quick_toggle_sound_failed">Could not change sound mode.</string>
     <string name="quick_toggle_bluetooth_unavailable">Bluetooth is not available on this device.</string>
     <string name="timer_minutes">%1$d min</string>
+    <string name="timer_one_hour">1 hour</string>
+    <string name="timer_other">Other…</string>
+    <string name="timer_last_used">Last used</string>
     <string name="timer_arrow_up">▲</string>
     <string name="timer_arrow_down">▼</string>
     <string name="timer_started">Timer started: %1$d min</string>

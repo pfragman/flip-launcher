@@ -1,52 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Any number of minutes: a big number between its up and down signs, and how much of an hour that is. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:paddingHorizontal="10dp"
-    android:paddingTop="12dp"
-    android:paddingBottom="8dp">
+    android:paddingStart="4dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="7dp"
+    android:paddingBottom="7dp">
 
-    <TextView
-        android:id="@+id/timer_title"
+    <include layout="@layout/view_window_title" />
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="6dp"
-        android:text="@string/quick_tile_timer"
-        android:textColor="@color/launcher_text_primary"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        android:layout_marginTop="3dp"
+        android:orientation="horizontal">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        <TextView
+            android:id="@+id/timer_value"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?attr/themeField"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:gravity="center"
+            android:paddingVertical="8dp"
+            android:textColor="?attr/themeWindowText"
+            android:textSize="34sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="36dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="3dp"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/TimerArrow"
+                android:text="@string/timer_arrow_up" />
+
+            <TextView
+                style="@style/TimerArrow"
+                android:layout_marginTop="2dp"
+                android:text="@string/timer_arrow_down" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/timer_hour"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="11dp"
+        android:layout_marginTop="5dp"
         android:importantForAccessibility="no"
-        android:text="@string/timer_arrow_up"
-        android:textColor="@color/launcher_text_secondary"
-        android:textSize="14sp" />
+        android:max="60"
+        android:progressDrawable="?attr/themeProgress"
+        android:progressTint="?attr/themeProgressColor" />
 
-    <TextView
-        android:id="@+id/timer_value"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="6dp"
-        android:background="@drawable/focusable_row_background"
-        android:focusable="true"
-        android:focusableInTouchMode="true"
-        android:gravity="center"
-        android:paddingVertical="6dp"
-        android:textColor="@color/focusable_row_text_color"
-        android:textSize="34sp"
-        android:textStyle="bold" />
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="horizontal">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:importantForAccessibility="no"
-        android:text="@string/timer_arrow_down"
-        android:textColor="@color/launcher_text_secondary"
-        android:textSize="14sp" />
+        <TextView
+            style="@style/TimerScale"
+            android:gravity="start"
+            android:text="0"
+            tools:ignore="HardcodedText" />
 
+        <TextView
+            style="@style/TimerScale"
+            android:gravity="center"
+            android:text="30"
+            tools:ignore="HardcodedText" />
+
+        <TextView
+            style="@style/TimerScale"
+            android:gravity="end"
+            android:text="60"
+            tools:ignore="HardcodedText" />
+    </LinearLayout>
 </LinearLayout>

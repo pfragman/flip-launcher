@@ -5,6 +5,7 @@ import android.content.Context
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ProgressBar
 import android.widget.TextView
 import com.pfragman.fliplauncher.R
 
@@ -15,17 +16,22 @@ import com.pfragman.fliplauncher.R
 class TimerPickerDialog(
     private val context: Context,
     initialMinutes: Int,
+    private val onClosed: () -> Unit,
     private val onStart: (Int) -> Unit
 ) {
     private val minutes = TimerMinutes(initialMinutes)
     private lateinit var dialog: Dialog
     private lateinit var valueView: TextView
+    private lateinit var hourBar: ProgressBar
 
     fun show() {
-        dialog = Dialog(context, R.style.Theme_Fliplauncher_Popup)
+        dialog = Dialog(context, R.style.Theme_Fliplauncher_Window)
         dialog.setContentView(R.layout.dialog_timer)
         val start = LauncherPopup.RightKey(context.getString(R.string.soft_key_start), ::start)
         LauncherPopup.attach(dialog, right = start)
+        dialog.setOnDismissListener { onClosed() }
+        dialog.findViewById<TextView>(R.id.window_title).setText(R.string.quick_tile_timer)
+        hourBar = dialog.findViewById(R.id.timer_hour)
         valueView = dialog.findViewById(R.id.timer_value)
         valueView.setOnKeyListener(::handleKey)
         render()
@@ -80,6 +86,7 @@ class TimerPickerDialog(
 
     private fun render() {
         valueView.text = context.getString(R.string.timer_minutes, minutes.value)
+        hourBar.progress = minutes.value
     }
 
     private companion object {

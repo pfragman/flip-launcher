@@ -192,7 +192,7 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
     private fun pickTimer() {
         val context = requireContext()
         val settings = SettingsRepository(context)
-        TimerPickerDialog(context, settings.getTimerMinutes()) { minutes ->
+        TimerListDialog(context, settings.getTimerMinutes()) { minutes ->
             settings.setTimerMinutes(minutes)
             val started = SystemScreens.startTimer(context, minutes)
             val message = if (started) context.getString(R.string.timer_started, minutes) else context.getString(R.string.timer_failed)
