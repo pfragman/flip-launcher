@@ -39,6 +39,9 @@ class RetroListDialog(private val context: Context, onBack: ((KeyEvent) -> Boole
 
     fun clearRows() = rows.removeAllViews()
 
+    /** The row the user is on, or -1. */
+    fun focusedIndex(): Int = rows.focusedChild?.let(rows::indexOfChild) ?: -1
+
     fun addRow(title: CharSequence, value: CharSequence? = null, onClick: () -> Unit): SettingsItemView {
         val row = SettingsItemView(context)
         row.onWindow = true

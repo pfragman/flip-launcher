@@ -14,11 +14,14 @@ import com.pfragman.fliplauncher.keys.PhoneKeys
 import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.ui.RetroListDialog
 import com.pfragman.fliplauncher.ui.SettingInfoDialog
+import com.pfragman.fliplauncher.ui.SettingsItemView
 import com.pfragman.fliplauncher.ui.SystemScreens
 
 /**
  * The window for one key: what it does when tapped and when held, its name, and a test. A key the
- * phone answers itself gets the way to the phone's own key settings instead.
+ * phone answers itself gets the way to the phone's own key settings instead. Each choice opens on
+ * top of the window before it, so Back always goes one step back; a finished choice closes them all
+ * down to this one.
  */
 class KeyDialog(
     private val context: Context,
@@ -37,98 +40,119 @@ class KeyDialog(
     }
 
     private val window = RetroListDialog(context)
+    private val choosers = mutableListOf<RetroListDialog>()
 
     fun show() {
         render()
         window.show()
     }
 
+    /** Back from the app list without an app: the choice it was opened from, as if it had stayed open. */
+    fun showChoice(slot: KeySlot) {
+        show()
+        chooseAction(slot, focusRes = R.string.key_choose_app)
+    }
+
     fun isFor(keyCode: Int): Boolean = keyCode == this.keyCode && window.dialog.isShowing
 
-    fun dismiss() = window.dialog.dismiss()
+    fun dismiss() {
+        closeChoosers()
+        window.dialog.dismiss()
+    }
+
+    /** Something was chosen, here or in the phone book: back to this window with the new value. */
+    fun showResult() {
+        closeChoosers()
+        render()
+        host.onKeyChanged()
+    }
 
     /** Also called while open, when the phone turns out to answer this key itself. */
     fun render() {
         window.setTitle(labels.name(keyCode))
+        val focused = window.focusedIndex()
         window.clearRows()
-        val first = if (store.isPhoneKey(keyCode)) phoneKeyRows() else actionRows()
+        val rows = (if (store.isPhoneKey(keyCode)) listOf(phoneKeyRow()) else actionRows()).toMutableList()
         if (labels.canRename(keyCode)) {
-            window.addRow(context.getString(R.string.key_rename), onClick = ::chooseName)
+            rows += window.addRow(context.getString(R.string.key_rename)) {
+                KeyNameDialog.show(context, store, labels, keyCode, ::showResult)
+            }
         }
-        window.addRow(context.getString(R.string.key_test)) {
+        rows += window.addRow(context.getString(R.string.key_test)) {
             dismiss()
             host.testKey(keyCode)
         }
-        first.requestFocus()
+        (rows.getOrNull(focused) ?: rows.first()).requestFocus()
     }
 
-    private fun phoneKeyRows(): View {
+    private fun phoneKeyRow(): SettingsItemView {
         window.setMessage(context.getString(R.string.key_phone_message))
-        return window.addRow(context.getString(R.string.key_phone_settings)) {
-            dismiss()
-            openPhoneKeySettings(context)
-        }
+        return window.addRow(context.getString(R.string.key_phone_settings)) { openPhoneKeySettings(context) }
     }
 
-    private fun actionRows(): View {
+    private fun actionRows(): List<SettingsItemView> {
         window.setMessage(null)
         val mappings = store.load()
-        val tap = KeySlot(keyCode, KeyPress.TAP)
-        val hold = KeySlot(keyCode, KeyPress.HOLD)
-        val first = window.addRow(context.getString(R.string.key_tap), labels.action(mappings.actionFor(tap))) { chooseAction(tap) }
-        window.addRow(context.getString(R.string.key_hold), labels.action(mappings.actionFor(hold))) { chooseAction(hold) }
-        return first
+        return listOf(KeyPress.TAP to R.string.key_tap, KeyPress.HOLD to R.string.key_hold).map { (press, titleRes) ->
+            val slot = KeySlot(keyCode, press)
+            window.addRow(context.getString(titleRes), labels.action(mappings.actionFor(slot))) { chooseAction(slot) }
+        }
     }
 
-    private fun chooseAction(slot: KeySlot) {
-        val pressRes = if (slot.press == KeyPress.TAP) R.string.key_title_tap else R.string.key_title_hold
-        val chooser = RetroListDialog(context)
-        chooser.setTitle(context.getString(pressRes, labels.name(keyCode)))
-        if (slot.press == KeyPress.TAP && KeyMappings.builtInDigit(keyCode) != null) {
+    private fun openChooser(title: String): RetroListDialog = RetroListDialog(context).also {
+        it.setTitle(title)
+        choosers += it
+    }
+
+    private fun closeChoosers() {
+        choosers.asReversed().forEach { it.dialog.dismiss() }
+        choosers.clear()
+    }
+
+    private fun chooseAction(slot: KeySlot, focusRes: Int? = null) {
+        val isTap = slot.press == KeyPress.TAP
+        val chooser = openChooser(context.getString(if (isTap) R.string.key_title_tap else R.string.key_title_hold, labels.name(keyCode)))
+        if (isTap && KeyMappings.builtInDigit(keyCode) != null) {
             chooser.setMessage(context.getString(R.string.key_digit_message))
         }
-        fun row(titleRes: Int, value: String? = null, action: () -> Unit) = chooser.addRow(context.getString(titleRes), value) {
-            chooser.dialog.dismiss()
-            action()
+        var focus: View? = null
+        fun row(titleRes: Int, value: String? = null, action: () -> Unit) {
+            val row = chooser.addRow(context.getString(titleRes), value, action)
+            if (focus == null || titleRes == focusRes) focus = row
         }
         val builtIn = KeyMappings.builtIn(slot)
-        val first = if (builtIn != null) {
+        if (builtIn != null) {
             row(R.string.key_choose_default, labels.action(builtIn)) { save(slot, null) }
-                .also { row(R.string.key_action_nothing) { save(slot, KeyAction.Nothing) } }
+            row(R.string.key_action_nothing) { save(slot, KeyAction.Nothing) }
         } else {
             row(R.string.key_action_nothing) { save(slot, null) }
         }
-        row(R.string.key_choose_app) { if (keepsSettings(slot, KeyAction.Nothing)) leaveFor { host.pickApp(slot) } }
+        row(R.string.key_choose_app) {
+            if (keepsSettings(slot, KeyAction.Nothing)) {
+                // The app list is a page of its own; cancelling there comes back through showChoice.
+                dismiss()
+                host.pickApp(slot)
+            }
+        }
         row(R.string.key_choose_page) { choosePage(slot) }
-        row(R.string.key_choose_call) { if (keepsSettings(slot, KeyAction.Nothing)) leaveFor { host.pickContact(slot) } }
+        row(R.string.key_choose_call) { if (keepsSettings(slot, KeyAction.Nothing)) host.pickContact(slot) }
         chooser.show()
-        first.requestFocus()
-    }
-
-    private fun leaveFor(picker: () -> Unit) {
-        dismiss()
-        picker()
+        focus?.requestFocus()
     }
 
     private fun choosePage(slot: KeySlot) {
-        val chooser = RetroListDialog(context)
-        chooser.setTitle(context.getString(R.string.key_choose_page))
+        val chooser = openChooser(context.getString(R.string.key_choose_page))
         LauncherPageId.entries.filter { it != LauncherPageId.MAIN }.forEach { page ->
-            chooser.addRow(labels.page(page)) {
-                chooser.dialog.dismiss()
-                save(slot, KeyAction.Page(page))
-            }
+            chooser.addRow(labels.page(page)) { save(slot, KeyAction.Page(page)) }
         }
         chooser.show()
     }
 
     private fun save(slot: KeySlot, action: KeyAction?) {
-        if (!keepsSettings(slot, action)) {
-            return
+        if (keepsSettings(slot, action)) {
+            store.set(slot, action)
+            showResult()
         }
-        store.set(slot, action)
-        render()
-        host.onKeyChanged()
     }
 
     /** Refuses the change that would leave no key for Settings, and says why. */
@@ -140,22 +164,6 @@ class KeyDialog(
         }
         SettingInfoDialog.show(context, labels.name(slot.keyCode), context.getString(R.string.key_settings_unreachable))
         return false
-    }
-
-    /** Picked from a list: typing a name on a keypad would need a text field and its keyboard. */
-    private fun chooseName() {
-        val chooser = RetroListDialog(context)
-        chooser.setTitle(context.getString(R.string.key_rename))
-        fun row(name: String, stored: String?) = chooser.addRow(name) {
-            chooser.dialog.dismiss()
-            store.setName(keyCode, stored)
-            render()
-            host.onKeyChanged()
-        }
-        val standard = labels.standardName(keyCode)
-        row(standard, null)
-        context.resources.getStringArray(R.array.key_names).filter { it != standard }.forEach { row(it, it) }
-        chooser.show()
     }
 
     companion object {

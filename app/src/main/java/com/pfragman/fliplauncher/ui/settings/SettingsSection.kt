@@ -3,6 +3,7 @@ package com.pfragman.fliplauncher.ui.settings
 import android.content.Context
 import android.view.View
 import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.ui.SettingsItemView
 
 /**
  * One sub-menu of the Settings page, created when the user first opens it. The word or two shown next
@@ -14,6 +15,11 @@ interface SettingsSection {
     fun render()
 
     fun firstRow(): View
+
+    /** What the left soft key does on [row], if anything. */
+    fun leftKeyLabel(row: SettingsItemView): String? = null
+
+    fun onLeftKey(row: SettingsItemView) = Unit
 }
 
 /**

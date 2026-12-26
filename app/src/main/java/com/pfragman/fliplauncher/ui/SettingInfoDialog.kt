@@ -11,10 +11,11 @@ import com.pfragman.fliplauncher.R
 object SettingInfoDialog {
     private const val WIDTH_FRACTION = 0.88f
 
-    fun show(context: Context, title: CharSequence, text: CharSequence) {
+    fun show(context: Context, title: CharSequence, text: CharSequence, onClosed: (() -> Unit)? = null) {
         val dialog = Dialog(context, R.style.Theme_Fliplauncher_RetroPopup)
         dialog.setContentView(R.layout.dialog_setting_info)
         LauncherPopup.attach(dialog)
+        dialog.setOnDismissListener { onClosed?.invoke() }
         dialog.findViewById<TextView>(R.id.retro_title).text = title
         dialog.findViewById<View>(R.id.retro_title_stripes).background = StripesDrawable(context.resources.displayMetrics.density)
         val textView: TextView = dialog.findViewById(R.id.setting_info_text)

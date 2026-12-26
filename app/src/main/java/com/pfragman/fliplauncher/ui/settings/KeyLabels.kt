@@ -32,10 +32,16 @@ class KeyLabels(private val context: Context, private val store: KeyMappingStore
             else -> when (SoftKeyCodes.softKeyFor(keyCode, softKeys())) {
                 SoftKey.LEFT -> R.string.key_name_soft_left
                 SoftKey.RIGHT -> R.string.key_name_soft_right
-                null -> return KeyNames.of(keyCode)
+                null -> return unprintedName(keyCode)
             }
         }
         return context.getString(fixed)
+    }
+
+    /** F3 and the like are Android's numbering, not what the button says, so they are called "Button F3". */
+    private fun unprintedName(keyCode: Int): String {
+        val name = KeyNames.of(keyCode)
+        return if (keyCode in KeyEvent.KEYCODE_F1..KeyEvent.KEYCODE_F12) context.getString(R.string.key_name_button, name) else name
     }
 
     /** Digits and arrows say what they are; every other key may be printed with something else. */

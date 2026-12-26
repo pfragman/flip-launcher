@@ -68,12 +68,14 @@ class MainActivity : AppCompatActivity() {
         private set
     private var favoriteFocusSlot: Int? = null
     private var favoriteReturnToEdit = false
-    private var softKeyOverride: SoftKeys? = null
+
+    /** What each open popup puts on the bar; the one opened last counts. */
+    private val softKeyOverrides = linkedMapOf<Any, SoftKeys>()
 
     /** Set while the app list is open to choose the app this key opens. */
     var keyPickSlot: KeySlot? = null
         private set
-    private var keyToShow: Int? = null
+    private var endedKeyPick: EndedKeyPick? = null
     private val keyLearner = KeyLearner()
     private val keyPresses = KeyPressTracker()
     private val keyActions = KeyActionRunner(this)
@@ -122,7 +124,8 @@ class MainActivity : AppCompatActivity() {
         // Other apps and system dialogs can reset the bars; restore them whenever we are back.
         if (hasFocus) {
             SystemBars.drawBehind(window)
-            setSoftKeyOverride(null)
+            softKeyOverrides.clear()
+            refreshSoftKeys()
         } else {
             keyPresses.reset()
             if (isPhoneAwake()) keyLearner.onFocusLost()
@@ -228,8 +231,8 @@ class MainActivity : AppCompatActivity() {
     fun cancelKeyCapture() = keyLearner.cancel()
 
     /** A popup shows its own labels (e.g. Close) while it is open. */
-    fun setSoftKeyOverride(keys: SoftKeys?) {
-        softKeyOverride = keys
+    fun setSoftKeyOverride(popup: Any, keys: SoftKeys?) {
+        if (keys == null) softKeyOverrides.remove(popup) else softKeyOverrides[popup] = keys
         refreshSoftKeys()
     }
 
@@ -242,7 +245,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         softKeyBar.visibility = View.VISIBLE
-        softKeyBar.show(softKeyOverride ?: (currentPageFragment() as? SoftKeyPage)?.softKeys() ?: SoftKeys())
+        softKeyBar.show(softKeyOverrides.values.lastOrNull() ?: (currentPageFragment() as? SoftKeyPage)?.softKeys() ?: SoftKeys())
     }
 
     fun navigateTo(page: LauncherPageId) {
@@ -271,18 +274,20 @@ class MainActivity : AppCompatActivity() {
         refreshSoftKeys()
     }
 
-    /** Leaves picking, with the chosen app or null when cancelled, and returns to that key's line in Settings. */
+    /** Leaves picking, with the chosen app or null when cancelled, and returns to that key's window in Settings. */
     fun endKeyPick(componentKey: String?) {
         val slot = keyPickSlot ?: return
         if (componentKey != null) {
             keyStore.set(slot, KeyAction.App(componentKey))
         }
-        keyToShow = slot.keyCode
+        endedKeyPick = EndedKeyPick(slot, picked = componentKey != null)
         showPage(LauncherPageId.SETTINGS, addToBackStack = false)
     }
 
-    /** The key whose line Settings should open at, once. */
-    fun takeKeyToShow(): Int? = keyToShow.also { keyToShow = null }
+    class EndedKeyPick(val slot: KeySlot, val picked: Boolean)
+
+    /** Where Settings should go on after the app list, once. */
+    fun takeEndedKeyPick(): EndedKeyPick? = endedKeyPick.also { endedKeyPick = null }
 
     fun takeFavoriteFocusSlot(): Int? = favoriteFocusSlot.also { favoriteFocusSlot = null }
 

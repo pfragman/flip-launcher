@@ -7,18 +7,25 @@ import android.content.pm.PackageManager
 import android.provider.Settings
 import android.view.View
 import android.widget.Toast
+import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.data.SettingsRepository
+import com.pfragman.fliplauncher.keys.KeyMappingStore
 import com.pfragman.fliplauncher.notifications.NotificationAccess
 import com.pfragman.fliplauncher.ui.SettingsItemView
 
-/** What the phone has to allow for the launcher to do its job; every row opens the phone's own settings. */
-class SetupSettingsSection(override val root: View) : SettingsSection {
+/** What the launcher needs to do its job: the buttons checked once, and what the phone has to allow in its own settings. */
+class SetupSettingsSection(override val root: View, private val settings: SettingsRepository) : SettingsSection {
     private val context = root.context
+    private val buttonsRow: SettingsItemView = root.findViewById(R.id.setting_setup_buttons)
     private val homeRow: SettingsItemView = root.findViewById(R.id.setting_setup_home)
     private val notificationsRow: SettingsItemView = root.findViewById(R.id.setting_setup_notifications)
     private val dndRow: SettingsItemView = root.findViewById(R.id.setting_setup_dnd)
 
     init {
+        buttonsRow.setOnClickListener {
+            (context as? MainActivity)?.let { ButtonCheck(it, settings, KeyMappingStore(it), ::render).start() }
+        }
         homeRow.setOnClickListener { open(Settings.ACTION_HOME_SETTINGS) }
         notificationsRow.setOnClickListener { open(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }
         dndRow.setOnClickListener { open(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS) }
@@ -27,6 +34,8 @@ class SetupSettingsSection(override val root: View) : SettingsSection {
     override fun firstRow(): View = homeRow
 
     override fun render() {
+        val checked = KeyMappingStore(context).isCheckDone()
+        buttonsRow.setValue(context.getString(if (checked) R.string.settings_setup_done else R.string.settings_setup_buttons_todo))
         homeRow.setValue(context.getString(if (isDefaultHome(context)) R.string.settings_yes else R.string.settings_no))
         notificationsRow.setValue(allowed(NotificationAccess.isEnabled(context)))
         dndRow.setValue(allowed(canSetDoNotDisturb()))
@@ -50,7 +59,7 @@ class SetupSettingsSection(override val root: View) : SettingsSection {
     companion object {
         /** Do not disturb is optional, so it does not count as something left to do. */
         fun summary(context: Context): String {
-            val open = listOf(isDefaultHome(context), NotificationAccess.isEnabled(context)).count { !it }
+            val open = listOf(isDefaultHome(context), NotificationAccess.isEnabled(context), KeyMappingStore(context).isCheckDone()).count { !it }
             return if (open == 0) context.getString(R.string.settings_setup_done) else context.getString(R.string.settings_setup_todo, open)
         }
 

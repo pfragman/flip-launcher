@@ -60,12 +60,12 @@ object LauncherPopup {
     private fun showLabelsWhileOpen(dialog: Dialog, rightLabel: String?) {
         val activity = launcherOf(dialog.context) ?: return
         val labels = SoftKeys(left = activity.getString(R.string.soft_key_close), right = rightLabel)
-        // Cleared by the activity when it gets window focus back, i.e. when the popup is gone.
+        // Also cleared by the activity when it gets window focus back, i.e. when every popup is gone.
         dialog.setOnShowListener {
-            activity.setSoftKeyOverride(labels)
+            activity.setSoftKeyOverride(dialog, labels)
             dialog.window?.decorView?.addOnAttachStateChangeListener(object : android.view.View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: android.view.View) = Unit
-                override fun onViewDetachedFromWindow(v: android.view.View) = activity.setSoftKeyOverride(null)
+                override fun onViewDetachedFromWindow(v: android.view.View) = activity.setSoftKeyOverride(dialog, null)
             })
         }
     }

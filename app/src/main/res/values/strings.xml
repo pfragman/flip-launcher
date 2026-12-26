@@ -27,7 +27,7 @@
     <string name="speed_dial_open_failed">Couldn\'t open that</string>
     <string name="speed_dial_pick_failed">Couldn\'t read that contact</string>
     <string name="settings_step_value">‹ %1$s ›</string>
-    <string name="settings_info_keys">If the bottom labels do not react to your phone\'s keys, pick a row and press the key to use.</string>
+    <string name="settings_info_keys">The words in the bottom corners of the screen name what a button does. This is the button for the left word. To change it, press Center here and then the button.</string>
     <string name="settings_info_clock_format">Phone follows the phone\'s own 12 or 24 hour setting.</string>
     <string name="settings_info_clock_font_file">Pick a .ttf or .otf file from the phone to use as the clock font.</string>
     <string name="settings_info_wallpaper_image">Use one picture. The launcher reads only this file. It is set as the phone wallpaper.</string>
@@ -35,7 +35,7 @@
     <string name="settings_info_wallpaper_fit">Fill crops the picture to cover the screen. Whole shows all of it.</string>
     <string name="settings_info_icon_pack">Built-in packs, icon pack apps you installed, and your own pack file. To change one app\'s icon, press the right soft key on it in the app list.</string>
     <string name="settings_info_icon_shape">Gives apps the pack has no icon for the pack\'s look.</string>
-    <string name="settings_info_key_center">An extra key that acts like the center key.</string>
+    <string name="settings_info_key_center">The middle of the arrows always selects. Here you can add a second button that does the same.</string>
     <string name="settings_section_setup">Setup</string>
     <string name="settings_setup_home_title">Default launcher</string>
     <string name="settings_setup_notifications_title">Notifications</string>
@@ -89,16 +89,40 @@
     <string name="icon_picker_empty">This pack lists no icons.</string>
     <string name="icon_picker_hint">Center picks. Keys 2-9 jump by letter.</string>
     <string name="settings_section_keys">Keys</string>
-    <string name="settings_key_left_title">Left soft key is</string>
-    <string name="settings_key_right_title">Right soft key is</string>
-    <string name="settings_key_center_title">Extra center key</string>
+    <string name="settings_key_left_title">Left word</string>
+    <string name="settings_key_right_title">Right word</string>
+    <string name="settings_key_center_title">Also works as Center</string>
     <string name="settings_key_find_title">Press a button…</string>
     <string name="settings_info_key_find">Center, then press any button to set what it does on the home screen. If the phone uses that button itself, you are sent to the phone\'s own settings for it.</string>
     <string name="key_tap">Tap</string>
     <string name="key_hold">Hold</string>
     <string name="key_title_tap">Tap %1$s</string>
     <string name="key_title_hold">Hold %1$s</string>
-    <string name="key_rename">Name…</string>
+    <string name="key_rename">Rename…</string>
+    <string name="key_rename_title">Rename %1$s</string>
+    <string name="key_rename_type">Type a name…</string>
+    <string name="soft_key_rename">Rename</string>
+    <string name="soft_key_save">Save</string>
+    <string name="key_name_button">Button %1$s</string>
+    <string name="key_value_none">None</string>
+    <string name="settings_info_key_right">The words in the bottom corners of the screen name what a button does. This is the button for the right word. To change it, press Center here and then the button.</string>
+    <string name="settings_keys_heading_home">Buttons on the home screen</string>
+    <string name="settings_keys_heading_words">Buttons for the bottom words</string>
+    <string name="settings_key_check_title">Check all buttons…</string>
+    <string name="settings_setup_buttons_title">Check buttons</string>
+    <string name="settings_setup_buttons_todo">To do</string>
+    <string name="settings_info_setup_buttons">You press each button once, so the launcher learns which is which and you can name them.</string>
+    <string name="check_title">Check buttons</string>
+    <string name="check_step">Check buttons %1$d/%2$d</string>
+    <string name="check_select">Press the button you select with. It is usually in the middle of the arrows.\n\nBack stops the check.</string>
+    <string name="check_left">Press the button for the word in the bottom left corner. It is usually above the number keys, on the left.\n\nCenter skips this.</string>
+    <string name="check_right">Now the button for the word in the bottom right corner.\n\nCenter skips this.</string>
+    <string name="check_others">Press one of the other buttons, then choose its name. If an app opens, come back here.\n\nStill to press: %1$s\n\nCenter when you are done.</string>
+    <string name="check_refused">That button already has another job. Try a different one.</string>
+    <string name="check_fixed">That button always does its own job.</string>
+    <string name="check_works">%1$s works.</string>
+    <string name="check_phone_key">The phone uses that button itself, so the launcher can\'t. Press a different one.</string>
+    <string name="check_done">Your buttons are ready. What they do is set under Keys.</string>
     <string name="key_test">Test this button</string>
     <string name="key_value_phone">Set by phone</string>
     <string name="key_value_tap_hold">%1$s · %2$s</string>
@@ -128,8 +152,8 @@
     <string name="key_name_center">Center</string>
     <string name="key_name_call">Call</string>
     <string name="key_name_recents">Recent apps</string>
-    <string name="key_name_soft_left">Left soft key</string>
-    <string name="key_name_soft_right">Right soft key</string>
+    <string name="key_name_soft_left">Left menu button</string>
+    <string name="key_name_soft_right">Right menu button</string>
     <string-array name="key_names">
         <item>Mail</item>
         <item>Browser</item>
@@ -145,7 +169,7 @@
         <item>Key B</item>
         <item>Key C</item>
     </string-array>
-    <string name="settings_key_press">Press a key…</string>
+    <string name="settings_key_press">Press it now…</string>
     <string name="settings_keys_reset_title">Reset keys</string>
     <string name="settings_keys_summary_default">Default</string>
     <string name="settings_keys_summary_custom">Custom</string>

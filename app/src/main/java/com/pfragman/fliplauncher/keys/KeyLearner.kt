@@ -17,8 +17,8 @@ class KeyLearner {
     private var learned: Learned? = null
     private var swallowUpKeyCode: Int? = null
 
+    /** The last key is still watched while the next one is asked for: the phone may answer it a moment later. */
     fun start(onPhoneReacted: ((Int?) -> Unit)?, onKey: (Int?) -> Unit) {
-        learned = null
         request = Request(onKey, onPhoneReacted)
     }
 
@@ -61,15 +61,15 @@ class KeyLearner {
         val last = learned
         request = null
         learned = null
-        if (waiting != null) {
-            if (waiting.onPhoneReacted != null) waiting.onPhoneReacted.invoke(null) else waiting.onKey(null)
-        } else if (last != null && SystemClock.uptimeMillis() - last.atMs < REACTION_MS) {
+        if (last != null && SystemClock.uptimeMillis() - last.atMs < REACTION_MS) {
             last.onPhoneReacted(last.keyCode)
+        } else if (waiting != null) {
+            if (waiting.onPhoneReacted != null) waiting.onPhoneReacted.invoke(null) else waiting.onKey(null)
         }
     }
 
     private companion object {
-        /** From the press: long enough for a slow release and a slow app start. */
-        const val REACTION_MS = 2500L
+        /** From the press: long enough for a slow release, short enough not to blame the key before. */
+        const val REACTION_MS = 1500L
     }
 }

@@ -1,7 +1,6 @@
 package com.pfragman.fliplauncher.ui.settings
 
 import android.content.Context
-import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -13,10 +12,13 @@ import com.pfragman.fliplauncher.keys.KeyMappingStore
 import com.pfragman.fliplauncher.keys.KeyPress
 import com.pfragman.fliplauncher.keys.KeySlot
 import com.pfragman.fliplauncher.keys.PhoneKeys
-import com.pfragman.fliplauncher.ui.KeyNames
 import com.pfragman.fliplauncher.ui.RetroListDialog
+import com.pfragman.fliplauncher.ui.SettingInfoDialog
 import com.pfragman.fliplauncher.ui.SettingsItemView
+import com.pfragman.fliplauncher.ui.SoftKey
+import com.pfragman.fliplauncher.ui.SoftKeyCodes
 import com.pfragman.fliplauncher.ui.SoftKeyMap
+import com.pfragman.fliplauncher.ui.SoftKeyRoles
 
 /**
  * Lists the phone's own keys and what each does on home; "Press a button" goes straight to one.
@@ -32,18 +34,24 @@ class KeysSettingsSection(
     private val labels = KeyLabels(context, store, settings::getSoftKeyMap)
     private val present = PhoneKeys.present()
     private val pressRow: SettingsItemView = root.findViewById(R.id.setting_key_find)
+    private val checkRow: SettingsItemView = root.findViewById(R.id.setting_key_check)
+    private val keysHeading: View = root.findViewById(R.id.keys_heading_home)
     private val leftRow: SettingsItemView = root.findViewById(R.id.setting_key_left)
     private val rightRow: SettingsItemView = root.findViewById(R.id.setting_key_right)
     private val centerRow: SettingsItemView = root.findViewById(R.id.setting_key_center)
     private val resetRow: SettingsItemView = root.findViewById(R.id.setting_keys_reset)
+    private val resetSeparator: View = root.findViewById(R.id.setting_keys_reset_separator)
     private val keyRows = linkedMapOf<Int, SettingsItemView>()
     private var openDialog: KeyDialog? = null
 
     init {
         pressRow.setOnClickListener { findKey(pressRow, expected = null) }
-        leftRow.setOnClickListener { capture(leftRow) { map, code -> map.copy(left = code) } }
-        rightRow.setOnClickListener { capture(rightRow) { map, code -> map.copy(right = code) } }
-        centerRow.setOnClickListener { capture(centerRow) { map, code -> map.copy(center = code) } }
+        checkRow.setOnClickListener {
+            (context as? MainActivity)?.let { ButtonCheck(it, settings, store, ::render).start() }
+        }
+        leftRow.setOnClickListener { capture(leftRow) { map, code -> SoftKeyRoles.withSoftKey(map, SoftKey.LEFT, code) } }
+        rightRow.setOnClickListener { capture(rightRow) { map, code -> SoftKeyRoles.withSoftKey(map, SoftKey.RIGHT, code) } }
+        centerRow.setOnClickListener { capture(centerRow) { map, code -> SoftKeyRoles.withCenter(map, code) } }
         resetRow.setOnClickListener {
             store.resetActions()
             save(SoftKeyMap())
@@ -58,11 +66,12 @@ class KeysSettingsSection(
         pressRow.setValue(null)
         renderKeys()
         val map = settings.getSoftKeyMap()
-        leftRow.setValue(label(map.left, KeyEvent.KEYCODE_F1))
-        rightRow.setValue(label(map.right, KeyEvent.KEYCODE_F2))
-        centerRow.setValue(label(map.center, KeyEvent.KEYCODE_DPAD_CENTER))
+        leftRow.setValue(labels.name(SoftKeyCodes.codeFor(SoftKey.LEFT, map, present)))
+        rightRow.setValue(labels.name(SoftKeyCodes.codeFor(SoftKey.RIGHT, map, present)))
+        centerRow.setValue(map.center?.let(labels::name) ?: context.getString(R.string.key_value_none))
         val hadFocus = resetRow.isFocused
         resetRow.visibility = if (isDefault(settings, store)) View.GONE else View.VISIBLE
+        resetSeparator.visibility = resetRow.visibility
         if (hadFocus && resetRow.visibility == View.GONE) {
             pressRow.requestFocus()
         }
@@ -74,7 +83,7 @@ class KeysSettingsSection(
             val list = root as ViewGroup
             keyRows.values.forEach(list::removeView)
             keyRows.clear()
-            val firstIndex = list.indexOfChild(pressRow) + 1
+            val firstIndex = list.indexOfChild(keysHeading) + 1
             listed.forEachIndexed { index, keyCode ->
                 val row = SettingsItemView(context)
                 row.setOnClickListener { open(keyCode) }
@@ -103,6 +112,27 @@ class KeysSettingsSection(
         openDialog = KeyDialog(context, keyCode, store, labels, this).also { it.show() }
     }
 
+    /** After the app list: the key's window with its new app, or the choice the list was opened from. */
+    fun reopen(slot: KeySlot, picked: Boolean) {
+        openDialog?.dismiss()
+        openDialog = KeyDialog(context, slot.keyCode, store, labels, this).also { if (picked) it.show() else it.showChoice(slot) }
+    }
+
+    fun onContactPicked() = openDialog?.showResult()
+
+    override fun leftKeyLabel(row: SettingsItemView): String? {
+        return context.getString(R.string.soft_key_rename).takeIf { renamableKey(row) != null }
+    }
+
+    override fun onLeftKey(row: SettingsItemView) {
+        val keyCode = renamableKey(row) ?: return
+        KeyNameDialog.show(context, store, labels, keyCode, ::render)
+    }
+
+    private fun renamableKey(row: SettingsItemView): Int? {
+        return keyRows.entries.firstOrNull { it.value === row }?.key?.takeIf(labels::canRename)
+    }
+
     /**
      * Opens the window of the next key pressed. When the phone answers that key itself, the key is
      * remembered as the phone's; [expected] says which one it was if it never arrives here.
@@ -110,7 +140,7 @@ class KeysSettingsSection(
     private fun findKey(row: SettingsItemView, expected: Int?) {
         val activity = context as? MainActivity ?: return
         row.setValue(context.getString(R.string.settings_key_press))
-        activity.captureNextKey(onPhoneReacted = { onPhoneReacted(it ?: expected) }) { code ->
+        activity.captureNextKey(onPhoneReacted = { onPhoneReacted(it ?: expected ?: store.keyKeptByAndroid(present)) }) { code ->
             if (code == null || KeyCatalog.isFixed(code)) {
                 render()
                 return@captureNextKey
@@ -164,16 +194,16 @@ class KeysSettingsSection(
 
     override fun onKeyChanged() = render()
 
-    private fun label(chosen: Int?, default: Int): String {
-        return KeyNames.of(chosen ?: default)
-    }
-
     /** The next key pressed anywhere becomes this row's key; Back leaves the row as it was. */
-    private fun capture(row: SettingsItemView, assign: (SoftKeyMap, Int) -> SoftKeyMap) {
+    private fun capture(row: SettingsItemView, assign: (SoftKeyMap, Int) -> SoftKeyMap?) {
         val activity = context as? MainActivity ?: return
         row.setValue(context.getString(R.string.settings_key_press))
         activity.captureNextKey { code ->
-            if (code == null) render() else save(assign(settings.getSoftKeyMap(), code))
+            val map = code?.let { assign(settings.getSoftKeyMap(), it) }
+            if (map != null) save(map) else render()
+            if (code != null && map == null) {
+                SettingInfoDialog.show(context, row.title, context.getString(R.string.check_refused))
+            }
         }
     }
 

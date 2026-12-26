@@ -47,6 +47,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         contactSlot = null
         if (entry != null && slot != null) {
             KeyMappingStore(requireContext()).set(slot, KeyAction.Call(entry.name, entry.number))
+            (openEntry?.section as? KeysSettingsSection)?.onContactPicked()
             // Asked now rather than at the first call; without it the dialer opens with the number.
             if (requireContext().checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
                 askToCall.launch(Manifest.permission.CALL_PHONE)
@@ -105,9 +106,9 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         entries = buildEntries(view)
         entries.forEach { entry -> entry.row.setOnClickListener { openSection(entry) } }
 
-        val keyToShow = (activity as? MainActivity)?.takeKeyToShow()
-        if (keyToShow != null) {
-            showKey(keyToShow)
+        val keyPick = (activity as? MainActivity)?.takeEndedKeyPick()
+        if (keyPick != null) {
+            showKey(keyPick)
             return
         }
         val restored = savedInstanceState?.getInt(KEY_OPEN_SECTION, -1)?.let(entries::getOrNull)
@@ -117,13 +118,15 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         view.post { focusTarget()?.requestFocus() }
     }
 
-    /** Back from choosing an app for a key: the Keys section again, at that key's line. */
-    private fun showKey(keyCode: Int) {
+    /** Back from choosing an app for a key: that key's window again, one step back when none was chosen. */
+    private fun showKey(pick: MainActivity.EndedKeyPick) {
         showSection(entries.first { it.layoutRes == R.layout.settings_keys })
         scrollView.post {
-            val row = (openEntry?.section as? KeysSettingsSection)?.rowOf(keyCode) ?: focusTarget() ?: return@post
+            val section = openEntry?.section as? KeysSettingsSection ?: return@post
+            val row = section.rowOf(pick.slot.keyCode) ?: return@post
             row.requestFocus()
             row.requestRectangleOnScreen(Rect(0, 0, row.width, row.height), true)
+            section.reopen(pick.slot, pick.picked)
         }
     }
 
@@ -190,7 +193,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
             MenuEntry(
                 view.findViewById(R.id.menu_setup), R.string.settings_section_setup, R.drawable.retro_computer, R.layout.settings_setup,
                 summary = { SetupSettingsSection.summary(context) },
-                createSection = { SetupSettingsSection(it) }
+                createSection = { SetupSettingsSection(it, settings) }
             )
         )
     }
@@ -238,11 +241,16 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
 
     override fun softKeys(): SoftKeys {
         val hasInfo = isAdded && !focusedItem()?.info.isNullOrEmpty()
-        return SoftKeys(right = if (hasInfo) getString(R.string.soft_key_info) else null)
+        val left = if (isAdded) focusedItem()?.let { openEntry?.section?.leftKeyLabel(it) } else null
+        return SoftKeys(left = left, right = if (hasInfo) getString(R.string.soft_key_info) else null)
     }
 
     override fun onSoftKey(key: SoftKey): Boolean {
         val item = focusedItem()
+        if (key == SoftKey.LEFT && item != null) {
+            openEntry?.section?.onLeftKey(item)
+            return true
+        }
         val info = item?.info
         if (key != SoftKey.RIGHT || item == null || info.isNullOrEmpty()) {
             return false

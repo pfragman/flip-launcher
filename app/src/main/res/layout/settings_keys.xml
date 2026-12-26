@@ -7,12 +7,27 @@
     android:orientation="vertical"
     android:visibility="gone">
 
-    <!-- The phone's own keys are added below this line. -->
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_key_find"
         style="@style/SettingsItem"
         app:settingInfo="@string/settings_info_key_find"
         app:settingTitle="@string/settings_key_find_title" />
+
+    <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_key_check"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_setup_buttons"
+        app:settingTitle="@string/settings_key_check_title" />
+
+    <!-- The phone's own keys are added below this heading. -->
+    <TextView
+        android:id="@+id/keys_heading_home"
+        style="@style/SettingsHeading"
+        android:text="@string/settings_keys_heading_home" />
+
+    <TextView
+        style="@style/SettingsHeading"
+        android:text="@string/settings_keys_heading_words" />
 
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_key_left"
@@ -23,7 +38,7 @@
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_key_right"
         style="@style/SettingsItem"
-        app:settingInfo="@string/settings_info_keys"
+        app:settingInfo="@string/settings_info_key_right"
         app:settingTitle="@string/settings_key_right_title" />
 
     <com.pfragman.fliplauncher.ui.SettingsItemView
@@ -31,6 +46,10 @@
         style="@style/SettingsItem"
         app:settingInfo="@string/settings_info_key_center"
         app:settingTitle="@string/settings_key_center_title" />
+
+    <View
+        android:id="@+id/setting_keys_reset_separator"
+        style="@style/SettingsSeparator" />
 
     <com.pfragman.fliplauncher.ui.SettingsItemView
         android:id="@+id/setting_keys_reset"
