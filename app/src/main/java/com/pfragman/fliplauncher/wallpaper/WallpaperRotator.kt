@@ -13,13 +13,11 @@ class WallpaperRotator(
     fun pick(images: List<Uri>, nowMs: Long): Uri? {
         val stored = settings.getWallpaperCurrentUri()?.takeIf { it in images }
             ?: return store(images.firstOrNull(), nowMs)
-        val due = WallpaperRotationPolicy.isDue(
-            settings.getWallpaperLastChangeMs(),
-            nowMs,
-            settings.getWallpaperOptions().intervalMinutes
-        )
-        return if (due) advance(images, nowMs) else stored
+        return if (isDue(nowMs)) advance(images, nowMs) else stored
     }
+
+    /** The stored picture while it may stay up; null when there is none yet or a timed change is due. */
+    fun currentUnlessDue(nowMs: Long): Uri? = settings.getWallpaperCurrentUri()?.takeUnless { isDue(nowMs) }
 
     /** Moves on from the picture on screen to the [upcoming] one. */
     fun advance(images: List<Uri>, nowMs: Long): Uri? {
@@ -48,6 +46,12 @@ class WallpaperRotator(
             ?.let { return it }
         return WallpaperRotationPolicy.following(images, shown, order, random)
     }
+
+    private fun isDue(nowMs: Long): Boolean = WallpaperRotationPolicy.isDue(
+        settings.getWallpaperLastChangeMs(),
+        nowMs,
+        settings.getWallpaperOptions().intervalMinutes
+    )
 
     private fun store(picture: Uri?, nowMs: Long): Uri? {
         picture?.let { settings.setWallpaperCurrent(it, nowMs) }

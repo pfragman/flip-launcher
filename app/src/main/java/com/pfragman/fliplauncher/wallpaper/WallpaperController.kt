@@ -82,7 +82,11 @@ class WallpaperController(
         updateOverlay(settings.getWallpaperOptions())
     }
 
-    fun refresh() {
+    /**
+     * Shows what the settings ask for. The folder is only listed again when that can change
+     * something; [relist] forces it, for when the settings themselves changed.
+     */
+    fun refresh(relist: Boolean = false) {
         mainHandler.removeCallbacks(rotationTick)
         val options = settings.getWallpaperOptions()
         applyStyle(options)
@@ -90,12 +94,44 @@ class WallpaperController(
             WallpaperSource.None -> show(null)
             is WallpaperSource.SingleImage -> show(source.uri)
             is WallpaperSource.Folder -> {
+                if (!relist && keepCurrent(options)) {
+                    return
+                }
                 if (!useSystem) {
                     showLastWhileScanning()
                 }
                 refreshFolder(source)
             }
         }
+    }
+
+    /**
+     * Coming back with no change due: keeps the picture that is already up without listing the
+     * folder. False when the folder has to be read after all. A picture deleted from the folder
+     * is noticed at the next change.
+     */
+    private fun keepCurrent(options: WallpaperOptions): Boolean {
+        val current = rotator.currentUnlessDue(System.currentTimeMillis()) ?: return false
+        if (!useSystem) {
+            if (WallpaperCache.get(appContext, current) == null) {
+                return false
+            }
+        } else {
+            val upcoming = settings.getWallpaperUpcomingUri()
+            if (upcoming == null || systemWallpaper.keyFor(current, options.fit) != settings.getWallpaperAppliedKey()) {
+                return false
+            }
+            // Normally ready already; this only does work if the app was stopped before it was.
+            if (upcoming != current) {
+                WallpaperWorker.execute { systemWallpaper.prepare(loader, upcoming, options.fit) }
+            }
+        }
+        show(current)
+        // The timer must only ever run while the launcher is on screen.
+        if (active) {
+            scheduleNextRotation()
+        }
+        return true
     }
 
     private fun refreshFolder(source: WallpaperSource.Folder) {

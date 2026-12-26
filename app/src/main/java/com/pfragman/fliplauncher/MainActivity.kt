@@ -342,7 +342,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Settings changed the picture or how it is shown; the page is see-through, so show it at once. */
     fun refreshWallpaper() {
-        wallpaperController.refresh()
+        wallpaperController.refresh(relist = true)
     }
 
     /** The wallpaper stays visible on every page; pages other than home get a dark scrim over it. */
