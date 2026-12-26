@@ -23,7 +23,10 @@ class MediaArt(private val view: ImageView) {
     private var shownTrack: String? = null
     private var looksLeft = 0
 
-    /** Called every second; [track] says when the song changed. */
+    /** True while the cover may still come and [show] has to be called again. */
+    val isWaiting: Boolean get() = looksLeft > 0
+
+    /** Called every second while something plays; [track] says when the song changed. */
     fun show(controller: MediaController, track: String) {
         if (track != shownTrack) {
             shownTrack = track

@@ -4,7 +4,9 @@ import android.view.KeyEvent
 import android.widget.GridLayout
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.Visibility
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
@@ -15,10 +17,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pfragman.fliplauncher.data.FavoritesOptions
 import com.pfragman.fliplauncher.data.FavoritesRepository
 import com.pfragman.fliplauncher.data.SettingsRepository
+import com.pfragman.fliplauncher.keys.ModifierKeyMap
 import com.pfragman.fliplauncher.ui.AppDrawerAdapter
-import com.pfragman.fliplauncher.ui.ModifierKeyMap
-import androidx.test.espresso.Espresso.pressBack
-import androidx.test.espresso.matcher.RootMatchers.isDialog
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before

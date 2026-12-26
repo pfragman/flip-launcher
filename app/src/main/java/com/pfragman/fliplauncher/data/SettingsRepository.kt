@@ -4,12 +4,9 @@ import android.content.Context
 import android.net.Uri
 import com.pfragman.fliplauncher.clock.ClockSettings
 import com.pfragman.fliplauncher.clock.ClockTypefaces
-import com.pfragman.fliplauncher.clock.TimeFormat
-import com.pfragman.fliplauncher.ui.ModifierKeyMap
-import com.pfragman.fliplauncher.ui.TimerMinutes
-import com.pfragman.fliplauncher.wallpaper.WallpaperFit
+import com.pfragman.fliplauncher.keys.ModifierKeyMap
+import com.pfragman.fliplauncher.timer.TimerMinutes
 import com.pfragman.fliplauncher.wallpaper.WallpaperOptions
-import com.pfragman.fliplauncher.wallpaper.WallpaperOrder
 import com.pfragman.fliplauncher.wallpaper.WallpaperSource
 
 class SettingsRepository(context: Context) {

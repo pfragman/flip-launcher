@@ -1,13 +1,15 @@
 package com.pfragman.fliplauncher.ui
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.view.KeyEvent
 import android.view.View
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.AppChanges
 import com.pfragman.fliplauncher.data.AppLauncher
@@ -19,13 +21,14 @@ import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.icons.IconOverride
 import com.pfragman.fliplauncher.icons.IconPackInfo
 import com.pfragman.fliplauncher.icons.IconPacks
+import com.pfragman.fliplauncher.keys.ModifierKey
 
 /**
  * All apps as a list over the dimmed wallpaper, with a letter rail on the right that lists only
  * letters some app starts with. RIGHT goes to the rail, LEFT from the rail comes back,
  * LEFT from the list returns home. UP on the first row goes to the last one and DOWN on the last
  * row to the first, in the list and in the rail. 2-9 jump by letter. Left modifier key: View options.
- * Right modifier key, when an icon pack is installed: pick another icon for the focused app.
+ * Right modifier key: another icon, App info and Uninstall for the focused app.
  * Opened from a favorites cell, center puts the app into that cell instead of launching it,
  * the right modifier key empties the cell and the left one cancels. Opened from Settings > Keys, center
  * makes the app what that key opens.
@@ -47,7 +50,6 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
     private var allApps: List<LaunchableApp> = emptyList()
     private var sections: List<AppSection> = emptyList()
     private var currentSection: AppSection = AppSection.All
-    private var lookingForIconPacks = false
 
     /** An update is reported as several changes in a row, so the list waits for the last one. */
     private val appsChangedListener: (String?) -> Unit = {
@@ -87,7 +89,7 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
      */
     private fun showFromPool(list: RecyclerView, adapter: RecyclerView.Adapter<*>) {
         list.layoutManager = LinearLayoutManager(requireContext()).apply { recycleChildrenOnDetach = true }
-        launcher()?.let { list.setRecycledViewPool(it.appListRows) }
+        launcher?.let { list.setRecycledViewPool(it.appListRows) }
         list.swapAdapter(adapter, false)
     }
 
@@ -139,15 +141,15 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
     }
 
     override fun onAppSelected(app: LaunchableApp) {
-        if (launcher()?.keyPickSlot != null) {
-            launcher()?.endKeyPick(app.componentKey)
+        if (launcher?.keyPickSlot != null) {
+            launcher?.endKeyPick(app.componentKey)
             return
         }
-        val slot = launcher()?.favoritePickSlot
+        val slot = launcher?.favoritePickSlot
         if (slot != null) {
             favoritesRepository.setSlot(slot, app.componentKey)
             ShortMessage.show(requireContext(), getString(R.string.favorite_added, app.label))
-            launcher()?.endFavoritePick()
+            launcher?.endFavoritePick()
             return
         }
         if (!AppLauncher.launch(requireContext(), app)) {
@@ -159,26 +161,26 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         if (!isAdded) {
             return ModifierKeys()
         }
-        if (launcher()?.keyPickSlot != null) {
+        if (launcher?.keyPickSlot != null) {
             return ModifierKeys(left = getString(R.string.modifier_key_cancel))
         }
-        val slot = launcher()?.favoritePickSlot ?: return ModifierKeys(
+        val slot = launcher?.favoritePickSlot ?: return ModifierKeys(
             left = getString(R.string.modifier_key_view),
-            right = getString(R.string.modifier_key_icon).takeIf { focusedApp() != null && iconPacks().isNotEmpty() }
+            right = getString(R.string.modifier_key_options).takeIf { focusedApp() != null }
         )
         val canEmpty = favoritesRepository.getSlots().getOrNull(slot) != null
         return ModifierKeys(left = getString(R.string.modifier_key_cancel), right = if (canEmpty) getString(R.string.modifier_key_remove) else null)
     }
 
     override fun onModifierKey(key: ModifierKey): Boolean {
-        if (launcher()?.keyPickSlot != null) {
-            if (key == ModifierKey.LEFT) launcher()?.endKeyPick(null)
+        if (launcher?.keyPickSlot != null) {
+            if (key == ModifierKey.LEFT) launcher?.endKeyPick(null)
             return key == ModifierKey.LEFT
         }
-        val slot = launcher()?.favoritePickSlot
+        val slot = launcher?.favoritePickSlot
         if (slot == null) {
             if (key == ModifierKey.LEFT) openPageSettings()
-            return key == ModifierKey.LEFT || openIconPicker()
+            return key == ModifierKey.LEFT || openAppMenu()
         }
         if (key == ModifierKey.RIGHT) {
             if (favoritesRepository.getSlots().getOrNull(slot) == null) {
@@ -186,20 +188,20 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
             }
             favoritesRepository.setSlot(slot, null)
         }
-        launcher()?.endFavoritePick()
+        launcher?.endFavoritePick()
         return true
     }
 
     /** BACK while picking returns to the favorites grid or the Keys page instead of home. */
     override fun handleBack(): Boolean {
-        if (launcher()?.keyPickSlot != null) {
-            launcher()?.endKeyPick(null)
+        if (launcher?.keyPickSlot != null) {
+            launcher?.endKeyPick(null)
             return true
         }
-        if (launcher()?.favoritePickSlot == null) {
+        if (launcher?.favoritePickSlot == null) {
             return false
         }
-        launcher()?.endFavoritePick()
+        launcher?.endFavoritePick()
         return true
     }
 
@@ -220,31 +222,37 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         return appAdapter.currentList.getOrNull(appList.getChildAdapterPosition(row))
     }
 
-    /** The installed packs once they are known; the first ask looks them up in the background. */
-    private fun iconPacks(): List<IconPackInfo> {
-        IconPacks.installedIfKnown()?.let { return IconPacks.forPicking(it) }
-        if (!lookingForIconPacks) {
-            lookingForIconPacks = true
-            val appContext = requireContext().applicationContext
-            Thread {
-                IconPacks.installed(appContext)
-                appList.post {
-                    lookingForIconPacks = false
-                    launcher()?.refreshModifierKeys()
-                }
-            }.start()
+    private fun openAppMenu(): Boolean {
+        val app = focusedApp() ?: return false
+        val window = ListWindow(requireContext())
+        window.setTitle(app.label)
+        fun row(title: Int, action: () -> Unit) = window.addRow(getString(title)) {
+            window.dialog.dismiss()
+            action()
         }
-        return emptyList()
+        row(R.string.app_menu_icon) { openIconPicker(app) }
+        row(R.string.app_menu_info) { openForApp(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app) }
+        if (AppLauncher.canUninstall(requireContext(), app)) {
+            row(R.string.app_menu_uninstall) { openForApp(Intent.ACTION_DELETE, app) }
+        }
+        window.show()
+        return true
+    }
+
+    /** Android's own screen for [action] on this app; for uninstalling, it asks the user first. */
+    private fun openForApp(action: String, app: LaunchableApp) {
+        if (!SystemScreens.open(requireContext(), Intent(action, Uri.fromParts("package", app.packageName, null)))) {
+            ShortMessage.show(requireContext(), R.string.settings_open_failed)
+        }
     }
 
     /** One pack and nothing to undo goes straight to its icons; otherwise a short list comes first. */
-    private fun openIconPicker(): Boolean {
-        val app = focusedApp() ?: return false
-        val packs = iconPacks().takeIf { it.isNotEmpty() } ?: return false
+    private fun openIconPicker(app: LaunchableApp) {
+        val packs = IconPacks.forPicking(IconPacks.installed(requireContext()))
         val hasPickedIcon = IconSettings(requireContext()).overrideFor(app.componentKey) != null
         if (packs.size == 1 && !hasPickedIcon) {
             showIconGrid(app, packs.first())
-            return true
+            return
         }
         val window = ListWindow(requireContext())
         window.setTitle(app.label)
@@ -259,7 +267,6 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
             row(getString(R.string.icon_picker_default), R.attr.themeIconRemove) { setIcon(app, null) }
         }
         window.show()
-        return true
     }
 
     private fun showIconGrid(app: LaunchableApp, pack: IconPackInfo) {
@@ -274,8 +281,6 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         AppIconCache.evict(app)
         appAdapter.refreshIcon(app)
     }
-
-    private fun launcher(): MainActivity? = activity as? MainActivity
 
     private fun wrapAlphabetRail(position: Int, keyCode: Int): Boolean {
         val target = WrapAround.listTarget(position, railAdapter.itemCount, keyCode) ?: return false

@@ -203,8 +203,7 @@ class MainPageCardsTest {
             actions = listOf(
                 NotificationActionInfo("Answer", NotificationActionType.ANSWER, 0),
                 NotificationActionInfo("Decline", NotificationActionType.DECLINE, 1)
-            ),
-            notificationKey = "com.whatsapp:1:"
+            )
         )
     }
 
@@ -217,8 +216,7 @@ class MainPageCardsTest {
             isOngoing = false,
             postTime = 2L,
             isCall = false,
-            actions = emptyList(),
-            notificationKey = "com.whatsapp:2:"
+            actions = emptyList()
         )
     }
 }

@@ -26,9 +26,9 @@ import com.pfragman.fliplauncher.keys.KeyAction
 import com.pfragman.fliplauncher.keys.KeyMappingStore
 import com.pfragman.fliplauncher.keys.KeyPress
 import com.pfragman.fliplauncher.keys.KeySlot
+import com.pfragman.fliplauncher.keys.ModifierKeyMap
 import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.ui.SettingsItemView
-import com.pfragman.fliplauncher.ui.ModifierKeyMap
 import org.hamcrest.Matchers.not
 import org.junit.After
 import org.junit.Assert.assertEquals

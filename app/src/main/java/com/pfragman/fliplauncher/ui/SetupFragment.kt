@@ -23,7 +23,10 @@ import com.pfragman.fliplauncher.keys.KeyMappingStore
 import com.pfragman.fliplauncher.keys.KeyMappings
 import com.pfragman.fliplauncher.keys.KeyPress
 import com.pfragman.fliplauncher.keys.KeySlot
+import com.pfragman.fliplauncher.keys.ModifierKey
+import com.pfragman.fliplauncher.keys.ModifierKeyRoles
 import com.pfragman.fliplauncher.keys.PhoneKeys
+import com.pfragman.fliplauncher.keys.isCenterKey
 import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.notifications.NotificationAccess
 import com.pfragman.fliplauncher.setup.KeyChoice
@@ -95,7 +98,7 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         root.setOnKeyListener { _, keyCode, event -> onRootKey(keyCode, event) }
         homeRow.setOnClickListener { askForHome() }
         notificationsRow.setOnClickListener {
-            launcher()?.cancelKeyCapture()
+            launcher?.cancelKeyCapture()
             SystemScreens.open(context, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
         stage = setup.stage() ?: SetupStage.WELCOME
@@ -128,16 +131,16 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         stage = next
         skippedLeft = false
         goingOn = false
-        launcher()?.setSetupStage(next)
+        launcher?.setSetupStage(next)
         render(note)
         focusStage()
-        launcher()?.refreshModifierKeys()
+        launcher?.refreshModifierKeys()
         listen()
     }
 
     private fun goOn() {
         val next = stage.next()
-        if (next != null) goTo(next) else launcher()?.finishSetup()
+        if (next != null) goTo(next) else launcher?.finishSetup()
     }
 
     override fun handleBack(): Boolean {
@@ -155,7 +158,7 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
             return
         }
         listening = true
-        launcher()?.captureNextKey(onPhoneReacted = { onPhoneReacted(asking, it) }) { keyCode ->
+        launcher?.captureNextKey(onPhoneReacted = { onPhoneReacted(asking, it) }) { keyCode ->
             if (listening) onAnswer(keyCode)
         }
     }
@@ -163,7 +166,7 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
     private fun stopListening() {
         // Cancelling answers with null, which would otherwise count as Back.
         listening = false
-        if (stage.asksForKey) launcher()?.stopWaitingForKey()
+        if (stage.asksForKey) launcher?.stopWaitingForKey()
     }
 
     private fun onAnswer(keyCode: Int?) {
@@ -215,7 +218,7 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         if (stage == SetupStage.RIGHT_KEY) {
             waitUntilMs = (System.currentTimeMillis() + SetupJokes.WAIT_MS).also(setup::setWaitUntil)
             render(waitText())
-            launcher()?.refreshModifierKeys()
+            launcher?.refreshModifierKeys()
             listen()
             showWait()
         } else if (skippedLeft) {
@@ -271,14 +274,14 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         if (stage.asksForKey || keyCode == KeyEvent.KEYCODE_BACK || stage == SetupStage.ALLOW) {
             return false
         }
-        val isCenter = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
+        val isCenter = isCenterKey(keyCode)
         val known = isCenter || KeyMappings.types(keyCode) || keyCode in OTHER_KEYS
         val scrolls = stage == SetupStage.ABOUT && !isCenter
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0 && !scrolls) {
             return known
         }
         // From here on, nothing that happens is the phone's answer to a key pressed before.
-        launcher()?.cancelKeyCapture()
+        launcher?.cancelKeyCapture()
         when {
             stage == SetupStage.LOOK_AROUND -> lookAt(if (isCenter) KeyEvent.KEYCODE_DPAD_CENTER else keyCode)
             isCenter -> goOn()
@@ -311,10 +314,10 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
             return
         }
         setup.setSeen(keyCode)
-        launcher()?.refreshModifierKeys()
+        launcher?.refreshModifierKeys()
         val action = actionOf(keyCode)
         if (action is KeyAction.Page) {
-            launcher()?.navigateTo(action.page)
+            launcher?.navigateTo(action.page)
             return
         }
         renderMap()
@@ -330,7 +333,7 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
     // ---- Two things to allow
 
     private fun askForHome() {
-        launcher()?.cancelKeyCapture()
+        launcher?.cancelKeyCapture()
         val question = HomeApp.question(requireContext())
         if (question == null || HomeApp.isDefault(requireContext())) {
             HomeApp.openSettings(requireContext())
@@ -494,12 +497,10 @@ class SetupFragment : Fragment(R.layout.fragment_setup), ModifierKeyPage, PageNa
         if (key != ModifierKey.RIGHT || stage.asksForKey) {
             return false
         }
-        launcher()?.cancelKeyCapture()
+        launcher?.cancelKeyCapture()
         goOn()
         return true
     }
-
-    private fun launcher(): MainActivity? = activity as? MainActivity
 
     private companion object {
         const val STEPS = 5

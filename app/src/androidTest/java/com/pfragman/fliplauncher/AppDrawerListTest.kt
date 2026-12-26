@@ -8,8 +8,11 @@ import android.view.View
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.UiController
 import androidx.test.espresso.ViewAction
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -117,6 +120,15 @@ class AppDrawerListTest {
     }
 
     /** Each row view on screen, top to bottom, with the app name it shows. */
+    @Test
+    fun rightModifierKey_offersTheAppsInfoAndIcon() {
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F2)
+        onView(withText(R.string.app_menu_icon)).inRoot(isDialog()).check(matches(isDisplayed()))
+        onView(withText(R.string.app_menu_info)).inRoot(isDialog()).check(matches(isDisplayed()))
+        pressBack()
+        LauncherUiAssertions.assertAppDrawerPageVisible()
+    }
+
     private fun shownRows(): List<Pair<View, String>> {
         var rows = emptyList<Pair<View, String>>()
         activityRule.scenario.onActivity { activity ->

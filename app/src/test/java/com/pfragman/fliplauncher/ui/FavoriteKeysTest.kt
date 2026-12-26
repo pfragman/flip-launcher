@@ -1,6 +1,9 @@
 package com.pfragman.fliplauncher.ui
 
 import android.view.KeyEvent
+import com.pfragman.fliplauncher.keys.ModifierKey
+import com.pfragman.fliplauncher.keys.ModifierKeyCodes
+import com.pfragman.fliplauncher.keys.ModifierKeyMap
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

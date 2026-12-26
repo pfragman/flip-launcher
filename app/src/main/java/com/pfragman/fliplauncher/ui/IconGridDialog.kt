@@ -19,6 +19,7 @@ import com.pfragman.fliplauncher.data.LaunchableApp
 import com.pfragman.fliplauncher.icons.IconNames
 import com.pfragman.fliplauncher.icons.IconPackInfo
 import com.pfragman.fliplauncher.icons.IconPacks
+import com.pfragman.fliplauncher.keys.isCenterKey
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -60,9 +61,7 @@ class IconGridDialog(
         grid.itemAnimator = null
         grid.adapter = adapter
         dialog.setOnDismissListener { loader.shutdownNow() }
-        dialog.show()
-        val width = (context.resources.displayMetrics.widthPixels * WIDTH_FRACTION).toInt()
-        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.showAtWidth(WIDTH_FRACTION)
         loadNames()
     }
 
@@ -104,7 +103,7 @@ class IconGridDialog(
         if (event.action != KeyEvent.ACTION_DOWN || position !in names.indices) {
             return false
         }
-        if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) {
+        if (isCenterKey(keyCode)) {
             if (event.repeatCount == 0) pick(names[position])
             return true
         }

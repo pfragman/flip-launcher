@@ -7,13 +7,6 @@ import org.junit.Test
 class FavoriteSlotsTest {
 
     @Test
-    fun firstFree_skipsTakenSlotsWithinCapacity() {
-        assertEquals(1, FavoriteSlots.firstFree(listOf("a", null, "c"), capacity = 12))
-        assertEquals(3, FavoriteSlots.firstFree(listOf("a", "b", "c"), capacity = 12))
-        assertNull(FavoriteSlots.firstFree(listOf("a", "b"), capacity = 2))
-    }
-
-    @Test
     fun assign_keepsOtherSlotsInPlace() {
         // Removing slot 1 must not shift "c" from slot 2, so its key stays the same.
         assertEquals(listOf("a", null, "c"), FavoriteSlots.assign(listOf("a", "b", "c"), 1, null))

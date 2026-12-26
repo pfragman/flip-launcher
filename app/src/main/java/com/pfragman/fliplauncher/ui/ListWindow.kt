@@ -53,9 +53,7 @@ class ListWindow(private val context: Context, onBack: ((KeyEvent) -> Boolean)? 
 
     /** Opens on the first row. Fixed width, so the window does not change size when its rows do. */
     fun show() {
-        dialog.show()
-        val width = (context.resources.displayMetrics.widthPixels * WIDTH_FRACTION).toInt()
-        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.showAtWidth(WIDTH_FRACTION)
         rows.getChildAt(0)?.requestFocus()
     }
 

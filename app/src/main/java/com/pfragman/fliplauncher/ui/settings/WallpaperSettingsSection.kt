@@ -4,11 +4,11 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.view.View
-import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.ui.SettingsItemView
 import com.pfragman.fliplauncher.ui.WallpaperSourcePicker
+import com.pfragman.fliplauncher.ui.launcher
 import com.pfragman.fliplauncher.wallpaper.WallpaperFit
 import com.pfragman.fliplauncher.wallpaper.WallpaperFolderScanner
 import com.pfragman.fliplauncher.wallpaper.WallpaperOptions
@@ -38,6 +38,10 @@ class WallpaperSettingsSection(
     private val fitRow: SettingsItemView = root.findViewById(R.id.setting_wallpaper_fit)
     private val dimRow: SettingsItemView = root.findViewById(R.id.setting_wallpaper_dim)
 
+    /** The picture or folder [sourceName] belongs to. */
+    private var namedSource: WallpaperSource? = null
+    private var sourceName: String? = null
+
     init {
         imageRow.setOnClickListener { picker.pickImage() }
         folderRow.setOnClickListener { picker.pickFolder() }
@@ -64,11 +68,17 @@ class WallpaperSettingsSection(
 
     private fun renderSource(source: WallpaperSource) {
         val notSet = context.getString(R.string.settings_wallpaper_not_set)
-        val imageName = (source as? WallpaperSource.SingleImage)?.let { labeler.imageName(it.uri) }
-        val folderName = (source as? WallpaperSource.Folder)?.let { labeler.folderName(it) }
-
-        imageRow.setValue(imageName ?: notSet)
-        folderRow.setValue(folderName ?: notSet)
+        // The name comes from another app, too slow to ask for at every step of the dim slider.
+        if (source != namedSource) {
+            namedSource = source
+            sourceName = when (source) {
+                WallpaperSource.None -> null
+                is WallpaperSource.SingleImage -> labeler.imageName(source.uri)
+                is WallpaperSource.Folder -> labeler.folderName(source)
+            }
+        }
+        imageRow.setValue(sourceName.takeIf { source is WallpaperSource.SingleImage } ?: notSet)
+        folderRow.setValue(sourceName.takeIf { source is WallpaperSource.Folder } ?: notSet)
         clearRow.visibility = visibleWhen(source != WallpaperSource.None)
     }
 
@@ -108,7 +118,7 @@ class WallpaperSettingsSection(
 
     /** The wallpaper is visible behind the settings, so a change shows right away. */
     private fun showOnScreen() {
-        (context as? MainActivity)?.refreshWallpaper()
+        context.launcher?.refreshWallpaper()
     }
 
     private fun intervalLabel(minutes: Int): String = when {

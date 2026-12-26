@@ -4,6 +4,7 @@ import android.view.KeyEvent
 import androidx.annotation.StringRes
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.keys.KeyMappings
+import com.pfragman.fliplauncher.keys.isCenterKey
 import com.pfragman.fliplauncher.navigation.LauncherPageId
 
 /** The one thing to try on each page while looking around, and what is said once it was tried. */
@@ -37,7 +38,7 @@ object TourTips {
     fun allows(page: LauncherPageId, keyCode: Int, isAction: Boolean, picksFavorite: Boolean): Boolean = when {
         picksFavorite -> true
         isAction || keyCode == KeyEvent.KEYCODE_CALL || keyCode == KeyEvent.KEYCODE_CAMERA -> false
-        keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER -> page == LauncherPageId.FAVORITES
+        isCenterKey(keyCode) -> page == LauncherPageId.FAVORITES
         KeyMappings.types(keyCode) -> page != LauncherPageId.QUICK_TOGGLES || isTry(page, keyCode)
         else -> true
     }

@@ -2,7 +2,7 @@
 <resources>
     <iconback img1="pack_back" />
     <scale factor="0.5" />
-    <item component="ComponentInfo{com.pfragman.fliplauncher/com.pfragman.fliplauncher.MainActivity}" drawable="pack_red" />
+    <item component="ComponentInfo{com.pfragman.fliplauncher.debug/com.pfragman.fliplauncher.MainActivity}" drawable="pack_red" />
     <item component="ComponentInfo{not.installed.app/not.installed.app.Main}" drawable="pack_blue" />
     <item component=":BROWSER" drawable="pack_blue" />
 </resources>

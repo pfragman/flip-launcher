@@ -1,4 +1,4 @@
-package com.pfragman.fliplauncher.ui
+package com.pfragman.fliplauncher.timer
 
 /**
  * The minutes chosen in the timer picker. Up/Down step by one, Left/Right jump to the previous or

@@ -2,8 +2,6 @@
     <string name="app_name">flip-launcher</string>
     <string name="page_main">Main Page</string>
     <string name="page_settings">Launcher Settings</string>
-    <string name="page_favorites">Favorites</string>
-    <string name="page_app_drawer">App Drawer</string>
     <string name="notification_access_offer_title">Launcher</string>
     <string name="notification_access_offer">Notifications are off. Press Center to allow them.</string>
     <string name="main_call_title">Incoming call</string>
@@ -13,8 +11,6 @@
     <string name="call_end">End call</string>
     <string name="main_notifications_clear_all">Clear all</string>
     <string name="main_notifications_clear_failed">Allow notification access to clear notifications.</string>
-    <string name="main_hint_center_favorites">Center key: favorites</string>
-    <string name="main_media_none">No active media session.</string>
     <string name="modifier_key_info">Info</string>
     <string name="modifier_key_log">Log</string>
     <string name="speed_dial_title">Favorites</string>
@@ -108,7 +104,11 @@
     <string name="settings_icon_pack_in_use">In use</string>
     <string name="settings_icon_shape_title">Restyle others</string>
     <string name="settings_icon_reset_title">Reset custom icons</string>
-    <string name="modifier_key_icon">Icon</string>
+    <string name="modifier_key_options">Options</string>
+    <string name="app_menu_icon">Change icon</string>
+    <string name="app_menu_info">App info</string>
+    <string name="app_menu_uninstall">Uninstall</string>
+    <string name="favorites_empty_cell">Empty, choose an app</string>
     <string name="icon_picker_default">Use the default icon</string>
     <string name="icon_picker_loading">Loading icons…</string>
     <string name="icon_picker_empty">This pack lists no icons.</string>
@@ -255,7 +255,6 @@
     <string name="timer_arrow_up">▲</string>
     <string name="timer_arrow_down">▼</string>
     <string name="app_drawer_empty">No launchable apps found.</string>
-    <string name="favorites_full">All favorite slots are full. Remove one first.</string>
     <string name="modifier_key_remove">Remove</string>
     <string name="modifier_key_view">View</string>
     <string name="modifier_key_edit">Edit</string>
@@ -271,7 +270,6 @@
     <string name="alphabet_all">ALL</string>
     <string name="alphabet_rest">#</string>
     <string name="favorite_added">Added to favorites: %1$s</string>
-    <string name="favorite_removed">Removed from favorites: %1$s</string>
     <string name="error_app_launch_failed">Unable to launch this app.</string>
     <string name="settings_open_failed">Could not open system settings.</string>
     <plurals name="folder_browser_pictures">

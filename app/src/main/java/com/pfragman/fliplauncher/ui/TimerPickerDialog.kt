@@ -4,10 +4,11 @@ import android.app.Dialog
 import android.content.Context
 import android.view.KeyEvent
 import android.view.View
-import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.TextView
 import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.keys.isCenterKey
+import com.pfragman.fliplauncher.timer.TimerMinutes
 
 /**
  * Picks a countdown in minutes with the D-pad or number keys (see [TimerMinutes]). Center or the
@@ -35,9 +36,7 @@ class TimerPickerDialog(
         valueView = dialog.findViewById(R.id.timer_value)
         valueView.setOnKeyListener(::handleKey)
         render()
-        dialog.show()
-        val width = (context.resources.displayMetrics.widthPixels * WIDTH_FRACTION).toInt()
-        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.showAtWidth(WIDTH_FRACTION)
         valueView.requestFocus()
     }
 
@@ -77,8 +76,7 @@ class TimerPickerDialog(
 
     private fun isPickerKey(keyCode: Int): Boolean = digitOf(keyCode) != null ||
         keyCode in DPAD_KEYS ||
-        keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
-        keyCode == KeyEvent.KEYCODE_ENTER
+        isCenterKey(keyCode)
 
     private fun start() {
         if (!minutes.canStart) {

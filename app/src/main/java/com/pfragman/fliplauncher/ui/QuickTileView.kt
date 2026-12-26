@@ -1,15 +1,16 @@
 package com.pfragman.fliplauncher.ui
 
 import android.content.Context
+import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.ViewConfiguration
-import android.graphics.Typeface
 import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.AppCompatTextView
 import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.keys.isCenterKey
 import com.pfragman.fliplauncher.theme.slotColors
 
 /**
@@ -50,7 +51,7 @@ class QuickTileView @JvmOverloads constructor(
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        if (!isCenter(keyCode)) {
+        if (!isCenterKey(keyCode)) {
             return super.onKeyDown(keyCode, event)
         }
         if (event.repeatCount == 0) {
@@ -66,7 +67,7 @@ class QuickTileView @JvmOverloads constructor(
 
     /** Only a press that started on this tile counts, so the release of a key pressed elsewhere does nothing. */
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
-        if (!isCenter(keyCode)) {
+        if (!isCenterKey(keyCode)) {
             return super.onKeyUp(keyCode, event)
         }
         val wasPress = pressStarted && !holdFired && !event.isCanceled
@@ -113,5 +114,4 @@ class QuickTileView @JvmOverloads constructor(
         isPressed = false
     }
 
-    private fun isCenter(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
 }

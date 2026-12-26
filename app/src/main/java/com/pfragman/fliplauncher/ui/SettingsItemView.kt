@@ -16,6 +16,7 @@ import android.widget.TextView
 import androidx.annotation.AttrRes
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.icons.IconBitmaps
+import com.pfragman.fliplauncher.keys.isCenterKey
 import com.pfragman.fliplauncher.theme.slotColor
 import com.pfragman.fliplauncher.theme.slotDrawable
 import com.pfragman.fliplauncher.theme.slotResource
@@ -175,7 +176,7 @@ class SettingsItemView @JvmOverloads constructor(
 
     /** Acts on key down so the matching key up, which lands on whatever has focus next, does nothing. */
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        val isCenter = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
+        val isCenter = isCenterKey(keyCode)
         if (isCenter && event.repeatCount == 0) {
             performClick()
             return true

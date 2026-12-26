@@ -3,6 +3,7 @@ package com.pfragman.fliplauncher.ui
 import android.content.Context
 import android.view.KeyEvent
 import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.timer.TimerMinutes
 
 /**
  * Starts a timer with one press: number keys pick a line at once, Center the line in focus. It

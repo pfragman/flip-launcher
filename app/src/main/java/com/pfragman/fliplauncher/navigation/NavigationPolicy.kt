@@ -14,32 +14,15 @@ enum class LauncherPageId {
     SETUP
 }
 
+/** What an arrow key does at the edge of a page. What it does on home is in KeyMappings. */
 object NavigationPolicy {
 
-    /** The center key on an otherwise idle home screen opens the favorites grid. */
-    fun mainTargetForCenterKey(): LauncherPageId = LauncherPageId.FAVORITES
-
-    fun mainTargetForKey(keyCode: Int): LauncherPageId? {
-        return when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_UP -> LauncherPageId.SETTINGS
-            KeyEvent.KEYCODE_DPAD_LEFT -> LauncherPageId.QUICK_TOGGLES
-            KeyEvent.KEYCODE_DPAD_RIGHT -> LauncherPageId.APP_DRAWER
-            else -> null
-        }
-    }
-
-    fun edgeFallbackForDirection(currentPage: LauncherPageId, keyCode: Int): LauncherPageId? {
-        if (currentPage == LauncherPageId.MAIN) {
-            return mainTargetForKey(keyCode)
-        }
-
-        return when (currentPage) {
-            LauncherPageId.SETTINGS -> if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) LauncherPageId.MAIN else null
-            LauncherPageId.FAVORITES -> if (keyCode == KeyEvent.KEYCODE_DPAD_UP) LauncherPageId.MAIN else null
-            LauncherPageId.QUICK_TOGGLES -> if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) LauncherPageId.MAIN else null
-            LauncherPageId.APP_DRAWER -> if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) LauncherPageId.MAIN else null
-            LauncherPageId.SPEED_DIAL -> null
-            LauncherPageId.MAIN, LauncherPageId.SETUP -> null
-        }
+    /** True when [keyCode], pressed with nothing further that way, goes back to home: the way the page was entered. */
+    fun leadsHome(page: LauncherPageId, keyCode: Int): Boolean = when (page) {
+        LauncherPageId.SETTINGS -> keyCode == KeyEvent.KEYCODE_DPAD_DOWN
+        LauncherPageId.FAVORITES -> keyCode == KeyEvent.KEYCODE_DPAD_UP
+        LauncherPageId.QUICK_TOGGLES -> keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
+        LauncherPageId.APP_DRAWER -> keyCode == KeyEvent.KEYCODE_DPAD_LEFT
+        LauncherPageId.MAIN, LauncherPageId.SPEED_DIAL, LauncherPageId.SETUP -> false
     }
 }

@@ -2,8 +2,6 @@ package com.pfragman.fliplauncher.ui
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Bundle
 import android.provider.CallLog
 import android.telecom.TelecomManager
@@ -13,14 +11,14 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.calls.PhoneCall
 import com.pfragman.fliplauncher.calls.SpeedDial
 import com.pfragman.fliplauncher.calls.SpeedDialEntry
 import com.pfragman.fliplauncher.data.SpeedDialStore
 import com.pfragman.fliplauncher.icons.IconBitmaps
+import com.pfragman.fliplauncher.keys.ModifierKey
 import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.theme.slotResource
 
@@ -71,7 +69,7 @@ class SpeedDialFragment : Fragment(R.layout.fragment_speed_dial), ModifierKeyPag
                 row.setOnFocusChangeListener { _, focused ->
                     if (focused) {
                         focusSlot = slot
-                        (activity as? MainActivity)?.refreshModifierKeys()
+                        launcher?.refreshModifierKeys()
                     }
                 }
                 list.addView(row, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -104,7 +102,7 @@ class SpeedDialFragment : Fragment(R.layout.fragment_speed_dial), ModifierKeyPag
             row.setValue(entry?.label)
             row.setFaded(entry == null)
         }
-        (activity as? MainActivity)?.refreshModifierKeys()
+        launcher?.refreshModifierKeys()
     }
 
     private fun onSlotChosen(slot: Int) {
@@ -179,9 +177,7 @@ class SpeedDialFragment : Fragment(R.layout.fragment_speed_dial), ModifierKeyPag
     }
 
     private fun call(number: String) {
-        val granted = ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CALL_PHONE) ==
-            PackageManager.PERMISSION_GRANTED
-        if (granted) {
+        if (PhoneCall.isAllowed(requireContext())) {
             place(number, direct = true)
         } else {
             pendingCall = number
@@ -189,11 +185,9 @@ class SpeedDialFragment : Fragment(R.layout.fragment_speed_dial), ModifierKeyPag
         }
     }
 
-    /** Without the permission the dialer opens with the number filled in, one press away from calling. */
     private fun place(number: String, direct: Boolean) {
-        val action = if (direct) Intent.ACTION_CALL else Intent.ACTION_DIAL
-        runCatching { startActivity(Intent(action, Uri.fromParts("tel", number, null))) }
-            .onSuccess { (activity as? MainActivity)?.navigateTo(LauncherPageId.MAIN) }
+        runCatching { startActivity(PhoneCall.intent(number, direct)) }
+            .onSuccess { launcher?.navigateTo(LauncherPageId.MAIN) }
             .onFailure { toast(R.string.speed_dial_open_failed) }
     }
 

@@ -2,8 +2,6 @@ package com.pfragman.fliplauncher.ui
 
 import android.app.Dialog
 import android.content.Context
-import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
 import com.pfragman.fliplauncher.R
 
@@ -20,9 +18,7 @@ object SettingInfoDialog {
         val textView: TextView = dialog.findViewById(R.id.setting_info_text)
         textView.text = text
         textView.setOnClickListener { dialog.dismiss() }
-        dialog.show()
-        val width = (context.resources.displayMetrics.widthPixels * WIDTH_FRACTION).toInt()
-        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.showAtWidth(WIDTH_FRACTION)
         textView.requestFocus()
     }
 }

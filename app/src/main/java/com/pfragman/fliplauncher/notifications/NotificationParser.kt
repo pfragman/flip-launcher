@@ -40,7 +40,6 @@ object NotificationParser {
             postTime = sbn.postTime,
             isCall = isCall,
             actions = actions,
-            notificationKey = buildNotificationKey(sbn),
             systemKey = sbn.key,
             isClearable = sbn.isClearable,
             isMedia = isMedia(notification)
@@ -130,9 +129,5 @@ object NotificationParser {
                 normalized.contains("end call") -> NotificationActionType.DECLINE
             else -> NotificationActionType.OTHER
         }
-    }
-
-    fun buildNotificationKey(sbn: StatusBarNotification): String {
-        return "${sbn.packageName}:${sbn.id}:${sbn.tag.orEmpty()}"
     }
 }

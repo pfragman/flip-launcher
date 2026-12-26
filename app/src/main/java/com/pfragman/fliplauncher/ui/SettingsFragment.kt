@@ -15,7 +15,6 @@ import androidx.annotation.AttrRes
 import androidx.annotation.LayoutRes
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
-import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.icons.IconBitmaps
@@ -23,6 +22,7 @@ import com.pfragman.fliplauncher.keys.KeyAction
 import com.pfragman.fliplauncher.keys.KeyMappingStore
 import com.pfragman.fliplauncher.keys.KeyPress
 import com.pfragman.fliplauncher.keys.KeySlot
+import com.pfragman.fliplauncher.keys.ModifierKey
 import com.pfragman.fliplauncher.theme.slotResource
 import com.pfragman.fliplauncher.ui.settings.ClockSettingsSection
 import com.pfragman.fliplauncher.ui.settings.IconsSettingsSection
@@ -88,7 +88,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         wallpaperPicker = WallpaperSourcePicker(this, settingsRepository) {
             renderState()
             // The page is see-through, so the new picture shows behind it at once.
-            (activity as? MainActivity)?.refreshWallpaper()
+            launcher?.refreshWallpaper()
         }
         iconPackPicker = IconPackFilePicker(this) {
             AppIconCache.clear()
@@ -107,7 +107,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         entries = buildEntries(view)
         entries.forEach { entry -> entry.row.setOnClickListener { openSection(entry) } }
 
-        val keyPick = (activity as? MainActivity)?.takeEndedKeyPick()
+        val keyPick = launcher?.takeEndedKeyPick()
         if (keyPick != null) {
             showKey(keyPick)
             return
@@ -120,7 +120,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
     }
 
     /** Back from choosing an app for a key: that key's window again, one step back when none was chosen. */
-    private fun showKey(pick: MainActivity.EndedKeyPick) {
+    private fun showKey(pick: LauncherHost.EndedKeyPick) {
         showSection(entries.first { it.layoutRes == R.layout.settings_keys })
         scrollView.post {
             val section = openEntry?.section as? KeysSettingsSection ?: return@post
@@ -143,7 +143,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
     }
 
     override fun onPause() {
-        (activity as? MainActivity)?.cancelKeyCapture()
+        launcher?.cancelKeyCapture()
         super.onPause()
     }
 

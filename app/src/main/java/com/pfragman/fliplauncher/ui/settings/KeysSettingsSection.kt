@@ -4,21 +4,21 @@ import android.content.Context
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.keys.KeyCatalog
 import com.pfragman.fliplauncher.keys.KeyMappingStore
 import com.pfragman.fliplauncher.keys.KeyPress
 import com.pfragman.fliplauncher.keys.KeySlot
+import com.pfragman.fliplauncher.keys.ModifierKey
+import com.pfragman.fliplauncher.keys.ModifierKeyCodes
+import com.pfragman.fliplauncher.keys.ModifierKeyMap
+import com.pfragman.fliplauncher.keys.ModifierKeyRoles
 import com.pfragman.fliplauncher.keys.PhoneKeys
 import com.pfragman.fliplauncher.ui.ListWindow
 import com.pfragman.fliplauncher.ui.SettingInfoDialog
 import com.pfragman.fliplauncher.ui.SettingsItemView
-import com.pfragman.fliplauncher.ui.ModifierKey
-import com.pfragman.fliplauncher.ui.ModifierKeyCodes
-import com.pfragman.fliplauncher.ui.ModifierKeyMap
-import com.pfragman.fliplauncher.ui.ModifierKeyRoles
+import com.pfragman.fliplauncher.ui.launcher
 
 /**
  * Lists the phone's own keys and what each does on home; "Press a button" goes straight to one.
@@ -134,7 +134,7 @@ class KeysSettingsSection(
      * remembered as the phone's; [expected] says which one it was if it never arrives here.
      */
     private fun findKey(row: SettingsItemView, expected: Int?) {
-        val activity = context as? MainActivity ?: return
+        val activity = context.launcher ?: return
         row.setValue(context.getString(R.string.settings_key_press))
         activity.captureNextKey(onPhoneReacted = { onPhoneReacted(it ?: expected ?: store.keyKeptByAndroid(present)) }) { code ->
             if (code == null || KeyCatalog.isFixed(code)) {
@@ -176,11 +176,11 @@ class KeysSettingsSection(
     override fun usableKeys(): List<Int> = keyRows.keys.filterNot(store::isPhoneKey)
 
     override fun pickApp(slot: KeySlot) {
-        (context as? MainActivity)?.pickAppForKey(slot)
+        context.launcher?.pickAppForKey(slot)
     }
 
     override fun pickContact(slot: KeySlot) {
-        (context as? MainActivity)?.cancelKeyCapture()
+        context.launcher?.cancelKeyCapture()
         pickContact.invoke(slot)
     }
 
@@ -192,7 +192,7 @@ class KeysSettingsSection(
 
     /** The next key pressed anywhere becomes this row's key; Back leaves the row as it was. */
     private fun capture(row: SettingsItemView, assign: (ModifierKeyMap, Int) -> ModifierKeyMap?) {
-        val activity = context as? MainActivity ?: return
+        val activity = context.launcher ?: return
         row.setValue(context.getString(R.string.settings_key_press))
         activity.captureNextKey { code ->
             val map = code?.let { assign(settings.getModifierKeyMap(), it) }
@@ -206,7 +206,7 @@ class KeysSettingsSection(
     private fun save(map: ModifierKeyMap) {
         settings.setModifierKeyMap(map)
         render()
-        (context as? MainActivity)?.refreshModifierKeys()
+        context.launcher?.refreshModifierKeys()
     }
 
     companion object {

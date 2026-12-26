@@ -28,13 +28,13 @@ import com.pfragman.fliplauncher.notifications.NotificationBridge
 import com.pfragman.fliplauncher.notifications.NotificationSnapshot
 import com.pfragman.fliplauncher.notifications.NotificationState
 import com.pfragman.fliplauncher.timer.LauncherTimer
+import com.pfragman.fliplauncher.timer.TimerMinutes
 import com.pfragman.fliplauncher.timer.TimerRingService
 import com.pfragman.fliplauncher.timer.TimerState
 import com.pfragman.fliplauncher.timer.TimerStore
+import com.pfragman.fliplauncher.ui.ModifierKeyBar
 import com.pfragman.fliplauncher.ui.QuickTileView
 import com.pfragman.fliplauncher.ui.SettingsItemView
-import com.pfragman.fliplauncher.ui.ModifierKeyBar
-import com.pfragman.fliplauncher.ui.TimerMinutes
 import org.hamcrest.Matchers.allOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -334,8 +334,7 @@ class QuickTogglesUiTest {
         isOngoing = false,
         postTime = 2L,
         isCall = false,
-        actions = emptyList(),
-        notificationKey = "com.whatsapp:2:"
+        actions = emptyList()
     )
 
     private fun timerList(): ViewInteraction = onView(withText(R.string.timer_other)).inRoot(isDialog())

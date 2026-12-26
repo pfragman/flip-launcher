@@ -5,12 +5,12 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import android.view.View
-import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.notifications.NotificationAccess
 import com.pfragman.fliplauncher.ui.HomeApp
 import com.pfragman.fliplauncher.ui.SettingsItemView
 import com.pfragman.fliplauncher.ui.ShortMessage
+import com.pfragman.fliplauncher.ui.launcher
 
 /** What the phone has to allow in its own settings, and the first-start setup to see again. */
 class SetupSettingsSection(override val root: View) : SettingsSection {
@@ -21,7 +21,7 @@ class SetupSettingsSection(override val root: View) : SettingsSection {
     private val dndRow: SettingsItemView = root.findViewById(R.id.setting_setup_dnd)
 
     init {
-        tourRow.setOnClickListener { (context as? MainActivity)?.startSetup() }
+        tourRow.setOnClickListener { context.launcher?.startSetup() }
         homeRow.setOnClickListener { open(Settings.ACTION_HOME_SETTINGS) }
         notificationsRow.setOnClickListener { open(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }
         dndRow.setOnClickListener { open(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS) }

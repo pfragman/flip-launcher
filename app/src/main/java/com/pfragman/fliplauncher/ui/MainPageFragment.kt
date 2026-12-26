@@ -1,27 +1,25 @@
 package com.pfragman.fliplauncher.ui
 
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.media.session.MediaSessionManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.FocusFinder
 import android.view.KeyEvent
 import android.view.View
-import android.view.ViewTreeObserver
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
+import com.pfragman.fliplauncher.keys.isCenterKey
+import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.notifications.NotificationBridge
 import com.pfragman.fliplauncher.notifications.NotificationState
-import com.pfragman.fliplauncher.service.FlipNotificationListenerService
 
 class MainPageFragment : Fragment(R.layout.fragment_main_page) {
     private lateinit var pageRoot: ViewGroup
@@ -52,12 +50,8 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private lateinit var appLabels: AppLabels
-    private val mediaRefreshRunnable = object : Runnable {
-        override fun run() {
-            refreshMediaSummary()
-            mainHandler.postDelayed(this, MEDIA_REFRESH_INTERVAL_MS)
-        }
-    }
+    private lateinit var mediaSessions: MediaSessions
+    private val mediaRefresh = Runnable { showMedia() }
 
     private val notificationListener: (NotificationState) -> Unit = { state ->
         if (view != null) {
@@ -71,6 +65,7 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
         settingsRepository = SettingsRepository(requireContext())
         appLabels = AppLabels(requireContext())
         mediaWindow = MediaWindow(view.findViewById(R.id.media_card), appLabels)
+        mediaSessions = MediaSessions(requireContext(), ::showMedia)
         callWindow = CallWindow(view.findViewById(R.id.call_card), appLabels)
         setupHomeKeyHandling()
         windowTreeObserver().addOnTouchModeChangeListener(touchModeListener)
@@ -96,12 +91,13 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
         registerClockTicks()
         registerNotificationReceiver()
         applyNotificationState(NotificationBridge.getLastState())
-        refreshMediaSummary()
-        startMediaPolling()
+        mediaSessions.start()
+        showMedia()
     }
 
     override fun onPause() {
-        stopMediaPolling()
+        mediaSessions.stop()
+        mainHandler.removeCallbacks(mediaRefresh)
         unregisterNotificationReceiver()
         unregisterClockTicks()
         super.onPause()
@@ -171,16 +167,12 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
     private fun setupHomeKeyHandling() {
         pageRoot.setOnKeyListener { _, keyCode, event ->
             if (event.action == KeyEvent.ACTION_DOWN && isCenterKey(keyCode)) {
-                (activity as? MainActivity)?.showFavoritesGrid()
+                launcher?.navigateTo(LauncherPageId.FAVORITES)
                 true
             } else {
                 false
             }
         }
-    }
-
-    private fun isCenterKey(keyCode: Int): Boolean {
-        return keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
     }
 
     private fun ensureSomethingFocused() {
@@ -212,24 +204,12 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
         ensureSomethingFocused()
     }
 
-    private fun startMediaPolling() {
-        mainHandler.removeCallbacks(mediaRefreshRunnable)
-        mainHandler.post(mediaRefreshRunnable)
-    }
-
-    private fun stopMediaPolling() {
-        mainHandler.removeCallbacks(mediaRefreshRunnable)
-    }
-
-    private fun refreshMediaSummary() {
-        val sessionManager = requireContext().getSystemService(MediaSessionManager::class.java)
-        val activeSessions = runCatching {
-            sessionManager.getActiveSessions(
-                ComponentName(requireContext(), FlipNotificationListenerService::class.java)
-            )
-        }.getOrNull()
-
-        mediaWindow.show(activeSessions.orEmpty())
+    /** Players tell when something changes; only the time left has to be counted here, while it runs. */
+    private fun showMedia() {
+        mainHandler.removeCallbacks(mediaRefresh)
+        if (mediaWindow.show(mediaSessions.active)) {
+            mainHandler.postDelayed(mediaRefresh, MEDIA_REFRESH_INTERVAL_MS)
+        }
     }
 
     companion object {

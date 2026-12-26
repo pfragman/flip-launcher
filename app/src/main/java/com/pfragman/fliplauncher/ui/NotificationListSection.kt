@@ -13,6 +13,7 @@ import androidx.annotation.StringRes
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.AppLauncher
 import com.pfragman.fliplauncher.data.SettingsRepository
+import com.pfragman.fliplauncher.keys.isCenterKey
 import com.pfragman.fliplauncher.notifications.NotificationCommands
 import com.pfragman.fliplauncher.notifications.NotificationSnapshot
 
@@ -143,7 +144,7 @@ class NotificationListSection(
     private fun onCenter(row: View, action: () -> Unit) {
         row.setOnClickListener { action() }
         row.setOnKeyListener { _, keyCode, event ->
-            val isCenter = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
+            val isCenter = isCenterKey(keyCode)
             if (isCenter && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
                 action()
             }

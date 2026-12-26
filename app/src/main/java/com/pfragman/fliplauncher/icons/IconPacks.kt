@@ -102,9 +102,6 @@ object IconPacks {
         }
     }
 
-    /** The installed packs if they are already known; never touches the package manager. */
-    fun installedIfKnown(): List<IconPackInfo>? = installed
-
     /** For picking a single icon: the two built-in packs hold the same icons, so one of them is enough. */
     fun forPicking(packs: List<IconPackInfo>): List<IconPackInfo> = packs.filter { it.packageName != RETRO_BUTTONS }
 

@@ -10,9 +10,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
-import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
+import com.pfragman.fliplauncher.keys.ModifierKey
 import com.pfragman.fliplauncher.notifications.NotificationAccess
 import com.pfragman.fliplauncher.notifications.NotificationBridge
 import com.pfragman.fliplauncher.notifications.NotificationState
@@ -54,7 +54,7 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), Modifier
             view.findViewById(R.id.notification_list),
             AppLabels(requireContext()),
             onEmptied = { soundTile.requestFocus() },
-            onFocusMoved = { (activity as? MainActivity)?.refreshModifierKeys() }
+            onFocusMoved = { launcher?.refreshModifierKeys() }
         )
         timerWindow = TimerWindow(
             view.findViewById(R.id.timer_card),

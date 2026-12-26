@@ -7,11 +7,11 @@ import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.keys.KeyAction
 import com.pfragman.fliplauncher.keys.KeyMappingStore
 import com.pfragman.fliplauncher.keys.KeyMappings
+import com.pfragman.fliplauncher.keys.KeyNames
+import com.pfragman.fliplauncher.keys.ModifierKey
+import com.pfragman.fliplauncher.keys.ModifierKeyCodes
+import com.pfragman.fliplauncher.keys.ModifierKeyMap
 import com.pfragman.fliplauncher.navigation.LauncherPageId
-import com.pfragman.fliplauncher.ui.KeyNames
-import com.pfragman.fliplauncher.ui.ModifierKey
-import com.pfragman.fliplauncher.ui.ModifierKeyCodes
-import com.pfragman.fliplauncher.ui.ModifierKeyMap
 
 /** The words the Keys page uses for keys and for what they do. */
 class KeyLabels(private val context: Context, private val store: KeyMappingStore, private val modifierKeys: () -> ModifierKeyMap) {

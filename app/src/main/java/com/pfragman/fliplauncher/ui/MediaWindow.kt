@@ -42,17 +42,21 @@ class MediaWindow(private val card: View, private val appLabels: AppLabels) {
         card.visibility = View.GONE
     }
 
-    /** Shows the session that is playing, else a paused one that names its track; hides without either. */
-    fun show(sessions: List<MediaController>) {
+    /**
+     * Shows the session that is playing, else a paused one that names its track; hides without either.
+     * True while the window has to be shown again in a second: the time runs, or the cover is still to come.
+     */
+    fun show(sessions: List<MediaController>): Boolean {
         val playing = sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
         val controller = playing ?: sessions.firstOrNull {
             it.playbackState?.state == PlaybackState.STATE_PAUSED && nowPlaying(it).title.isNotEmpty()
         }
         if (controller == null) {
             hide()
-            return
+            return false
         }
         render(controller, isPlaying = playing != null)
+        return playing != null || art.isWaiting
     }
 
     private fun render(controller: MediaController, isPlaying: Boolean) {

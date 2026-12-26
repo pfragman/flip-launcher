@@ -88,8 +88,7 @@ class NotificationStateSelectorTest {
             isOngoing = isCall,
             postTime = postTime,
             isCall = isCall,
-            actions = emptyList(),
-            notificationKey = "$packageName:1:"
+            actions = emptyList()
         )
     }
 }

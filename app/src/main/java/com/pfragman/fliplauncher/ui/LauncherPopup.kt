@@ -1,16 +1,23 @@
 package com.pfragman.fliplauncher.ui
 
 import android.app.Dialog
-import android.content.Context
-import android.content.ContextWrapper
 import android.graphics.LightingColorFilter
 import android.graphics.Paint
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
-import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.SettingsRepository
+import com.pfragman.fliplauncher.keys.ModifierKey
+import com.pfragman.fliplauncher.keys.ModifierKeyCodes
+import com.pfragman.fliplauncher.keys.ModifierKeyMap
+
+/** Opens the popup at a fixed share of the screen's width, so it does not change size with what is in it. */
+fun Dialog.showAtWidth(fraction: Float) {
+    show()
+    window?.setLayout((context.resources.displayMetrics.widthPixels * fraction).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+}
 
 /**
  * Common key handling for the launcher's popups: a remapped center key still selects, the left
@@ -64,12 +71,12 @@ object LauncherPopup {
     }
 
     private fun showLabelsWhileOpen(dialog: Dialog, rightLabel: String?) {
-        val activity = launcherOf(dialog.context) ?: return
-        val labels = ModifierKeys(left = activity.getString(R.string.modifier_key_close), right = rightLabel)
+        val launcher = dialog.context.launcher ?: return
+        val labels = ModifierKeys(left = dialog.context.getString(R.string.modifier_key_close), right = rightLabel)
         // Also cleared by the activity when it gets window focus back, i.e. when every popup is gone.
         dialog.window?.decorView?.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-            override fun onViewAttachedToWindow(v: View) = activity.setModifierKeyOverride(dialog, labels)
-            override fun onViewDetachedFromWindow(v: View) = activity.setModifierKeyOverride(dialog, null)
+            override fun onViewAttachedToWindow(v: View) = launcher.setModifierKeyOverride(dialog, labels)
+            override fun onViewDetachedFromWindow(v: View) = launcher.setModifierKeyOverride(dialog, null)
         })
     }
 
@@ -85,16 +92,4 @@ object LauncherPopup {
 
     /** What the 60% black of popup_dim leaves of each color. */
     private const val COVERED_TINT = 0x666666
-
-    /** A dialog wraps its context in a theme wrapper, so the activity sits one or more levels down. */
-    private fun launcherOf(context: Context): MainActivity? {
-        var current: Context? = context
-        while (current is ContextWrapper) {
-            if (current is MainActivity) {
-                return current
-            }
-            current = current.baseContext
-        }
-        return null
-    }
 }

@@ -11,10 +11,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.pfragman.fliplauncher.data.FavoritesRepository
 import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.keys.KeyMappingStore
+import com.pfragman.fliplauncher.keys.ModifierKeyMap
 import com.pfragman.fliplauncher.setup.SetupStage
 import com.pfragman.fliplauncher.setup.SetupStore
 import com.pfragman.fliplauncher.ui.ModifierKeyBar
-import com.pfragman.fliplauncher.ui.ModifierKeyMap
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

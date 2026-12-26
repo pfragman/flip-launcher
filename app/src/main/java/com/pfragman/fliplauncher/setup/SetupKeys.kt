@@ -1,10 +1,10 @@
 package com.pfragman.fliplauncher.setup
 
 import android.view.KeyEvent
-import com.pfragman.fliplauncher.ui.ModifierKey
-import com.pfragman.fliplauncher.ui.ModifierKeyCodes
-import com.pfragman.fliplauncher.ui.ModifierKeyMap
-import com.pfragman.fliplauncher.ui.ModifierKeyRoles
+import com.pfragman.fliplauncher.keys.ModifierKey
+import com.pfragman.fliplauncher.keys.ModifierKeyCodes
+import com.pfragman.fliplauncher.keys.ModifierKeyMap
+import com.pfragman.fliplauncher.keys.ModifierKeyRoles
 
 /** What setup makes of the key pressed as an answer. */
 sealed interface KeyChoice {

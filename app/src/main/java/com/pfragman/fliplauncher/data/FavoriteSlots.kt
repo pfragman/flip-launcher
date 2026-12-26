@@ -14,17 +14,13 @@ object FavoriteSlots {
         return apps.firstOrNull { it.packageName == entry }
     }
 
-    fun firstFree(slots: List<String?>, capacity: Int): Int? {
-        return (0 until capacity).firstOrNull { slots.getOrNull(it) == null }
-    }
-
-    /** Puts [packageName] into [index], moving it out of any other slot; null clears the slot. */
-    fun assign(slots: List<String?>, index: Int, packageName: String?): List<String?> {
-        val updated = slots.map { if (packageName != null && it == packageName) null else it }.toMutableList()
+    /** Puts [componentKey] into [index], moving it out of any other slot; null clears the slot. */
+    fun assign(slots: List<String?>, index: Int, componentKey: String?): List<String?> {
+        val updated = slots.map { if (componentKey != null && it == componentKey) null else it }.toMutableList()
         while (updated.size <= index) {
             updated.add(null)
         }
-        updated[index] = packageName
+        updated[index] = componentKey
         return updated.dropLastWhile { it == null }
     }
 

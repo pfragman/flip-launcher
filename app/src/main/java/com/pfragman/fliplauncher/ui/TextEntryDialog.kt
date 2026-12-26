@@ -3,13 +3,12 @@ package com.pfragman.fliplauncher.ui
 import android.app.Dialog
 import android.content.Context
 import android.view.KeyEvent
-import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.TextView
 import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.keys.isCenterKey
 
 /** A small grey window to type one short text. Center, the right modifier key or the Save line keeps it. */
 object TextEntryDialog {
@@ -34,7 +33,7 @@ object TextEntryDialog {
         // opened this window also lands here, and one that closes it must not press the line behind it.
         var pressed = false
         field.setOnKeyListener { _, keyCode, event ->
-            val isCenter = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
+            val isCenter = isCenterKey(keyCode)
             if (isCenter && event.action == KeyEvent.ACTION_DOWN) {
                 pressed = true
             } else if (isCenter && event.action == KeyEvent.ACTION_UP && pressed) {
@@ -55,9 +54,7 @@ object TextEntryDialog {
         dialog.window?.setSoftInputMode(
             WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         )
-        dialog.show()
-        val width = (context.resources.displayMetrics.widthPixels * WIDTH_FRACTION).toInt()
-        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+        dialog.showAtWidth(WIDTH_FRACTION)
         field.requestFocus()
     }
 }

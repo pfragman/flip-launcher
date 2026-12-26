@@ -2,15 +2,15 @@ package com.pfragman.fliplauncher.setup
 
 import android.view.KeyEvent
 import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.keys.ModifierKey
+import com.pfragman.fliplauncher.keys.ModifierKeyMap
 import com.pfragman.fliplauncher.navigation.LauncherPageId
-import com.pfragman.fliplauncher.ui.ModifierKey
-import com.pfragman.fliplauncher.ui.ModifierKeyMap
+import java.net.InetAddress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.net.InetAddress
 
 class SetupTest {
     private val phone = setOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_F1, KeyEvent.KEYCODE_F2)

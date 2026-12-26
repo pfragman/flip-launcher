@@ -4,6 +4,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.TextView
 import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.keys.isCenterKey
 import com.pfragman.fliplauncher.notifications.CallCommands
 import com.pfragman.fliplauncher.notifications.NotificationActionType
 import com.pfragman.fliplauncher.notifications.NotificationSnapshot
@@ -55,7 +56,7 @@ class CallWindow(private val card: View, private val appLabels: AppLabels) {
     private fun onCenter(button: View, action: NotificationActionType) {
         button.setOnClickListener { CallCommands.run(action) }
         button.setOnKeyListener { _, keyCode, event ->
-            val isCenter = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
+            val isCenter = isCenterKey(keyCode)
             if (isCenter && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
                 CallCommands.run(action)
             }

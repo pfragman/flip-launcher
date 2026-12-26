@@ -2,9 +2,6 @@ package com.pfragman.fliplauncher.keys
 
 import android.view.KeyEvent
 import com.pfragman.fliplauncher.navigation.LauncherPageId
-import com.pfragman.fliplauncher.ui.ModifierKey
-import com.pfragman.fliplauncher.ui.ModifierKeyMap
-import com.pfragman.fliplauncher.ui.ModifierKeyRoles
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -22,7 +19,7 @@ class KeysTest {
             KeyAction.Nothing,
             KeyAction.App("com.example/com.example.Main"),
             KeyAction.Page(LauncherPageId.FAVORITES),
-            KeyAction.Call("Ana | work", "+41 79 123 45 67")
+            KeyAction.Call("Ana | work", "+1 555 0100")
         ).forEach { assertEquals(it, KeyAction.decode(KeyAction.encode(it))) }
     }
 

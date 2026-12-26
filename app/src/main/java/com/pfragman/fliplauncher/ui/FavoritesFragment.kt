@@ -10,7 +10,6 @@ import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.data.AppLauncher
 import com.pfragman.fliplauncher.data.AppRepository
@@ -19,6 +18,8 @@ import com.pfragman.fliplauncher.data.FavoritesOptions
 import com.pfragman.fliplauncher.data.FavoritesRepository
 import com.pfragman.fliplauncher.data.LaunchableApp
 import com.pfragman.fliplauncher.data.SettingsRepository
+import com.pfragman.fliplauncher.keys.ModifierKey
+import com.pfragman.fliplauncher.keys.isCenterKey
 import com.pfragman.fliplauncher.ui.settings.stepped
 
 /**
@@ -49,10 +50,10 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), ModifierKeyPage
 
     override fun onResume() {
         super.onResume()
-        if (launcher()?.takeFavoriteReturnToEdit() == true) {
+        if (launcher?.takeFavoriteReturnToEdit() == true) {
             editing = true
         }
-        loadFavorites(focusSlot = launcher()?.takeFavoriteFocusSlot() ?: focusedSlot())
+        loadFavorites(focusSlot = launcher?.takeFavoriteFocusSlot() ?: focusedSlot())
     }
 
     /** Keypad keys open the matching cell from anywhere on this page. */
@@ -131,7 +132,7 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), ModifierKeyPage
     private fun cancelMove() {
         movingFrom = null
         renderMoveMarker()
-        launcher()?.refreshModifierKeys()
+        launcher?.refreshModifierKeys()
     }
 
     /** The app being moved is shown faded in its old cell until it is placed. */
@@ -228,6 +229,8 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), ModifierKeyPage
         number.visibility = if (keyLabel == null) View.GONE else View.VISIBLE
         cell.setOnKeyListener { view, keyCode, event -> handleCenter(view, keyCode, event) || handleEdge(index, keyCode, event) }
         cell.alpha = if (index == movingFrom) MOVING_ALPHA else 1f
+        // Icon-only cells show no name, so a screen reader needs it here.
+        cell.contentDescription = app?.label ?: getString(R.string.favorites_empty_cell)
         if (app == null) {
             bindEmptyCell(cell, number, keyLabel)
             cell.setOnClickListener { onCellCenter(index) }
@@ -247,7 +250,7 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), ModifierKeyPage
         val from = movingFrom
         when {
             from != null -> placeMovedApp(from, index)
-            editing -> launcher()?.pickAppForFavoriteSlot(index, fromEditMode = true)
+            editing -> launcher?.pickAppForFavoriteSlot(index, fromEditMode = true)
             else -> openSlot(index)
         }
     }
@@ -263,7 +266,7 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), ModifierKeyPage
     }
 
     private fun handleCenter(view: View, keyCode: Int, event: KeyEvent): Boolean {
-        val isCenter = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
+        val isCenter = isCenterKey(keyCode)
         if (event.action != KeyEvent.ACTION_DOWN || !isCenter) {
             return false
         }
@@ -278,7 +281,7 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), ModifierKeyPage
         val target = WrapAround.gridTarget(index, grid.columnCount, slots.size, keyCode) ?: return false
         if (event.repeatCount == 0) {
             grid.getChildAt(target)?.requestFocus()
-            launcher()?.refreshModifierKeys()
+            launcher?.refreshModifierKeys()
         }
         return true
     }
@@ -299,10 +302,8 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), ModifierKeyPage
     }
 
     private fun pickAppFor(index: Int) {
-        launcher()?.pickAppForFavoriteSlot(index)
+        launcher?.pickAppForFavoriteSlot(index)
     }
-
-    private fun launcher(): MainActivity? = activity as? MainActivity
 
     companion object {
         private const val EMPTY_MARKER_SP = 22f

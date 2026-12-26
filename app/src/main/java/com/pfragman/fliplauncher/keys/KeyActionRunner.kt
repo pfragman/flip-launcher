@@ -1,30 +1,29 @@
 package com.pfragman.fliplauncher.keys
 
-import android.Manifest
+import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.MediaStore
-import com.pfragman.fliplauncher.MainActivity
 import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.calls.PhoneCall
 import com.pfragman.fliplauncher.data.AppLauncher
 import com.pfragman.fliplauncher.data.LaunchableApp
+import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.ui.ShortMessage
 
 /** Carries out what a key is set to. */
-class KeyActionRunner(private val activity: MainActivity) {
+class KeyActionRunner(private val activity: Activity, private val openPage: (LauncherPageId) -> Unit) {
 
     /** False when the phone has nothing to open for it. */
     fun run(action: KeyAction): Boolean = when (action) {
         KeyAction.Nothing -> true
         is KeyAction.App -> launch(action)
         is KeyAction.Page -> {
-            activity.navigateTo(action.page)
+            openPage(action.page)
             true
         }
-        is KeyAction.Call -> call(action.number)
-        is KeyAction.Dial -> start(Intent(Intent.ACTION_DIAL, tel(action.text)))
+        is KeyAction.Call -> start(PhoneCall.intent(action.number, direct = PhoneCall.isAllowed(activity)))
+        is KeyAction.Dial -> start(PhoneCall.intent(action.text, direct = false))
         KeyAction.Contacts -> start(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI))
         KeyAction.Camera -> start(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
     }
@@ -36,14 +35,6 @@ class KeyActionRunner(private val activity: MainActivity) {
         }
         return true
     }
-
-    /** Without the permission the dialer opens with the number filled in, one press away from calling. */
-    private fun call(number: String): Boolean {
-        val granted = activity.checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
-        return start(Intent(if (granted) Intent.ACTION_CALL else Intent.ACTION_DIAL, tel(number)))
-    }
-
-    private fun tel(number: String): Uri = Uri.fromParts("tel", number, null)
 
     private fun start(intent: Intent): Boolean {
         return runCatching { activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess

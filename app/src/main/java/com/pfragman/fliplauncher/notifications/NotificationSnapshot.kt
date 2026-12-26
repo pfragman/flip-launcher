@@ -9,7 +9,6 @@ data class NotificationSnapshot(
     val postTime: Long,
     val isCall: Boolean,
     val actions: List<NotificationActionInfo>,
-    val notificationKey: String,
     /** The system's own key, used to open or clear this notification through the listener. */
     val systemKey: String = "",
     val isClearable: Boolean = true,

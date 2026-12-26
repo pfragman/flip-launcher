@@ -6,6 +6,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.TextView
 import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.keys.isCenterKey
 import com.pfragman.fliplauncher.timer.LauncherTimer
 import com.pfragman.fliplauncher.timer.TimerState
 import com.pfragman.fliplauncher.timer.TimerState.Phase
@@ -82,7 +83,7 @@ class TimerWindow(private val card: View, private val onChanged: (TimerState?) -
     private fun onCenter(button: View, action: () -> Unit) {
         button.setOnClickListener { action() }
         button.setOnKeyListener { _, keyCode, event ->
-            val isCenter = keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
+            val isCenter = isCenterKey(keyCode)
             if (isCenter && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
                 action()
             }

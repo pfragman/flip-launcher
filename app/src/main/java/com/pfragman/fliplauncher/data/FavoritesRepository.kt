@@ -12,14 +12,8 @@ class FavoritesRepository(context: Context) {
      */
     fun getSlots(): List<String?> = readSlots() ?: migrateOrderedList()
 
-    fun getFavoritePackages(): Set<String> = getSlots().filterNotNull().toSet()
-
-    fun isFavorite(packageName: String): Boolean = packageName in getFavoritePackages()
-
-    fun isFull(capacity: Int = DEFAULT_CAPACITY): Boolean = FavoriteSlots.firstFree(getSlots(), capacity) == null
-
-    fun setSlot(index: Int, packageName: String?) {
-        persist(FavoriteSlots.assign(getSlots(), index, packageName))
+    fun setSlot(index: Int, componentKey: String?) {
+        persist(FavoriteSlots.assign(getSlots(), index, componentKey))
     }
 
     fun swap(first: Int, second: Int) {
@@ -34,19 +28,6 @@ class FavoritesRepository(context: Context) {
             persist(FavoriteSlots.trimTo(slots, capacity))
         }
         return removed
-    }
-
-    /** Adds to the first free slot within [capacity], or removes; true when it is a favorite afterwards. */
-    fun toggleFavorite(packageName: String, capacity: Int = DEFAULT_CAPACITY): Boolean {
-        val slots = getSlots()
-        val current = slots.indexOf(packageName)
-        if (current >= 0) {
-            persist(FavoriteSlots.assign(slots, current, null))
-            return false
-        }
-        val free = FavoriteSlots.firstFree(slots, capacity) ?: return false
-        persist(FavoriteSlots.assign(slots, free, packageName))
-        return true
     }
 
     private fun readSlots(): List<String?>? {
@@ -76,7 +57,6 @@ class FavoritesRepository(context: Context) {
     }
 
     companion object {
-        const val DEFAULT_CAPACITY = 12
         private const val PREFS_NAME = "fliplauncher_prefs"
         private const val KEY_LEGACY_FAVORITE_SET = "favorite_packages"
         private const val KEY_FAVORITES_ORDERED = "favorite_packages_ordered"
