@@ -54,10 +54,8 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         appList = view.findViewById(R.id.app_list)
         alphabetRail = view.findViewById(R.id.alphabet_rail)
         emptyText = view.findViewById(R.id.empty_text)
-        appList.layoutManager = LinearLayoutManager(requireContext())
-        appList.adapter = appAdapter
-        alphabetRail.layoutManager = LinearLayoutManager(requireContext())
-        alphabetRail.adapter = railAdapter
+        showFromPool(appList, appAdapter)
+        showFromPool(alphabetRail, railAdapter)
         loadApps()
     }
 
@@ -66,6 +64,16 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         if (::settingsRepository.isInitialized) {
             appAdapter.updateShowIcons(settingsRepository.getAppDrawerShowIcons())
         }
+    }
+
+    /**
+     * Takes row views left over from the last visit, and gives them back when the page goes away.
+     * swapAdapter rather than the adapter property: setting the property empties the pool first.
+     */
+    private fun showFromPool(list: RecyclerView, adapter: RecyclerView.Adapter<*>) {
+        list.layoutManager = LinearLayoutManager(requireContext()).apply { recycleChildrenOnDetach = true }
+        launcher()?.let { list.setRecycledViewPool(it.appListRows) }
+        list.swapAdapter(adapter, false)
     }
 
     private fun loadApps() {

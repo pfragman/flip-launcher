@@ -22,8 +22,11 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
+import androidx.recyclerview.widget.RecyclerView
 import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.navigation.NavigationPolicy
+import com.pfragman.fliplauncher.ui.AlphabetRailAdapter
+import com.pfragman.fliplauncher.ui.AppDrawerAdapter
 import com.pfragman.fliplauncher.ui.AppDrawerFragment
 import com.pfragman.fliplauncher.ui.AppListWarmUp
 import com.pfragman.fliplauncher.ui.FavoritesFragment
@@ -47,6 +50,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var wallpaperController: WallpaperController
     private lateinit var softKeyBar: SoftKeyBar
     private val settingsRepository by lazy { SettingsRepository(this) }
+
+    /** The app list's row and letter views, kept between visits so opening it does not inflate them again. */
+    val appListRows by lazy {
+        RecyclerView.RecycledViewPool().apply {
+            setMaxRecycledViews(AppDrawerAdapter.VIEW_TYPE, MAX_KEPT_ROWS)
+            setMaxRecycledViews(AlphabetRailAdapter.VIEW_TYPE, MAX_KEPT_LETTERS)
+        }
+    }
 
     /** Set while the app list is open to choose an app for this favorites slot. */
     var favoritePickSlot: Int? = null
@@ -464,5 +475,9 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_CURRENT_PAGE = "key_current_page"
+
+        /** A little more than one screen of app rows, and every letter the rail can show. */
+        private const val MAX_KEPT_ROWS = 18
+        private const val MAX_KEPT_LETTERS = 28
     }
 }

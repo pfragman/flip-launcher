@@ -5,6 +5,7 @@ import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.UiController
@@ -94,6 +95,37 @@ class AppDrawerListTest {
 
         LauncherUiTestHelper.pressDpad(key)
         LauncherUiTestHelper.waitForCheck { assertEquals(expected, focusedAppPosition()) }
+    }
+
+    @Test
+    fun reopeningTheList_reusesItsRows_andTheyStillWork() {
+        val firstVisit = shownRows()
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_LEFT)
+        LauncherUiAssertions.assertMainPageVisible()
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
+        LauncherUiAssertions.assertAppDrawerPageVisible()
+
+        LauncherUiTestHelper.waitForCheck { assertEquals(0, focusedAppPosition()) }
+        val secondVisit = shownRows()
+        assertEquals(firstVisit.map { it.second }, secondVisit.map { it.second })
+        assertEquals(firstVisit.map { it.first }.toSet(), secondVisit.map { it.first }.toSet())
+
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT) // list -> rail
+        LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_LEFT) // rail -> list
+        LauncherUiAssertions.assertAppDrawerPageVisible()
+        LauncherUiTestHelper.waitForCheck { assertEquals(0, focusedAppPosition()) }
+    }
+
+    /** Each row view on screen, top to bottom, with the app name it shows. */
+    private fun shownRows(): List<Pair<View, String>> {
+        var rows = emptyList<Pair<View, String>>()
+        activityRule.scenario.onActivity { activity ->
+            val list = activity.findViewById<RecyclerView>(R.id.app_list)
+            rows = (0 until list.childCount).map(list::getChildAt)
+                .map { it to it.findViewById<TextView>(R.id.app_name).text.toString() }
+        }
+        assertTrue(rows.isNotEmpty())
+        return rows
     }
 
     private fun keyFor(label: String): Int? {
