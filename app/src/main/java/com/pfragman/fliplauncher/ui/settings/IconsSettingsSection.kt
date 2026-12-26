@@ -7,7 +7,7 @@ import com.pfragman.fliplauncher.data.IconSettings
 import com.pfragman.fliplauncher.icons.IconPacks
 import com.pfragman.fliplauncher.ui.AppIconCache
 import com.pfragman.fliplauncher.ui.IconPackFilePicker
-import com.pfragman.fliplauncher.ui.RetroListDialog
+import com.pfragman.fliplauncher.ui.ListWindow
 import com.pfragman.fliplauncher.ui.SettingsItemView
 
 /** Picks the icon pack, and what happens to icons the pack does not cover. */
@@ -55,7 +55,7 @@ class IconsSettingsSection(
         val packs = IconPacks.installed(context)
         val current = settings.packPackage
         val inUse = context.getString(R.string.settings_icon_pack_in_use)
-        val window = RetroListDialog(context)
+        val window = ListWindow(context)
         window.setTitle(context.getString(R.string.settings_section_icons))
         fun row(label: String, packPackage: String?) = window.addRow(label, inUse.takeIf { packPackage == current }) {
             window.dialog.dismiss()

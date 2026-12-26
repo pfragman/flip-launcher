@@ -3,7 +3,7 @@ package com.pfragman.fliplauncher.ui.settings
 import android.content.Context
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.keys.KeyMappingStore
-import com.pfragman.fliplauncher.ui.RetroListDialog
+import com.pfragman.fliplauncher.ui.ListWindow
 import com.pfragman.fliplauncher.ui.TextEntryDialog
 
 /** Names one key: typed, or picked from the usual names so nothing needs typing on the keypad. */
@@ -14,7 +14,7 @@ object KeyNameDialog {
         val name = labels.name(keyCode)
         val standard = labels.standardName(keyCode)
         val title = context.getString(R.string.key_rename_title, name)
-        val chooser = RetroListDialog(context)
+        val chooser = ListWindow(context)
         chooser.setTitle(title)
         fun keep(name: String?) {
             store.setName(keyCode, name.takeIf { it != standard })

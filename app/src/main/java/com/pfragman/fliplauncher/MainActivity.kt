@@ -32,6 +32,7 @@ import com.pfragman.fliplauncher.keys.KeyPressTracker
 import com.pfragman.fliplauncher.keys.KeySlot
 import com.pfragman.fliplauncher.navigation.LauncherPageId
 import com.pfragman.fliplauncher.navigation.NavigationPolicy
+import com.pfragman.fliplauncher.theme.LauncherTheme
 import com.pfragman.fliplauncher.ui.AlphabetRailAdapter
 import com.pfragman.fliplauncher.ui.AppDrawerAdapter
 import com.pfragman.fliplauncher.ui.AppDrawerFragment
@@ -91,6 +92,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LauncherTheme.applyTo(this)
         setContentView(R.layout.activity_main)
         SystemBars.drawBehind(window)
         padPagesForSystemBars()

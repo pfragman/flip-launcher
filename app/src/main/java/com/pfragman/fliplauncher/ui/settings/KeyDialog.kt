@@ -12,7 +12,7 @@ import com.pfragman.fliplauncher.keys.KeyPress
 import com.pfragman.fliplauncher.keys.KeySlot
 import com.pfragman.fliplauncher.keys.PhoneKeys
 import com.pfragman.fliplauncher.navigation.LauncherPageId
-import com.pfragman.fliplauncher.ui.RetroListDialog
+import com.pfragman.fliplauncher.ui.ListWindow
 import com.pfragman.fliplauncher.ui.SettingInfoDialog
 import com.pfragman.fliplauncher.ui.SettingsItemView
 import com.pfragman.fliplauncher.ui.SystemScreens
@@ -39,8 +39,8 @@ class KeyDialog(
         fun onKeyChanged()
     }
 
-    private val window = RetroListDialog(context)
-    private val choosers = mutableListOf<RetroListDialog>()
+    private val window = ListWindow(context)
+    private val choosers = mutableListOf<ListWindow>()
 
     fun show() {
         render()
@@ -99,7 +99,7 @@ class KeyDialog(
         }
     }
 
-    private fun openChooser(title: String): RetroListDialog = RetroListDialog(context).also {
+    private fun openChooser(title: String): ListWindow = ListWindow(context).also {
         it.setTitle(title)
         choosers += it
     }

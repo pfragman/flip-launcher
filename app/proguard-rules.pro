@@ -23,3 +23,6 @@
 # The parent class comes from the phone (see framework-stubs), so R8 cannot see that Android calls these methods.
 -dontwarn android.net.ConnectivityManager$OnStartTetheringCallback
 -keep class com.pfragman.fliplauncher.ui.HotspotStartCallback { *; }
+
+# Named only in retro_stripes.xml, where R8 does not look.
+-keep class com.pfragman.fliplauncher.theme.retro.StripesDrawable { <init>(); }

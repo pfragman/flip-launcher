@@ -3,7 +3,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#808080"
+    android:background="?attr/themeWindowTitle"
     android:gravity="center_vertical"
     android:minHeight="22dp"
     android:orientation="horizontal"
@@ -11,10 +11,10 @@
     android:paddingVertical="3dp">
 
     <TextView
-        android:id="@+id/retro_title"
-        style="@style/SettingsTitleText" />
+        android:id="@+id/window_title"
+        style="@style/WindowTitleText" />
 
     <View
-        android:id="@+id/retro_title_stripes"
-        style="@style/SettingsTitleStripes" />
+        android:id="@+id/window_title_fill"
+        style="@style/WindowTitleFill" />
 </LinearLayout>

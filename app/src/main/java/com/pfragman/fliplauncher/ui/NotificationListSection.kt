@@ -69,7 +69,6 @@ class NotificationListSection(
 
     private fun addNotificationRows(notifications: List<NotificationSnapshot>) {
         val inflater = LayoutInflater.from(context)
-        val density = context.resources.displayMetrics.density
         if (notifications.isNotEmpty()) {
             addHeader(inflater, notifications.size, canClear = notifications.any { it.isClearable })
         }
@@ -77,7 +76,6 @@ class NotificationListSection(
             val row = inflater.inflate(R.layout.item_notification_row, container, false)
             row.findViewById<TextView>(R.id.notification_app).text = appLabels.labelFor(snapshot.packageName)
             row.findViewById<TextView>(R.id.notification_time).text = timeLabel(snapshot.postTime)
-            row.findViewById<View>(R.id.notification_stripes).background = StripesDrawable(density)
             val text = row.findViewById<TextView>(R.id.notification_text)
             text.text = listOf(snapshot.title, snapshot.body).filter { it.isNotBlank() }.joinToString(": ")
             row.tag = snapshot
@@ -95,8 +93,6 @@ class NotificationListSection(
         val header = inflater.inflate(R.layout.item_notification_header, container, false)
         header.findViewById<TextView>(R.id.notification_header_title).text =
             context.getString(R.string.notifications_header, count)
-        header.findViewById<View>(R.id.notification_header_stripes).background =
-            StripesDrawable(context.resources.displayMetrics.density)
         header.findViewById<View>(R.id.notification_header_clear).visibility = if (canClear) View.VISIBLE else View.GONE
         header.isFocusable = canClear
         if (canClear) {

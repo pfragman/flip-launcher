@@ -12,7 +12,7 @@ import com.pfragman.fliplauncher.keys.KeyMappingStore
 import com.pfragman.fliplauncher.keys.KeyPress
 import com.pfragman.fliplauncher.keys.KeySlot
 import com.pfragman.fliplauncher.keys.PhoneKeys
-import com.pfragman.fliplauncher.ui.RetroListDialog
+import com.pfragman.fliplauncher.ui.ListWindow
 import com.pfragman.fliplauncher.ui.SettingInfoDialog
 import com.pfragman.fliplauncher.ui.SettingsItemView
 import com.pfragman.fliplauncher.ui.SoftKey
@@ -167,7 +167,7 @@ class KeysSettingsSection(
     }
 
     private fun explainPhoneKey() {
-        val window = RetroListDialog(context)
+        val window = ListWindow(context)
         window.setTitle(context.getString(R.string.key_phone_title))
         window.setMessage(context.getString(R.string.key_phone_message))
         window.addRow(context.getString(R.string.key_phone_settings)) {

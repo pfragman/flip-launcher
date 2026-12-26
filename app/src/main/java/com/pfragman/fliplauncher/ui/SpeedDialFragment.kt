@@ -23,6 +23,7 @@ import com.pfragman.fliplauncher.calls.SpeedDialEntry
 import com.pfragman.fliplauncher.data.SpeedDialStore
 import com.pfragman.fliplauncher.icons.IconBitmaps
 import com.pfragman.fliplauncher.navigation.LauncherPageId
+import com.pfragman.fliplauncher.theme.slotResource
 
 /**
  * The list the pick-up key opens: nine people to call with one press. Center or the pick-up key
@@ -59,11 +60,9 @@ class SpeedDialFragment : Fragment(R.layout.fragment_speed_dial), SoftKeyPage, P
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val density = resources.displayMetrics.density
-        view.findViewById<View>(R.id.speed_dial_title_stripes).background = StripesDrawable(density)
         val iconSize = resources.getDimensionPixelSize(R.dimen.settings_title_icon_size)
         view.findViewById<ImageView>(R.id.speed_dial_title_icon)
-            .setImageBitmap(IconBitmaps.pixelArt(resources, R.drawable.retro_phone, iconSize))
+            .setImageBitmap(IconBitmaps.pixelArt(resources, requireContext().slotResource(R.attr.themeIconCalls), iconSize))
 
         val list = view.findViewById<LinearLayout>(R.id.speed_dial_rows)
         rows = List(SpeedDial.SLOTS) { slot ->
@@ -156,7 +155,7 @@ class SpeedDialFragment : Fragment(R.layout.fragment_speed_dial), SoftKeyPage, P
 
     private fun showEditMenu(slot: Int) {
         val entry = slots.getOrNull(slot) ?: return
-        val menu = RetroListDialog(requireContext())
+        val menu = ListWindow(requireContext())
         menu.setTitle(entry.name)
         fun row(titleRes: Int, action: () -> Unit) = menu.addRow(getString(titleRes)) {
             menu.dialog.dismiss()

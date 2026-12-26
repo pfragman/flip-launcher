@@ -15,7 +15,6 @@ import com.pfragman.fliplauncher.keys.PhoneKeys
 import com.pfragman.fliplauncher.ui.SettingInfoDialog
 import com.pfragman.fliplauncher.ui.SoftKey
 import com.pfragman.fliplauncher.ui.SoftKeyRoles
-import com.pfragman.fliplauncher.ui.StripesDrawable
 
 /**
  * Walks through the phone's buttons: which one selects, which ones belong to the words at the bottom
@@ -161,8 +160,7 @@ object ButtonPrompt {
     fun show(activity: MainActivity, title: String, message: String): Dialog {
         val dialog = Dialog(activity, R.style.Theme_Fliplauncher_RetroPopup)
         dialog.setContentView(R.layout.dialog_setting_info)
-        dialog.findViewById<TextView>(R.id.retro_title).text = title
-        dialog.findViewById<View>(R.id.retro_title_stripes).background = StripesDrawable(activity.resources.displayMetrics.density)
+        dialog.findViewById<TextView>(R.id.window_title).text = title
         dialog.findViewById<TextView>(R.id.setting_info_text).apply {
             text = message
             isFocusable = false

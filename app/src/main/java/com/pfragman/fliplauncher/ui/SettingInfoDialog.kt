@@ -16,8 +16,7 @@ object SettingInfoDialog {
         dialog.setContentView(R.layout.dialog_setting_info)
         LauncherPopup.attach(dialog)
         dialog.setOnDismissListener { onClosed?.invoke() }
-        dialog.findViewById<TextView>(R.id.retro_title).text = title
-        dialog.findViewById<View>(R.id.retro_title_stripes).background = StripesDrawable(context.resources.displayMetrics.density)
+        dialog.findViewById<TextView>(R.id.window_title).text = title
         val textView: TextView = dialog.findViewById(R.id.setting_info_text)
         textView.text = text
         textView.setOnClickListener { dialog.dismiss() }

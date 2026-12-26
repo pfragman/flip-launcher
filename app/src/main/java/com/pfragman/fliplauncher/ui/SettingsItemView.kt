@@ -15,6 +15,8 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.icons.IconBitmaps
+import com.pfragman.fliplauncher.theme.slotColor
+import com.pfragman.fliplauncher.theme.slotDrawable
 
 /**
  * One line of the Settings page, drawn straight on the wallpaper: the name on the left and the
@@ -62,7 +64,7 @@ class SettingsItemView @JvmOverloads constructor(
         isFocusableInTouchMode = false
         isClickable = true
         minimumHeight = dp(MIN_HEIGHT_DP)
-        setBackgroundResource(R.drawable.settings_row_background)
+        background = context.slotDrawable(R.attr.themeRow)
         setPadding(dp(8), dp(3), dp(8), dp(3))
 
         inflate(context, R.layout.view_settings_item, this)
@@ -125,7 +127,7 @@ class SettingsItemView @JvmOverloads constructor(
         value = null
         showValue()
         checkView.visibility = View.VISIBLE
-        checkView.setImageResource(if (checked) R.drawable.settings_checkbox_on else R.drawable.settings_checkbox_off)
+        checkView.setImageDrawable(context.slotDrawable(if (checked) R.attr.themeCheckboxOn else R.attr.themeCheckboxOff))
     }
 
     /**
@@ -224,9 +226,19 @@ class SettingsItemView @JvmOverloads constructor(
     /** White with a hard black shadow on the wallpaper; plain dark text on the focus bar and in a window. */
     private fun applyLook() {
         val plain = isFocused || onWindow
-        val valueColor = if (onWindow && !isFocused) WINDOW_VALUE_COLOR else VALUE_COLOR
-        listOf(titleView to (if (faded) VALUE_COLOR else Color.WHITE), valueView to valueColor).forEach { (view, color) ->
-            view.setTextColor(if (isFocused || (onWindow && view === titleView)) Color.BLACK else color)
+        val titleColor = when {
+            isFocused -> R.attr.themeRowTextFocused
+            onWindow -> R.attr.themeWindowText
+            faded -> R.attr.themeWallpaperTextFaint
+            else -> R.attr.themeWallpaperText
+        }
+        val valueColor = when {
+            isFocused -> R.attr.themeRowTextFocused
+            onWindow -> R.attr.themeWindowTextFaint
+            else -> R.attr.themeWallpaperTextFaint
+        }
+        listOf(titleView to titleColor, valueView to valueColor).forEach { (view, color) ->
+            view.setTextColor(context.slotColor(color))
             if (plain) {
                 view.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
             } else {
@@ -240,7 +252,5 @@ class SettingsItemView @JvmOverloads constructor(
     companion object {
         private const val MIN_HEIGHT_DP = 32
         private const val ICON_DP = 32
-        private const val VALUE_COLOR = 0xFFD8DCF0.toInt()
-        private const val WINDOW_VALUE_COLOR = 0xFF505050.toInt()
     }
 }

@@ -8,16 +8,16 @@
     android:paddingEnd="7dp"
     android:paddingBottom="7dp">
 
-    <include layout="@layout/view_retro_title" />
+    <include layout="@layout/view_window_title" />
 
     <TextView
-        android:id="@+id/retro_list_message"
+        android:id="@+id/list_window_message"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:lineSpacingExtra="2dp"
         android:paddingHorizontal="6dp"
         android:paddingVertical="6dp"
-        android:textColor="#000000"
+        android:textColor="?attr/themeWindowText"
         android:textSize="15sp"
         android:visibility="gone" />
 
@@ -25,12 +25,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
-        android:background="@drawable/retro_sunken_white"
+        android:background="?attr/themeField"
         android:focusable="false"
         android:scrollbars="none">
 
         <LinearLayout
-            android:id="@+id/retro_list_rows"
+            android:id="@+id/list_window_rows"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"

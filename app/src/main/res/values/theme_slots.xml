@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Everything a theme decides about how the launcher looks. Layouts, styles and code use only these
+  slots, never a theme's own drawables or colors. A theme lives in src/main/themes/<name>/res and
+  fills every slot in one style (see retro_theme.xml); LauncherTheme lists the themes.
+-->
+<resources>
+    <declare-styleable name="ThemeSlots">
+        <!-- Windows: popups, notification cards, the controls and the media window. -->
+        <attr name="themeWindow" format="reference" />
+        <attr name="themeWindowTitle" format="reference|color" />
+        <!-- The title bar of a card that can be focused; its state follows the card. -->
+        <attr name="themeWindowTitleFocusable" format="reference" />
+        <!-- The bar across the top of a full page. -->
+        <attr name="themePageTitle" format="reference" />
+        <!-- What fills a title bar after the name. -->
+        <attr name="themeTitleFill" format="reference" />
+        <attr name="themeTitleText" format="color" />
+        <attr name="themeWindowText" format="color" />
+        <attr name="themeWindowTextFaint" format="color" />
+        <!-- A list or text field inside a window. -->
+        <attr name="themeField" format="reference" />
+
+        <!-- Rows of Settings and of lists in windows. -->
+        <attr name="themeRow" format="reference" />
+        <attr name="themeRowTextFocused" format="color" />
+        <!-- Text of rows that sit straight on the wallpaper. -->
+        <attr name="themeWallpaperText" format="color" />
+        <attr name="themeWallpaperTextFaint" format="color" />
+        <attr name="themeSeparator" format="reference" />
+        <attr name="themeHeading" format="reference|color" />
+        <attr name="themeCheckboxOn" format="reference" />
+        <attr name="themeCheckboxOff" format="reference" />
+
+        <!-- Buttons, keycaps and bars that fill up. -->
+        <attr name="themeButton" format="reference" />
+        <attr name="themeButtonContent" format="reference|color" />
+        <attr name="themeKeycap" format="reference" />
+        <attr name="themeKeycapText" format="color" />
+        <attr name="themeProgress" format="reference" />
+        <attr name="themeProgressColor" format="color" />
+        <attr name="themeProgressColorPaused" format="color" />
+
+        <!-- One app, letter or favorite on a page. -->
+        <attr name="themePageCell" format="reference" />
+
+        <!-- Pictures of the Settings menu and page titles; pixel art or any other bitmap. -->
+        <attr name="themeIconSettings" format="reference" />
+        <attr name="themeIconClock" format="reference" />
+        <attr name="themeIconWallpaper" format="reference" />
+        <attr name="themeIconIcons" format="reference" />
+        <attr name="themeIconKeys" format="reference" />
+        <attr name="themeIconKeepAlive" format="reference" />
+        <attr name="themeIconSetup" format="reference" />
+        <attr name="themeIconCalls" format="reference" />
+    </declare-styleable>
+</resources>

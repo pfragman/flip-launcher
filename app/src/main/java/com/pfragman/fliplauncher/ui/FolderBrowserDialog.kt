@@ -38,7 +38,7 @@ class FolderBrowserDialog(
     private val steps = ArrayList<Step>()
     private var outcome: (() -> Unit)? = null
     private var generation = 0
-    private lateinit var window: RetroListDialog
+    private lateinit var window: ListWindow
 
     /** Opens at [startDocumentId] (the folder in use) or at the top of the granted storage. */
     fun show(startDocumentId: String?) {
@@ -48,7 +48,7 @@ class FolderBrowserDialog(
             return
         }
         WallpaperFolderPaths.ancestors(rootId, startDocumentId).forEach { steps.add(Step(it, labeler.folderName(treeUri, it))) }
-        window = RetroListDialog(context, onBack = ::handleBack)
+        window = ListWindow(context, onBack = ::handleBack)
         window.dialog.setOnDismissListener { (outcome ?: listener::onClosedWithoutChoice).invoke() }
         window.show()
         showLevel(focusDocumentId = null)

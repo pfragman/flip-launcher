@@ -8,7 +8,7 @@
         android:id="@+id/speed_dial_title_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/settings_title_bar"
+        android:background="?attr/themePageTitle"
         android:gravity="center_vertical"
         android:minHeight="26dp"
         android:orientation="horizontal"
@@ -23,12 +23,12 @@
             android:importantForAccessibility="no" />
 
         <TextView
-            style="@style/SettingsTitleText"
+            style="@style/WindowTitleText"
             android:text="@string/speed_dial_title" />
 
         <View
             android:id="@+id/speed_dial_title_stripes"
-            style="@style/SettingsTitleStripes" />
+            style="@style/WindowTitleFill" />
     </LinearLayout>
 
     <LinearLayout

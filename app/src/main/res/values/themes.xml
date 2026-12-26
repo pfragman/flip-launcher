@@ -63,9 +63,9 @@
         <item name="android:ellipsize">end</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:textSize">12sp</item>
-        <item name="android:textColor">@color/retro_key_content</item>
-        <item name="android:drawableTint">@color/retro_key_content</item>
-        <item name="android:background">@drawable/retro_button</item>
+        <item name="android:textColor">?attr/themeButtonContent</item>
+        <item name="android:drawableTint">?attr/themeButtonContent</item>
+        <item name="android:background">?attr/themeButton</item>
         <item name="android:clickable">true</item>
         <item name="android:longClickable">true</item>
         <item name="android:focusable">true</item>
@@ -85,7 +85,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">10dp</item>
         <item name="android:layout_marginBottom">3dp</item>
-        <item name="android:background">#B0808080</item>
+        <item name="android:background">?attr/themeHeading</item>
         <item name="android:paddingHorizontal">12dp</item>
         <item name="android:paddingVertical">3dp</item>
         <item name="android:textColor">@android:color/white</item>
@@ -102,17 +102,17 @@
         <item name="android:layout_height">2dp</item>
         <item name="android:layout_marginHorizontal">10dp</item>
         <item name="android:layout_marginVertical">4dp</item>
-        <item name="android:background">@drawable/settings_separator</item>
+        <item name="android:background">?attr/themeSeparator</item>
     </style>
 
-    <style name="SettingsTitleText">
+    <style name="WindowTitleText">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:singleLine">true</item>
         <item name="android:ellipsize">end</item>
         <!-- Without the font's spare room above and below, the text sits in the middle of the bar. -->
         <item name="android:includeFontPadding">false</item>
-        <item name="android:textColor">#E8E8E8</item>
+        <item name="android:textColor">?attr/themeTitleText</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:shadowColor">#000000</item>
@@ -121,16 +121,17 @@
         <item name="android:shadowRadius">1</item>
     </style>
 
-    <!-- The striped rest of a title bar; StripesDrawable is set as its background in code. -->
-    <style name="SettingsTitleStripes">
+    <!-- The rest of a title bar, after the name; what fills it is the theme's choice. -->
+    <style name="WindowTitleFill">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">12dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:minWidth">16dp</item>
         <item name="android:layout_marginStart">7dp</item>
+        <item name="android:background">?attr/themeTitleFill</item>
     </style>
 
     <style name="Theme.Fliplauncher.RetroPopup" parent="Theme.Fliplauncher.Popup">
-        <item name="android:windowBackground">@drawable/retro_popup_background</item>
+        <item name="android:windowBackground">?attr/themeWindow</item>
     </style>
 </resources>

@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="4dp"
     android:layout_marginVertical="1dp"
-    android:background="@drawable/grid_cell_background"
+    android:background="?attr/themePageCell"
     android:clickable="true"
     android:focusable="true"
     android:focusableInTouchMode="false"

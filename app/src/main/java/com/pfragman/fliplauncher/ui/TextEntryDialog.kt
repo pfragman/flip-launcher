@@ -27,8 +27,7 @@ object TextEntryDialog {
             }
         }
         LauncherPopup.attach(dialog, right = LauncherPopup.RightKey(context.getString(R.string.soft_key_save), save))
-        dialog.findViewById<TextView>(R.id.retro_title).text = title
-        dialog.findViewById<View>(R.id.retro_title_stripes).background = StripesDrawable(context.resources.displayMetrics.density)
+        dialog.findViewById<TextView>(R.id.window_title).text = title
         field.setText(text)
         field.selectAll()
         // Center saves on its release, and only when it was pressed here: the release of the press that

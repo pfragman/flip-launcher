@@ -14,7 +14,7 @@ import com.pfragman.fliplauncher.keepalive.KeepAlive
 import com.pfragman.fliplauncher.keepalive.KeepAlivePolicy
 import com.pfragman.fliplauncher.keepalive.KeepAliveStore
 import com.pfragman.fliplauncher.notifications.NotificationAccess
-import com.pfragman.fliplauncher.ui.RetroListDialog
+import com.pfragman.fliplauncher.ui.ListWindow
 import com.pfragman.fliplauncher.ui.SettingInfoDialog
 import com.pfragman.fliplauncher.ui.SettingsItemView
 import java.util.Date
@@ -74,7 +74,7 @@ class KeepAliveSettingsSection(override val root: View) : SettingsSection {
     }
 
     private fun openApp(packageName: String) {
-        val window = RetroListDialog(context)
+        val window = ListWindow(context)
         window.setTitle(labelOf(packageName))
         window.setMessage(context.getString(R.string.keep_alive_app_message, restartText(packageName)))
         window.addRow(context.getString(R.string.keep_alive_remove)) {

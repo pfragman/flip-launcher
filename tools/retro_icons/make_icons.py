@@ -12,7 +12,7 @@ import sys
 from pixels import Canvas, read_png, save, sheet
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "..", "app", "src", "main", "res", "drawable-nodpi")
+OUT = os.path.join(HERE, "..", "..", "app", "src", "main", "iconpacks", "retro", "res", "drawable-nodpi")
 THIRD_PARTY = {"browser": "serenity/app-browser.png", "settings": "serenity/app-settings.png", "maps": "serenity/app-maps.png"}
 
 

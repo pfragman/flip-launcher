@@ -14,10 +14,10 @@
         android:layout_width="20dp"
         android:layout_height="20dp"
         android:layout_marginEnd="8dp"
-        android:background="@drawable/retro_key_badge"
+        android:background="?attr/themeKeycap"
         android:gravity="center"
         android:includeFontPadding="false"
-        android:textColor="#000000"
+        android:textColor="?attr/themeKeycapText"
         android:textSize="13sp"
         android:visibility="gone" />
 
@@ -52,7 +52,7 @@
         android:layout_width="72dp"
         android:layout_height="10dp"
         android:layout_marginStart="8dp"
-        android:progressDrawable="@drawable/settings_slider"
+        android:progressDrawable="?attr/themeProgress"
         android:visibility="gone" />
 
     <ImageView

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Retro theme: grey 90s desktop windows. Fills every slot of values/theme_slots.xml. -->
+<resources>
+    <color name="retro_grey">#C0C0C0</color>
+    <color name="retro_shade">#808080</color>
+    <color name="retro_navy">#000080</color>
+    <color name="retro_black">#000000</color>
+    <color name="retro_title_text">#E8E8E8</color>
+    <color name="retro_heading">#B0808080</color>
+    <color name="retro_window_text_faint">#505050</color>
+    <color name="retro_wallpaper_text">#FFFFFF</color>
+    <color name="retro_wallpaper_text_faint">#D8DCF0</color>
+
+    <style name="ThemeSlots.Retro" parent="">
+        <item name="themeWindow">@drawable/retro_window</item>
+        <item name="themeWindowTitle">@color/retro_shade</item>
+        <item name="themeWindowTitleFocusable">@drawable/retro_window_title_focusable</item>
+        <item name="themePageTitle">@drawable/retro_page_title</item>
+        <item name="themeTitleFill">@drawable/retro_stripes</item>
+        <item name="themeTitleText">@color/retro_title_text</item>
+        <item name="themeWindowText">@color/retro_black</item>
+        <item name="themeWindowTextFaint">@color/retro_window_text_faint</item>
+        <item name="themeField">@drawable/retro_field</item>
+
+        <item name="themeRow">@drawable/retro_row</item>
+        <item name="themeRowTextFocused">@color/retro_black</item>
+        <item name="themeWallpaperText">@color/retro_wallpaper_text</item>
+        <item name="themeWallpaperTextFaint">@color/retro_wallpaper_text_faint</item>
+        <item name="themeSeparator">@drawable/retro_separator</item>
+        <item name="themeHeading">@color/retro_heading</item>
+        <item name="themeCheckboxOn">@drawable/retro_checkbox_on</item>
+        <item name="themeCheckboxOff">@drawable/retro_checkbox_off</item>
+
+        <item name="themeButton">@drawable/retro_button</item>
+        <item name="themeButtonContent">@color/retro_button_content</item>
+        <item name="themeKeycap">@drawable/retro_keycap</item>
+        <item name="themeKeycapText">@color/retro_black</item>
+        <item name="themeProgress">@drawable/retro_progress</item>
+        <item name="themeProgressColor">@color/retro_navy</item>
+        <item name="themeProgressColorPaused">@color/retro_shade</item>
+
+        <!-- The stock phone's look, on purpose: apps sit straight on the wallpaper. -->
+        <item name="themePageCell">@drawable/grid_cell_background</item>
+
+        <item name="themeIconSettings">@drawable/retro_settings</item>
+        <item name="themeIconClock">@drawable/retro_alarm</item>
+        <item name="themeIconWallpaper">@drawable/retro_picture</item>
+        <item name="themeIconIcons">@drawable/retro_icons</item>
+        <item name="themeIconKeys">@drawable/retro_keyboard</item>
+        <item name="themeIconKeepAlive">@drawable/retro_heart</item>
+        <item name="themeIconSetup">@drawable/retro_computer</item>
+        <item name="themeIconCalls">@drawable/retro_phone</item>
+    </style>
+</resources>

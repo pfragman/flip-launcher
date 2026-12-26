@@ -11,7 +11,7 @@ import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.DrawableRes
+import androidx.annotation.AttrRes
 import androidx.annotation.LayoutRes
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
@@ -23,6 +23,7 @@ import com.pfragman.fliplauncher.keys.KeyAction
 import com.pfragman.fliplauncher.keys.KeyMappingStore
 import com.pfragman.fliplauncher.keys.KeyPress
 import com.pfragman.fliplauncher.keys.KeySlot
+import com.pfragman.fliplauncher.theme.slotResource
 import com.pfragman.fliplauncher.ui.settings.ClockSettingsSection
 import com.pfragman.fliplauncher.ui.settings.IconsSettingsSection
 import com.pfragman.fliplauncher.ui.settings.KeepAliveSettingsSection
@@ -68,7 +69,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
     private class MenuEntry(
         val row: SettingsItemView,
         @StringRes val titleRes: Int,
-        @DrawableRes val iconRes: Int,
+        @AttrRes val icon: Int,
         @LayoutRes val layoutRes: Int,
         val summary: () -> String,
         val createSection: (View) -> SettingsSection
@@ -100,7 +101,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         super.onViewCreated(view, savedInstanceState)
         titleView = view.findViewById(R.id.page_title)
         titleIconView = view.findViewById(R.id.settings_title_icon)
-        view.findViewById<View>(R.id.settings_title_stripes).background = StripesDrawable(resources.displayMetrics.density)
         scrollView = view.findViewById(R.id.settings_scroll)
         contentView = view.findViewById(R.id.settings_content)
         menuView = view.findViewById(R.id.settings_menu)
@@ -167,22 +167,22 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         val settings = settingsRepository
         return listOf(
             MenuEntry(
-                view.findViewById(R.id.menu_clock), R.string.settings_section_clock, R.drawable.retro_alarm, R.layout.settings_clock,
+                view.findViewById(R.id.menu_clock), R.string.settings_section_clock, R.attr.themeIconClock, R.layout.settings_clock,
                 summary = { ClockSettingsSection.summary(context, settings) },
                 createSection = { ClockSettingsSection(it, settings, clockFontPicker) }
             ),
             MenuEntry(
-                view.findViewById(R.id.menu_wallpaper), R.string.settings_section_wallpaper, R.drawable.retro_picture, R.layout.settings_wallpaper,
+                view.findViewById(R.id.menu_wallpaper), R.string.settings_section_wallpaper, R.attr.themeIconWallpaper, R.layout.settings_wallpaper,
                 summary = { WallpaperSettingsSection.summary(context, settings) },
                 createSection = { WallpaperSettingsSection(it, settings, wallpaperPicker) }
             ),
             MenuEntry(
-                view.findViewById(R.id.menu_icons), R.string.settings_section_icons, R.drawable.retro_icons, R.layout.settings_icons,
+                view.findViewById(R.id.menu_icons), R.string.settings_section_icons, R.attr.themeIconIcons, R.layout.settings_icons,
                 summary = { IconsSettingsSection.summary(context) },
                 createSection = { IconsSettingsSection(it, iconPackPicker, ::renderState) }
             ),
             MenuEntry(
-                view.findViewById(R.id.menu_keys), R.string.settings_section_keys, R.drawable.retro_keyboard, R.layout.settings_keys,
+                view.findViewById(R.id.menu_keys), R.string.settings_section_keys, R.attr.themeIconKeys, R.layout.settings_keys,
                 summary = { KeysSettingsSection.summary(context, settings) },
                 createSection = {
                     KeysSettingsSection(it, settings) { slot ->
@@ -192,12 +192,12 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
                 }
             ),
             MenuEntry(
-                view.findViewById(R.id.menu_keep_alive), R.string.settings_section_keep_alive, R.drawable.retro_heart, R.layout.settings_keep_alive,
+                view.findViewById(R.id.menu_keep_alive), R.string.settings_section_keep_alive, R.attr.themeIconKeepAlive, R.layout.settings_keep_alive,
                 summary = { KeepAliveSettingsSection.summary(context) },
                 createSection = { KeepAliveSettingsSection(it) }
             ),
             MenuEntry(
-                view.findViewById(R.id.menu_setup), R.string.settings_section_setup, R.drawable.retro_computer, R.layout.settings_setup,
+                view.findViewById(R.id.menu_setup), R.string.settings_section_setup, R.attr.themeIconSetup, R.layout.settings_setup,
                 summary = { SetupSettingsSection.summary(context) },
                 createSection = { SetupSettingsSection(it, settings) }
             )
@@ -224,7 +224,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         val section = sectionOf(entry)
         menuView.visibility = View.GONE
         entries.forEach { it.section?.root?.visibility = if (it === entry) View.VISIBLE else View.GONE }
-        showTitle(entry.titleRes, entry.iconRes)
+        showTitle(entry.titleRes, entry.icon)
         section.firstRow().requestFocus()
         scrollToTop()
     }
@@ -234,15 +234,15 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
         openEntry = null
         entries.forEach { it.section?.root?.visibility = View.GONE }
         menuView.visibility = View.VISIBLE
-        showTitle(R.string.page_settings, R.drawable.retro_settings)
+        showTitle(R.string.page_settings, R.attr.themeIconSettings)
         focusRow.requestFocus()
         scrollToTop()
     }
 
-    private fun showTitle(@StringRes titleRes: Int, @DrawableRes iconRes: Int) {
+    private fun showTitle(@StringRes titleRes: Int, @AttrRes icon: Int) {
         titleView.setText(titleRes)
         val size = resources.getDimensionPixelSize(R.dimen.settings_title_icon_size)
-        titleIconView.setImageBitmap(IconBitmaps.pixelArt(resources, iconRes, size))
+        titleIconView.setImageBitmap(IconBitmaps.pixelArt(resources, requireContext().slotResource(icon), size))
     }
 
     override fun softKeys(): SoftKeys {

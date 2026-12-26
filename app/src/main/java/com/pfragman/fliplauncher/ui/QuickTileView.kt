@@ -10,6 +10,7 @@ import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.AppCompatTextView
 import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.theme.slotColors
 
 /**
  * A quick settings button: an icon over a short label on a chunky grey key, pressed in while the
@@ -31,7 +32,7 @@ class QuickTileView @JvmOverloads constructor(
     fun show(@DrawableRes icon: Int, label: CharSequence, isOn: Boolean) {
         // Tinted here: the style's drawableTint is not applied to icons set from code.
         val drawable = AppCompatResources.getDrawable(context, icon)?.mutate()
-        drawable?.setTintList(AppCompatResources.getColorStateList(context, R.color.retro_key_content))
+        drawable?.setTintList(context.slotColors(R.attr.themeButtonContent))
         setCompoundDrawablesRelativeWithIntrinsicBounds(null, drawable, null, null)
         text = label
         isActivated = isOn

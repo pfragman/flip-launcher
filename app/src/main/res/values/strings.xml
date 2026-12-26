@@ -4,7 +4,6 @@
     <string name="page_settings">Launcher Settings</string>
     <string name="page_favorites">Favorites</string>
     <string name="page_app_drawer">App Drawer</string>
-    <string name="main_page_hint">Main dashboard for notifications and media.</string>
     <string name="enable_notification_access">Enable notification access</string>
     <string name="main_call_title">Incoming call</string>
     <string name="main_notifications_title">Notifications</string>
@@ -16,7 +15,6 @@
     <string name="main_notifications_permission_required">Notification access is required to display live notifications.</string>
     <string name="main_notifications_none">No active notifications.</string>
     <string name="main_media_none">No active media session.</string>
-    <string name="page_hint">Use D-pad arrows to move between pages. Press Back to return to Main.</string>
     <string name="soft_key_info">Info</string>
     <string name="soft_key_log">Log</string>
     <string name="speed_dial_title">Favorites</string>
@@ -266,7 +264,6 @@
     <string name="timer_failed">No clock app can run a timer.</string>
     <string name="app_drawer_empty">No launchable apps found.</string>
     <string name="favorites_full">All favorite slots are full. Remove one first.</string>
-    <string name="favorite_star">★</string>
     <string name="soft_key_remove">Remove</string>
     <string name="soft_key_view">View</string>
     <string name="soft_key_edit">Edit</string>

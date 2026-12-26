@@ -8,20 +8,20 @@
     android:paddingEnd="7dp"
     android:paddingBottom="7dp">
 
-    <include layout="@layout/view_retro_title" />
+    <include layout="@layout/view_window_title" />
 
     <EditText
         android:id="@+id/text_entry_field"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
-        android:background="@drawable/retro_sunken_white"
+        android:background="?attr/themeField"
         android:imeOptions="actionDone|flagNoExtractUi"
         android:importantForAutofill="no"
         android:inputType="textCapSentences"
         android:maxLength="20"
         android:padding="8dp"
-        android:textColor="#000000"
+        android:textColor="?attr/themeWindowText"
         android:textCursorDrawable="@null"
         android:textSize="15sp" />
 

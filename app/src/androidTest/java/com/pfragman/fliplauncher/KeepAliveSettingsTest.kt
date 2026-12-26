@@ -75,7 +75,7 @@ class KeepAliveSettingsTest {
     fun addAnApp_opensThePicker() {
         openKeepAlive()
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER)
-        onView(withId(R.id.retro_title)).inRoot(isDialog()).check(matches(withText(R.string.keep_alive_add_title)))
+        onView(withId(R.id.window_title)).inRoot(isDialog()).check(matches(withText(R.string.keep_alive_add_title)))
     }
 
     @Test

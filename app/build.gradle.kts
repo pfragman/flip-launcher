@@ -33,6 +33,11 @@ android {
             )
         }
     }
+    // Each theme and built-in icon pack keeps its resources in a folder of its own.
+    sourceSets.getByName("main") {
+        res.directories += "src/main/themes/retro/res"
+        res.directories += "src/main/iconpacks/retro/res"
+    }
     buildFeatures {
         buildConfig = true
     }

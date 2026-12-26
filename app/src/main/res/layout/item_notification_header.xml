@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="6dp"
-    android:background="@drawable/retro_popup_background"
+    android:background="?attr/themeWindow"
     android:clickable="true"
     android:focusable="true"
     android:focusableInTouchMode="false"
@@ -16,7 +16,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/retro_title_bar_focusable"
+        android:background="?attr/themeWindowTitleFocusable"
         android:duplicateParentState="true"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -26,23 +26,23 @@
 
         <TextView
             android:id="@+id/notification_header_title"
-            style="@style/SettingsTitleText" />
+            style="@style/WindowTitleText" />
 
         <View
             android:id="@+id/notification_header_stripes"
-            style="@style/SettingsTitleStripes" />
+            style="@style/WindowTitleFill" />
 
         <TextView
             android:id="@+id/notification_header_clear"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="7dp"
-            android:background="@drawable/retro_key_badge"
+            android:background="?attr/themeKeycap"
             android:includeFontPadding="false"
             android:paddingHorizontal="7dp"
             android:paddingVertical="4dp"
             android:text="@string/main_notifications_clear_all"
-            android:textColor="#000000"
+            android:textColor="?attr/themeKeycapText"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>

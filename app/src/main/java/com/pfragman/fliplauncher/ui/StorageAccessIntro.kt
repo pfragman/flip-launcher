@@ -10,7 +10,7 @@ import com.pfragman.fliplauncher.R
 object StorageAccessIntro {
 
     fun show(context: Context, onContinue: () -> Unit) {
-        val window = RetroListDialog(context)
+        val window = ListWindow(context)
         window.setTitle(context.getString(R.string.storage_intro_title))
         window.setMessage(context.getString(R.string.storage_intro_message))
         val continueRow = window.addRow(context.getString(R.string.storage_intro_continue)) {

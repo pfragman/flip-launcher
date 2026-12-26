@@ -13,19 +13,18 @@ import com.pfragman.fliplauncher.R
  * A small grey 90s window with a striped title bar, an optional line of explanation and a white
  * list of rows to pick from. Used by the popups that Settings opens.
  */
-class RetroListDialog(private val context: Context, onBack: ((KeyEvent) -> Boolean)? = null) {
+class ListWindow(private val context: Context, onBack: ((KeyEvent) -> Boolean)? = null) {
     val dialog = Dialog(context, R.style.Theme_Fliplauncher_RetroPopup)
     private val titleView: TextView
     private val messageView: TextView
     private val rows: LinearLayout
 
     init {
-        dialog.setContentView(R.layout.dialog_retro_list)
+        dialog.setContentView(R.layout.dialog_list_window)
         LauncherPopup.attach(dialog, onBack = onBack)
-        titleView = dialog.findViewById(R.id.retro_title)
-        messageView = dialog.findViewById(R.id.retro_list_message)
-        rows = dialog.findViewById(R.id.retro_list_rows)
-        dialog.findViewById<View>(R.id.retro_title_stripes).background = StripesDrawable(context.resources.displayMetrics.density)
+        titleView = dialog.findViewById(R.id.window_title)
+        messageView = dialog.findViewById(R.id.list_window_message)
+        rows = dialog.findViewById(R.id.list_window_rows)
     }
 
     fun setTitle(text: CharSequence) {

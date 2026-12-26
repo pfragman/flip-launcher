@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Only the focused row is drawn; the others sit straight on the wallpaper. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/settings_row_focused" android:state_pressed="true" />
-    <item android:drawable="@drawable/settings_row_focused" android:state_focused="true" />
+    <item android:drawable="@drawable/retro_row_focused" android:state_pressed="true" />
+    <item android:drawable="@drawable/retro_row_focused" android:state_focused="true" />
     <item android:drawable="@android:color/transparent" />
 </selector>

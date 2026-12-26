@@ -12,14 +12,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="6dp"
-        android:background="@drawable/retro_popup_background"
+        android:background="?attr/themeWindow"
         android:orientation="vertical"
         android:paddingStart="4dp"
         android:paddingTop="4dp"
         android:paddingEnd="7dp"
         android:paddingBottom="7dp">
 
-        <include layout="@layout/view_retro_title" />
+        <include layout="@layout/view_window_title" />
 
         <View
             android:layout_width="match_parent"

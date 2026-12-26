@@ -43,8 +43,7 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), SoftKeyP
         watcher = QuickSettingsWatcher(requireContext(), ::renderTiles)
         bindTiles(view)
         val controls = view.findViewById<View>(R.id.quick_tiles)
-        controls.findViewById<TextView>(R.id.retro_title).setText(R.string.quick_tiles_title)
-        controls.findViewById<View>(R.id.retro_title_stripes).background = StripesDrawable(resources.displayMetrics.density)
+        controls.findViewById<TextView>(R.id.window_title).setText(R.string.quick_tiles_title)
         notificationList = NotificationListSection(
             view.findViewById(R.id.notification_list),
             AppLabels(requireContext()),

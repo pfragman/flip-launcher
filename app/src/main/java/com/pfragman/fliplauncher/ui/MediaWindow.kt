@@ -1,6 +1,5 @@
 package com.pfragman.fliplauncher.ui
 
-import android.content.res.ColorStateList
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.PlaybackState
@@ -10,6 +9,8 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import com.pfragman.fliplauncher.R
+import com.pfragman.fliplauncher.theme.slotColor
+import com.pfragman.fliplauncher.theme.slotColors
 
 /**
  * The home page's media window: the player's name and the time left in the title bar, a play or
@@ -24,8 +25,6 @@ class MediaWindow(private val card: View, private val appLabels: AppLabels) {
     private val progress: ProgressBar = card.findViewById(R.id.media_progress)
 
     init {
-        card.findViewById<View>(R.id.media_title_stripes).background =
-            StripesDrawable(card.resources.displayMetrics.density)
         // The keycap is as tall as the text field beside it, whatever the font size; keep it square.
         stateIcon.addOnLayoutChangeListener { icon, left, top, right, bottom, _, _, _, _ ->
             val height = bottom - top
@@ -62,7 +61,7 @@ class MediaWindow(private val card: View, private val appLabels: AppLabels) {
         artistView.text = track.artist
         artistView.visibility = if (track.artist.isEmpty()) View.GONE else View.VISIBLE
 
-        val textColor = if (isPlaying) COLOR_ACTIVE_TEXT else COLOR_PAUSED
+        val textColor = card.context.slotColor(if (isPlaying) R.attr.themeWindowText else R.attr.themeProgressColorPaused)
         titleView.setTextColor(textColor)
         artistView.setTextColor(textColor)
         stateIcon.setImageResource(if (isPlaying) R.drawable.ic_media_play else R.drawable.ic_media_pause)
@@ -72,7 +71,7 @@ class MediaWindow(private val card: View, private val appLabels: AppLabels) {
         timeView.text = NowPlayingText.timeLabel(position, duration)
         if (position >= 0 && duration > 0) {
             progress.progress = (position.coerceAtMost(duration) * progress.max / duration).toInt()
-            progress.progressTintList = ColorStateList.valueOf(if (isPlaying) COLOR_PROGRESS else COLOR_PAUSED)
+            progress.progressTintList = card.context.slotColors(if (isPlaying) R.attr.themeProgressColor else R.attr.themeProgressColorPaused)
             progress.visibility = View.VISIBLE
         } else {
             progress.visibility = View.GONE
@@ -101,9 +100,4 @@ class MediaWindow(private val card: View, private val appLabels: AppLabels) {
         return state.position + (sinceUpdate * state.playbackSpeed).toLong()
     }
 
-    private companion object {
-        const val COLOR_ACTIVE_TEXT = 0xFF000000.toInt()
-        const val COLOR_PAUSED = 0xFF808080.toInt()
-        const val COLOR_PROGRESS = 0xFF000080.toInt()
-    }
 }

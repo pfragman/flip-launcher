@@ -7,7 +7,7 @@ import com.pfragman.fliplauncher.data.AppRepository
 import com.pfragman.fliplauncher.data.LaunchableApp
 import com.pfragman.fliplauncher.keepalive.BackgroundEntry
 import com.pfragman.fliplauncher.keepalive.KeepAliveStore
-import com.pfragman.fliplauncher.ui.RetroListDialog
+import com.pfragman.fliplauncher.ui.ListWindow
 import com.pfragman.fliplauncher.ui.SettingInfoDialog
 
 /**
@@ -19,7 +19,7 @@ internal class KeepAliveAppPicker(
     private val store: KeepAliveStore,
     private val onPicked: (packageName: String, isSure: Boolean) -> Unit
 ) {
-    private val window = RetroListDialog(context)
+    private val window = ListWindow(context)
 
     fun show() {
         window.setTitle(context.getString(R.string.keep_alive_add_title))
