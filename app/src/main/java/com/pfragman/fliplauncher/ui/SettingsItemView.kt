@@ -29,6 +29,8 @@ class SettingsItemView @JvmOverloads constructor(
     private val iconView: ImageView
     private val titleView: TextView
     private val valueView: TextView
+    private val titleScroll: ScrollingText
+    private val valueScroll: ScrollingText
     private val checkView: ImageView
     private val sliderView: ProgressBar
     private var slider: Slider? = null
@@ -67,6 +69,8 @@ class SettingsItemView @JvmOverloads constructor(
         iconView = findViewById(R.id.settings_item_icon)
         titleView = findViewById(R.id.settings_item_title)
         valueView = findViewById(R.id.settings_item_value)
+        titleScroll = ScrollingText(titleView, TextUtils.TruncateAt.END)
+        valueScroll = ScrollingText(valueView, TextUtils.TruncateAt.MIDDLE)
         checkView = findViewById(R.id.settings_item_check)
         sliderView = findViewById(R.id.settings_item_slider)
         readAttributes(attrs)
@@ -105,6 +109,7 @@ class SettingsItemView @JvmOverloads constructor(
 
     fun setTitle(text: CharSequence) {
         titleView.text = text
+        titleScroll.update(isFocused)
     }
 
     fun setValue(text: CharSequence?) {
@@ -193,9 +198,17 @@ class SettingsItemView @JvmOverloads constructor(
     override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
         applyLook()
-        titleView.scrollIfCut(gainFocus, TextUtils.TruncateAt.END)
-        valueView.scrollIfCut(gainFocus, TextUtils.TruncateAt.MIDDLE)
+        titleScroll.update(gainFocus)
         showValue()
+    }
+
+    /** The popup over this row closed: Android would scroll again at once. */
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus && isFocused) {
+            titleScroll.update(true)
+            valueScroll.update(true)
+        }
     }
 
     private fun showValue() {
@@ -205,6 +218,7 @@ class SettingsItemView @JvmOverloads constructor(
         } else {
             text
         }
+        valueScroll.update(isFocused)
     }
 
     /** White with a hard black shadow on the wallpaper; plain dark text on the focus bar and in a window. */

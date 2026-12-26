@@ -18,6 +18,7 @@ class SettingRowView @JvmOverloads constructor(
 
     private val titleView: TextView
     private val valueView: TextView
+    private val valueScroll: ScrollingText
 
     init {
         orientation = VERTICAL
@@ -32,6 +33,7 @@ class SettingRowView @JvmOverloads constructor(
         inflate(context, R.layout.view_setting_row, this)
         titleView = findViewById(R.id.setting_row_title)
         valueView = findViewById(R.id.setting_row_value)
+        valueScroll = ScrollingText(valueView, TextUtils.TruncateAt.MIDDLE)
         readAttributes(attrs)
     }
 
@@ -56,7 +58,15 @@ class SettingRowView @JvmOverloads constructor(
 
     override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
-        valueView.scrollIfCut(gainFocus, TextUtils.TruncateAt.MIDDLE)
+        valueScroll.update(gainFocus)
+    }
+
+    /** The popup over this row closed: Android would scroll again at once. */
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus && isFocused) {
+            valueScroll.update(true)
+        }
     }
 
     fun setTitle(text: CharSequence) {
@@ -65,6 +75,7 @@ class SettingRowView @JvmOverloads constructor(
 
     fun setValue(text: CharSequence?) {
         valueView.text = text
+        valueScroll.update(isFocused)
         valueView.visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
     }
 }
