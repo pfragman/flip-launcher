@@ -54,6 +54,7 @@ class TimerPickerDialog(
 
     private fun applyKey(keyCode: Int, repeatCount: Int) {
         val digit = digitOf(keyCode)
+        val before = minutes.value
         when (keyCode) {
             KeyEvent.KEYCODE_DPAD_UP -> minutes.step(1)
             KeyEvent.KEYCODE_DPAD_DOWN -> minutes.step(-1)
@@ -61,6 +62,9 @@ class TimerPickerDialog(
             KeyEvent.KEYCODE_DPAD_LEFT -> minutes.previousFive()
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> if (repeatCount == 0) start()
             else -> if (digit != null && repeatCount == 0) minutes.type(digit)
+        }
+        if (before < TimerMinutes.LONG && minutes.value >= TimerMinutes.LONG) {
+            ShortMessage.show(context, R.string.timer_long)
         }
         render()
     }

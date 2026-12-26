@@ -43,13 +43,16 @@ class TimerMinutes(initial: Int) {
 
     companion object {
         const val MIN = 1
-        /** Three digits; also inside the one day AlarmClock.EXTRA_LENGTH allows. */
-        const val MAX = 999
+        /** Four digits, almost a week. */
+        const val MAX = 9999
+
+        /** From here on the picker wonders what the user is up to. */
+        const val LONG = 1000
         const val DEFAULT = 5
 
         /** The lengths offered at once, in the order of the number keys. */
         val PRESETS = listOf(2, 5, 10, 15, 30, 60)
-        private const val MAX_DIGITS = 3
+        private const val MAX_DIGITS = 4
         private const val FIVE = 5
     }
 }

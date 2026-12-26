@@ -12,7 +12,15 @@
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <!-- Normal permission: the picked picture becomes the phone's wallpaper, which the system draws for us. -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
-    <!-- Normal permission the clock app's SET_TIMER handler requires. -->
+    <!-- The timer: rings at the exact minute, over a locked phone, until it is stopped. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Normal permission the clock app asks for before it shows its timers. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
     <!-- Normal permission: keeps a closed phone awake for a few seconds while a crashed app is started again. -->
@@ -95,6 +103,20 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <activity
+            android:name=".timer.TimerAlertActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity="" />
+        <service
+            android:name=".timer.TimerRingService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <receiver
+            android:name=".timer.TimerAlarmReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

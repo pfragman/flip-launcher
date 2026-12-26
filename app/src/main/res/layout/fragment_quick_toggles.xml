@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Two kinds of small grey windows on the wallpaper: the controls on top, one per notification below. -->
+<!-- Two kinds of small grey windows on the wallpaper: the controls on top, then a running timer, then one per notification. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/quick_toggles_root"
     android:layout_width="match_parent"
@@ -79,6 +79,8 @@
                 android:text="@string/quick_tile_timer" />
         </LinearLayout>
     </LinearLayout>
+
+    <include layout="@layout/view_timer_window" />
 
     <com.pfragman.fliplauncher.ui.DpadScrollView
         android:id="@+id/notification_scroll"

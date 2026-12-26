@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The timer that is running, as a small window under the controls. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/timer_card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="6dp"
+    android:layout_marginTop="6dp"
+    android:background="?attr/themeWindow"
+    android:orientation="vertical"
+    android:paddingStart="4dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="7dp"
+    android:paddingBottom="7dp"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/themeWindowTitle"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="5dp"
+        android:paddingVertical="2dp">
+
+        <TextView
+            style="@style/WindowTitleText"
+            android:text="@string/quick_tile_timer"
+            android:textSize="12sp" />
+
+        <View
+            style="@style/WindowTitleFill"
+            android:layout_height="10dp" />
+
+        <TextView
+            android:id="@+id/timer_card_length"
+            style="@style/WindowTitleText"
+            android:layout_marginStart="7dp"
+            android:textSize="12sp"
+            android:textStyle="normal" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/timer_card_left"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1.5"
+            android:background="?attr/themeField"
+            android:gravity="center"
+            android:singleLine="true"
+            android:textColor="?attr/themeWindowText"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/timer_card_pause"
+            style="@style/WindowButton"
+            android:layout_marginEnd="3dp"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/timer_card_cancel"
+            style="@style/WindowButton"
+            android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>

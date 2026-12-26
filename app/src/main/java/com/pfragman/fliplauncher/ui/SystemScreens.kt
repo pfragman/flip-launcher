@@ -16,7 +16,6 @@ import android.provider.Settings
 object SystemScreens {
     private const val KYOCERA_SETTINGS = "jp.kyocera.settings.nfp"
     private const val AOSP_SETTINGS = "com.android.settings"
-    private const val SECONDS_PER_MINUTE = 60
 
     /** Opens with the Wi-Fi switch on top and the networks below it. */
     fun openWifi(context: Context): Boolean = open(context, Intent(Settings.ACTION_WIFI_SETTINGS))
@@ -52,17 +51,8 @@ object SystemScreens {
     fun openWriteSettingsAccess(context: Context): Boolean =
         open(context, Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.fromParts("package", context.packageName, null)))
 
-    /** The clock app runs and rings the timer, so the launcher keeps nothing running for it. */
-    fun startTimer(context: Context, minutes: Int): Boolean {
-        val intent = Intent(AlarmClock.ACTION_SET_TIMER)
-            .putExtra(AlarmClock.EXTRA_LENGTH, minutes * SECONDS_PER_MINUTE)
-            .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
-        return open(context, intent)
-    }
-
-    /** The clock app's running timers, to see or cancel one. */
     /**
-     * The Kyocera Clock takes SHOW_TIMERS but opens nothing, so its own Countdown Timer entry (a
+     * The clock app's own timers. The Kyocera Clock takes SHOW_TIMERS but opens nothing, so its own Countdown Timer entry (a
      * launcher activity, like an app icon) comes first.
      */
     fun showTimers(context: Context): Boolean = open(

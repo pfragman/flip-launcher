@@ -43,6 +43,9 @@ class FlipNotificationListenerService : NotificationListenerService() {
             return
         }
         NotificationDebugLogger.logPosted(sbn)
+        if (isOwnTimer(sbn)) {
+            return
+        }
         snapshots[sbn.key] = NotificationParser.fromStatusBarNotification(sbn)
         dispatchState()
     }
@@ -65,9 +68,12 @@ class FlipNotificationListenerService : NotificationListenerService() {
 
     private fun reloadAll() {
         snapshots.clear()
-        activeNotifications?.forEach { snapshots[it.key] = NotificationParser.fromStatusBarNotification(it) }
+        activeNotifications?.filterNot(::isOwnTimer)?.forEach { snapshots[it.key] = NotificationParser.fromStatusBarNotification(it) }
         dispatchState()
     }
+
+    /** The ringing timer has a window of its own under the controls. */
+    private fun isOwnTimer(sbn: StatusBarNotification): Boolean = sbn.packageName == packageName && sbn.isOngoing
 
     private fun dispatchState() {
         val state = NotificationStateSelector.selectSnapshots(snapshots.values.toList())

@@ -10,7 +10,7 @@ class TimerMinutesTest {
     @Test
     fun initialValue_isKeptInRange() {
         assertEquals(TimerMinutes.MIN, TimerMinutes(0).value)
-        assertEquals(TimerMinutes.MAX, TimerMinutes(5000).value)
+        assertEquals(TimerMinutes.MAX, TimerMinutes(50000).value)
         assertEquals(7, TimerMinutes(7).value)
     }
 
@@ -45,7 +45,7 @@ class TimerMinutesTest {
     }
 
     @Test
-    fun typing_firstDigitReplacesThenDigitsAppendUpToThree() {
+    fun typing_firstDigitReplacesThenDigitsAppendUpToFour() {
         val minutes = TimerMinutes(5)
         minutes.type(2)
         assertEquals(2, minutes.value)
@@ -54,7 +54,9 @@ class TimerMinutesTest {
         minutes.type(0)
         assertEquals(250, minutes.value)
         minutes.type(9)
-        assertEquals(250, minutes.value)
+        assertEquals(2509, minutes.value)
+        minutes.type(1)
+        assertEquals(2509, minutes.value)
     }
 
     @Test

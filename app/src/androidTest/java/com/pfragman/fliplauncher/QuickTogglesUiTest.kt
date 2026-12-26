@@ -1,6 +1,7 @@
 package com.pfragman.fliplauncher
 
 import android.media.AudioManager
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
 import androidx.test.espresso.Espresso.onView
@@ -9,11 +10,13 @@ import androidx.test.espresso.ViewInteraction
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.Visibility
 import androidx.test.espresso.matcher.ViewMatchers.hasDescendant
 import androidx.test.espresso.matcher.ViewMatchers.hasFocus
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
+import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.rules.ActivityScenarioRule
@@ -24,12 +27,18 @@ import com.pfragman.fliplauncher.notifications.NotificationAccess
 import com.pfragman.fliplauncher.notifications.NotificationBridge
 import com.pfragman.fliplauncher.notifications.NotificationSnapshot
 import com.pfragman.fliplauncher.notifications.NotificationState
+import com.pfragman.fliplauncher.timer.LauncherTimer
+import com.pfragman.fliplauncher.timer.TimerRingService
+import com.pfragman.fliplauncher.timer.TimerState
+import com.pfragman.fliplauncher.timer.TimerStore
 import com.pfragman.fliplauncher.ui.QuickTileView
 import com.pfragman.fliplauncher.ui.SettingsItemView
 import com.pfragman.fliplauncher.ui.ModifierKeyBar
 import com.pfragman.fliplauncher.ui.TimerMinutes
 import org.hamcrest.Matchers.allOf
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeFalse
 import org.junit.Before
@@ -242,6 +251,55 @@ class QuickTogglesUiTest {
         timerList().check(matches(isDisplayed()))
         LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_F1)
         LauncherUiAssertions.assertQuickTogglesPageVisible()
+    }
+
+    @Test
+    fun startedTimer_showsUnderTheControls_andPausesResumesAndCancels() {
+        openQuickToggles()
+        try {
+            LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_6)
+            LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_1)
+            LauncherUiTestHelper.waitForCheck { onView(withId(R.id.timer_card)).check(matches(isDisplayed())) }
+            assertEquals(2, LauncherTimer.state(context)?.minutes)
+
+            LauncherUiTestHelper.pressDpadUntil(activityRule.scenario, KeyEvent.KEYCODE_DPAD_DOWN, maxPresses = 3) {
+                it.currentFocus?.id == R.id.timer_card_pause
+            }
+            onView(withId(R.id.timer_card_pause)).check(matches(hasFocus()))
+            LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER)
+            assertEquals(TimerState.Phase.PAUSED, LauncherTimer.state(context)?.phase)
+            onView(withId(R.id.timer_card_pause)).check(matches(withText(R.string.timer_resume)))
+            LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER)
+            assertEquals(TimerState.Phase.RUNNING, LauncherTimer.state(context)?.phase)
+
+            LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_RIGHT)
+            LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_DPAD_CENTER)
+            assertNull(LauncherTimer.state(context))
+            onView(withId(R.id.timer_card)).check(matches(withEffectiveVisibility(Visibility.GONE)))
+            onView(withId(R.id.tile_timer)).check(matches(hasFocus()))
+        } finally {
+            activityRule.scenario.onActivity { LauncherTimer.cancel(it) }
+            SettingsRepository(context).setTimerMinutes(TimerMinutes.DEFAULT)
+        }
+    }
+
+    @Test
+    fun timerAtItsEnd_ringsWithAWindow_thatAnyKeyStops() {
+        activityRule.scenario.onActivity {
+            TimerStore(it).save(TimerState(TimerState.Phase.RUNNING, 2, endsAtMs = SystemClock.elapsedRealtime() + 1000))
+            LauncherTimer.restore(it)
+        }
+        try {
+            LauncherUiTestHelper.waitForCheck(timeoutMs = 15000L) { onView(withId(R.id.timer_alert_stop)).check(matches(isDisplayed())) }
+            assertTrue(TimerRingService.isRunning)
+            SystemClock.sleep(1000)
+            LauncherUiTestHelper.pressDpad(KeyEvent.KEYCODE_5)
+            LauncherUiTestHelper.waitForCheck { assertFalse(TimerRingService.isRunning) }
+            assertNull(LauncherTimer.state(context))
+            LauncherUiAssertions.assertMainPageVisible()
+        } finally {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { LauncherTimer.cancel(context) }
+        }
     }
 
     private fun openQuickToggles() {

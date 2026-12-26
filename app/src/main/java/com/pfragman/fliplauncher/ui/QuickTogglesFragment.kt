@@ -1,10 +1,12 @@
 package com.pfragman.fliplauncher.ui
 
+import android.Manifest
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
@@ -14,6 +16,8 @@ import com.pfragman.fliplauncher.data.SettingsRepository
 import com.pfragman.fliplauncher.notifications.NotificationAccess
 import com.pfragman.fliplauncher.notifications.NotificationBridge
 import com.pfragman.fliplauncher.notifications.NotificationState
+import com.pfragman.fliplauncher.timer.LauncherTimer
+import com.pfragman.fliplauncher.timer.TimerState
 
 /**
  * The page left of home, like a phone's pulled-down shade, drawn as small grey windows: a
@@ -31,6 +35,9 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), Modifier
     private lateinit var hotspotTile: QuickTileView
     private lateinit var soundTile: QuickTileView
     private lateinit var dndTile: QuickTileView
+    private lateinit var timerTile: QuickTileView
+    private lateinit var timerWindow: TimerWindow
+    private val notifyPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     /** All buttons as shown, left to right and top to bottom; key 1 presses the first. */
     private var tilesInOrder: List<QuickTileView> = emptyList()
@@ -49,6 +56,11 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), Modifier
             onEmptied = { soundTile.requestFocus() },
             onFocusMoved = { (activity as? MainActivity)?.refreshModifierKeys() }
         )
+        timerWindow = TimerWindow(
+            view.findViewById(R.id.timer_card),
+            onChanged = ::showTimerState,
+            onGone = { timerTile.requestFocus() }
+        )
         // The page opens on the newest notification; the controls are one or two presses up.
         wifiTile.post {
             if (this.view != null && !notificationList.focusFirst()) {
@@ -60,6 +72,7 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), Modifier
     override fun onStart() {
         super.onStart()
         watcher.start()
+        timerWindow.start()
         NotificationBridge.addListener(notificationListener)
         renderTiles()
         renderNotifications(NotificationBridge.getLastState())
@@ -68,6 +81,7 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), Modifier
     override fun onStop() {
         NotificationBridge.removeListener(notificationListener)
         watcher.stop()
+        timerWindow.stop()
         super.onStop()
     }
 
@@ -96,7 +110,7 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), Modifier
         hotspotTile = bindTile(view, R.id.tile_hotspot, ::toggleHotspot) { open(SystemScreens::openHotspot) }
         soundTile = bindTile(view, R.id.tile_sound, ::cycleRingerMode) { open(SystemScreens::openSound) }
         dndTile = bindTile(view, R.id.tile_dnd, ::toggleDoNotDisturb) { open(SystemScreens::openDoNotDisturb) }
-        val timerTile = bindTile(view, R.id.tile_timer, ::pickTimer) { open(SystemScreens::showTimers) }
+        timerTile = bindTile(view, R.id.tile_timer, ::pickTimer) { open(SystemScreens::showTimers) }
         tilesInOrder = listOf(wifiTile, bluetoothTile, hotspotTile, soundTile, dndTile, timerTile)
     }
 
@@ -129,6 +143,17 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), Modifier
     private fun show(tile: QuickTileView, @StringRes name: Int, look: TileLook, @StringRes label: Int = name) {
         tile.show(look.icon, getString(label), look.isOn)
         tile.contentDescription = getString(R.string.quick_tile_description, getString(name), getString(look.state))
+    }
+
+    private fun showTimerState(state: TimerState?) {
+        timerTile.show(R.drawable.ic_qs_timer, getString(R.string.quick_tile_timer), isOn = state != null)
+        // Its buttons stand to the right, so from the left DOWN would jump past them to a notification.
+        val below = when (state?.phase) {
+            null -> View.NO_ID
+            TimerState.Phase.RINGING -> R.id.timer_card_cancel
+            else -> R.id.timer_card_pause
+        }
+        listOf(soundTile, dndTile, timerTile).forEach { it.nextFocusDownId = below }
     }
 
     private fun renderNotifications(state: NotificationState) {
@@ -194,10 +219,16 @@ class QuickTogglesFragment : Fragment(R.layout.fragment_quick_toggles), Modifier
         val settings = SettingsRepository(context)
         TimerListDialog(context, settings.getTimerMinutes()) { minutes ->
             settings.setTimerMinutes(minutes)
-            val started = SystemScreens.startTimer(context, minutes)
-            val message = if (started) context.getString(R.string.timer_started, minutes) else context.getString(R.string.timer_failed)
-            ShortMessage.show(context, message)
+            LauncherTimer.start(context, minutes)
+            askToNotify()
         }.show()
+    }
+
+    /** Android 13 and later show the ringing timer only if the user allows notifications. */
+    private fun askToNotify() {
+        if (isAdded && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notifyPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     private fun toast(@StringRes message: Int) {

@@ -43,6 +43,9 @@ import com.pfragman.fliplauncher.setup.SetupStage
 import com.pfragman.fliplauncher.setup.SetupStore
 import com.pfragman.fliplauncher.setup.TourTips
 import com.pfragman.fliplauncher.theme.LauncherTheme
+import com.pfragman.fliplauncher.timer.LauncherTimer
+import com.pfragman.fliplauncher.timer.TimerAlertActivity
+import com.pfragman.fliplauncher.timer.TimerState
 import com.pfragman.fliplauncher.ui.AlphabetRailAdapter
 import com.pfragman.fliplauncher.ui.AppDrawerAdapter
 import com.pfragman.fliplauncher.ui.AppDrawerFragment
@@ -148,6 +151,15 @@ class MainActivity : AppCompatActivity() {
         SystemBars.drawBehind(window)
         ensureCurrentPageVisible()
         wallpaperController.start()
+        showRingingTimer()
+    }
+
+    /** Android shows a ringing timer over another app only as a small notice; coming home brings its window. */
+    private fun showRingingTimer() {
+        LauncherTimer.restore(this)
+        if (LauncherTimer.state(this)?.phase == TimerState.Phase.RINGING) {
+            startActivity(TimerAlertActivity.intent(this))
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
