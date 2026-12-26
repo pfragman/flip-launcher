@@ -25,6 +25,7 @@ import com.pfragman.fliplauncher.keys.KeyPress
 import com.pfragman.fliplauncher.keys.KeySlot
 import com.pfragman.fliplauncher.ui.settings.ClockSettingsSection
 import com.pfragman.fliplauncher.ui.settings.IconsSettingsSection
+import com.pfragman.fliplauncher.ui.settings.KeepAliveSettingsSection
 import com.pfragman.fliplauncher.ui.settings.KeysSettingsSection
 import com.pfragman.fliplauncher.ui.settings.SettingsSection
 import com.pfragman.fliplauncher.ui.settings.SetupSettingsSection
@@ -189,6 +190,11 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PageNavigationHan
                         contactPicker.pick()
                     }
                 }
+            ),
+            MenuEntry(
+                view.findViewById(R.id.menu_keep_alive), R.string.settings_section_keep_alive, R.drawable.retro_heart, R.layout.settings_keep_alive,
+                summary = { KeepAliveSettingsSection.summary(context) },
+                createSection = { KeepAliveSettingsSection(it) }
             ),
             MenuEntry(
                 view.findViewById(R.id.menu_setup), R.string.settings_section_setup, R.drawable.retro_computer, R.layout.settings_setup,

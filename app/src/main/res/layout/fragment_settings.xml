@@ -82,6 +82,12 @@
             app:settingTitle="@string/settings_section_keys" />
 
         <com.pfragman.fliplauncher.ui.SettingsItemView
+            android:id="@+id/menu_keep_alive"
+            style="@style/SettingsItem"
+            app:settingIcon="@drawable/retro_heart"
+            app:settingTitle="@string/settings_section_keep_alive" />
+
+        <com.pfragman.fliplauncher.ui.SettingsItemView
             android:id="@+id/menu_setup"
             style="@style/SettingsItem"
             app:settingIcon="@drawable/retro_computer"

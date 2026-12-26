@@ -15,6 +15,9 @@
     <!-- Normal permission the clock app's SET_TIMER handler requires. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
+    <!-- Normal permission: keeps a closed phone awake for a few seconds while a crashed app is started again. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <!-- A call favorite is called with one press; without it the dialer opens with the number instead. -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />

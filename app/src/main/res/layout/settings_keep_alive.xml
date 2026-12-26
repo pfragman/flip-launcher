@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/section_keep_alive"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_keep_alive_gap"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_keep_alive_gap"
+        app:settingTitle="@string/keep_alive_gap_title" />
+
+    <!-- Only shown while the access is missing. -->
+    <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_keep_alive_access"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_keep_alive_access"
+        app:settingTitle="@string/keep_alive_access_title" />
+
+    <com.pfragman.fliplauncher.ui.SettingsItemView
+        android:id="@+id/setting_keep_alive_add"
+        style="@style/SettingsItem"
+        app:settingInfo="@string/settings_info_keep_alive_add"
+        app:settingTitle="@string/keep_alive_add_title" />
+
+    <!-- The chosen apps are added below this heading. -->
+    <TextView
+        android:id="@+id/keep_alive_heading"
+        style="@style/SettingsHeading"
+        android:text="@string/keep_alive_heading_apps" />
+
+</LinearLayout>

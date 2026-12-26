@@ -415,6 +415,18 @@ def icons(c):
     c.part(mini_folder), c.part(mini_page), c.part(mini_globe), c.part(mini_heart)
 
 
+def heart(c):
+    def body(l):
+        l.ellipse(10, 11, 6, 6, "R"), l.ellipse(21, 11, 6, 6, "R")
+        l.poly([(5, 14), (26, 14), (16, 26), (15, 26)], "R")
+        l.line(27, 12, 26, 15, "m"), l.line(26, 15, 16, 26, "m"), l.line(25, 15, 16, 25, "m")
+        l.rect(7, 8, 9, 10, "p"), l.px(7, 8, "W"), l.px(8, 8, "W"), l.px(7, 9, "W")
+    c.part(body)
+    # The beat of a heart monitor.
+    for x0, y0, x1, y1 in ((4, 15, 11, 15), (11, 15, 13, 11), (13, 11, 16, 20), (16, 20, 18, 15), (18, 15, 27, 15)):
+        c.line(x0, y0, x1, y1, "W")
+
+
 def tile(c):
     """The raised grey button the "Retro buttons" pack puts behind every icon."""
     c.rect(0, 0, 31, 31, "K"), c.rect(0, 0, 30, 30, "W"), c.rect(1, 1, 30, 30, "G")
@@ -429,7 +441,7 @@ ICONS = {
     "notepad": notepad, "music": music, "radio": radio, "microphone": microphone,
     "weather": weather, "package": package, "key": key, "lock": lock, "keyboard": keyboard,
     "picture": picture, "alert": alert, "network": network, "bus": bus, "computer": computer,
-    "trash": trash, "icons": icons,
+    "trash": trash, "icons": icons, "heart": heart,
 }
 
 

@@ -2,6 +2,7 @@ package com.pfragman.fliplauncher.service
 
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import com.pfragman.fliplauncher.keepalive.KeepAlive
 import com.pfragman.fliplauncher.notifications.ActiveCallHolder
 import com.pfragman.fliplauncher.notifications.NotificationBridge
 import com.pfragman.fliplauncher.notifications.NotificationCommands
@@ -23,10 +24,12 @@ class FlipNotificationListenerService : NotificationListenerService() {
         super.onListenerConnected()
         NotificationCommands.attach(this)
         reloadAll()
+        KeepAlive.start(this)
     }
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
+        KeepAlive.stop()
         NotificationCommands.detach(this)
         snapshots.clear()
         ActiveCallHolder.clear()
@@ -55,6 +58,7 @@ class FlipNotificationListenerService : NotificationListenerService() {
     }
 
     override fun onDestroy() {
+        KeepAlive.stop()
         NotificationCommands.detach(this)
         super.onDestroy()
     }
