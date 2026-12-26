@@ -1,13 +1,8 @@
 package com.pfragman.fliplauncher.ui
 
-import android.app.Dialog
 import android.content.Context
-import android.view.ViewGroup
-import android.widget.LinearLayout
-import android.widget.TextView
-import com.pfragman.fliplauncher.R
 
-/** Settings of one page, opened with the left soft key. Center cycles a row, Back or the left soft key closes. */
+/** Settings of one page, opened with the left soft key. Center changes a row, Back or the left soft key closes. */
 class PageSettingsDialog(
     private val context: Context,
     private val title: String,
@@ -15,48 +10,42 @@ class PageSettingsDialog(
     private val onClosed: () -> Unit = {},
     private val onChanged: () -> Unit
 ) {
-    class Entry(val title: String, val value: () -> String, val onSelect: () -> Unit)
+    sealed class Entry(val title: String)
 
-    private val rows = ArrayList<SettingRowView>()
+    /** A value that LEFT and RIGHT step through; [onStep] gets -1 or 1, and Center counts as RIGHT. */
+    class Stepped(title: String, val value: () -> String, val onStep: (Int) -> Unit) : Entry(title)
+
+    class Switch(title: String, val isOn: () -> Boolean, val onToggle: () -> Unit) : Entry(title)
+
+    private val rows = ArrayList<SettingsItemView>()
 
     fun show() {
-        val dialog = Dialog(context, R.style.Theme_Fliplauncher_Popup)
-        dialog.setContentView(R.layout.dialog_page_settings)
-        LauncherPopup.attach(dialog)
-        dialog.setOnDismissListener { onClosed() }
-        dialog.findViewById<TextView>(R.id.page_settings_title).text = title
-        val container: LinearLayout = dialog.findViewById(R.id.page_settings_rows)
-        entries.forEach { entry -> container.addView(rowFor(entry), rowParams()) }
-        dialog.show()
-        val width = (context.resources.displayMetrics.widthPixels * WIDTH_FRACTION).toInt()
-        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+        val window = ListWindow(context)
+        window.setTitle(title)
+        entries.forEach { rows.add(addRow(window, it)) }
+        window.dialog.setOnDismissListener { onClosed() }
         render()
+        window.show()
         rows.firstOrNull()?.requestFocus()
     }
 
-    private fun rowFor(entry: Entry): SettingRowView {
-        val row = SettingRowView(context)
-        row.setTitle(entry.title)
-        row.setOnClickListener {
-            entry.onSelect()
-            onChanged()
-            render()
+    private fun addRow(window: ListWindow, entry: Entry): SettingsItemView = when (entry) {
+        is Stepped -> window.addRow(entry.title) {}.also { row ->
+            row.setOnStep { direction -> change { entry.onStep(direction) } }
         }
-        rows.add(row)
-        return row
+        is Switch -> window.addRow(entry.title) { change(entry.onToggle) }
     }
 
-    private fun render() {
-        rows.forEachIndexed { index, row -> row.setValue(entries[index].value()) }
+    private fun change(action: () -> Unit) {
+        action()
+        onChanged()
+        render()
     }
 
-    private fun rowParams(): LinearLayout.LayoutParams {
-        val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        params.topMargin = context.resources.getDimensionPixelSize(R.dimen.favorite_slot_margin)
-        return params
-    }
-
-    companion object {
-        private const val WIDTH_FRACTION = 0.92f
+    private fun render() = rows.forEachIndexed { index, row ->
+        when (val entry = entries[index]) {
+            is Stepped -> row.setValue(entry.value())
+            is Switch -> row.setChecked(entry.isOn())
+        }
     }
 }

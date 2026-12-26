@@ -158,7 +158,7 @@ object ButtonPrompt {
     private const val WIDTH_FRACTION = 0.88f
 
     fun show(activity: MainActivity, title: String, message: String): Dialog {
-        val dialog = Dialog(activity, R.style.Theme_Fliplauncher_RetroPopup)
+        val dialog = Dialog(activity, R.style.Theme_Fliplauncher_Window)
         dialog.setContentView(R.layout.dialog_setting_info)
         dialog.findViewById<TextView>(R.id.window_title).text = title
         dialog.findViewById<TextView>(R.id.setting_info_text).apply {

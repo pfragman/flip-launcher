@@ -10,11 +10,11 @@ import android.widget.TextView
 import com.pfragman.fliplauncher.R
 
 /**
- * A small grey 90s window with a striped title bar, an optional line of explanation and a white
- * list of rows to pick from. Used by the popups that Settings opens.
+ * A small window with a title bar, an optional line of explanation and a white
+ * list of rows to pick from. Used by most popups.
  */
 class ListWindow(private val context: Context, onBack: ((KeyEvent) -> Boolean)? = null) {
-    val dialog = Dialog(context, R.style.Theme_Fliplauncher_RetroPopup)
+    val dialog = Dialog(context, R.style.Theme_Fliplauncher_Window)
     private val titleView: TextView
     private val messageView: TextView
     private val rows: LinearLayout
@@ -51,11 +51,12 @@ class ListWindow(private val context: Context, onBack: ((KeyEvent) -> Boolean)? 
         return row
     }
 
-    /** Fixed width, so the window does not change size when its rows do. */
+    /** Opens on the first row. Fixed width, so the window does not change size when its rows do. */
     fun show() {
         dialog.show()
         val width = (context.resources.displayMetrics.widthPixels * WIDTH_FRACTION).toInt()
         dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+        rows.getChildAt(0)?.requestFocus()
     }
 
     companion object {

@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <attr name="settingTitle" format="string" />
-    <declare-styleable name="SettingRowView">
-        <attr name="settingTitle" />
-    </declare-styleable>
     <declare-styleable name="SettingsItemView">
         <attr name="settingTitle" />
         <!-- What the Info soft key explains about this row. -->

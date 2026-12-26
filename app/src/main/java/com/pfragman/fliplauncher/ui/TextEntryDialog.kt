@@ -16,7 +16,7 @@ object TextEntryDialog {
     private const val WIDTH_FRACTION = 0.9f
 
     fun show(context: Context, title: CharSequence, text: String, onSave: (String) -> Unit) {
-        val dialog = Dialog(context, R.style.Theme_Fliplauncher_RetroPopup)
+        val dialog = Dialog(context, R.style.Theme_Fliplauncher_Window)
         dialog.setContentView(R.layout.dialog_text_entry)
         val field: EditText = dialog.findViewById(R.id.text_entry_field)
         val save = {

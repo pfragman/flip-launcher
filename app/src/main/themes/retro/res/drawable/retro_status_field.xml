@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The status line at the bottom of a 90s window: grey, set in a little. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="@color/retro_shade" /></item>
+    <item android:left="1dp" android:top="1dp"><color android:color="#FFFFFF" /></item>
+    <item android:bottom="1dp" android:left="1dp" android:right="1dp" android:top="1dp"><color android:color="@color/retro_grey" /></item>
+</layer-list>

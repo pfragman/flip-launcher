@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The title bar of a small grey window: a name, then stripes to the right edge. -->
+<!-- The title bar of a small grey window: a name, then a filler to the right edge or to a short note. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -17,4 +17,11 @@
     <View
         android:id="@+id/window_title_fill"
         style="@style/WindowTitleFill" />
+
+    <TextView
+        android:id="@+id/window_title_note"
+        style="@style/WindowTitleText"
+        android:layout_marginStart="7dp"
+        android:textStyle="normal"
+        android:visibility="gone" />
 </LinearLayout>

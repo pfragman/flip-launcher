@@ -20,6 +20,8 @@
         <attr name="themeWindowTextFaint" format="color" />
         <!-- A list or text field inside a window. -->
         <attr name="themeField" format="reference" />
+        <!-- A line of status text inside a window. -->
+        <attr name="themeStatusField" format="reference" />
 
         <!-- Rows of Settings and of lists in windows. -->
         <attr name="themeRow" format="reference" />
@@ -41,10 +43,15 @@
         <attr name="themeProgressColor" format="color" />
         <attr name="themeProgressColorPaused" format="color" />
 
+        <!-- The soft-key bar and the three keys on it. -->
+        <attr name="themeSoftKeyBar" format="reference|color" />
+        <attr name="themeSoftKey" format="reference" />
+        <attr name="themeSoftKeyText" format="color" />
+
         <!-- One app, letter or favorite on a page. -->
         <attr name="themePageCell" format="reference" />
 
-        <!-- Pictures of the Settings menu and page titles; pixel art or any other bitmap. -->
+        <!-- Pictures of the Settings menu, page titles and lists; pixel art or any other bitmap. -->
         <attr name="themeIconSettings" format="reference" />
         <attr name="themeIconClock" format="reference" />
         <attr name="themeIconWallpaper" format="reference" />
@@ -53,5 +60,7 @@
         <attr name="themeIconKeepAlive" format="reference" />
         <attr name="themeIconSetup" format="reference" />
         <attr name="themeIconCalls" format="reference" />
+        <attr name="themeIconPack" format="reference" />
+        <attr name="themeIconRemove" format="reference" />
     </declare-styleable>
 </resources>

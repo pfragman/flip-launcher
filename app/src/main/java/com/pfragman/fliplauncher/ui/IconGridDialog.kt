@@ -46,10 +46,14 @@ class IconGridDialog(
 
     fun show() {
         loader = Executors.newSingleThreadExecutor()
-        dialog = Dialog(context, R.style.Theme_Fliplauncher_Popup)
+        dialog = Dialog(context, R.style.Theme_Fliplauncher_Window)
         dialog.setContentView(R.layout.dialog_icon_grid)
         LauncherPopup.attach(dialog)
-        dialog.findViewById<TextView>(R.id.icon_grid_title).text = context.getString(R.string.icon_picker_title, app.label, pack.label)
+        dialog.findViewById<TextView>(R.id.window_title).text = app.label
+        dialog.findViewById<TextView>(R.id.window_title_note).apply {
+            text = pack.label
+            visibility = View.VISIBLE
+        }
         statusView = dialog.findViewById(R.id.icon_grid_status)
         grid = dialog.findViewById(R.id.icon_grid)
         grid.layoutManager = GridLayoutManager(context, COLUMNS)

@@ -4,7 +4,7 @@
 
 Three icons of the built-in Retro icon pack are copied unchanged from the SerenityOS project
 (`Base/res/icons/32x32/app-browser.png`, `app-settings.png`, `app-maps.png`):
-`retro_browser.png`, `retro_settings.png` and `retro_maps.png` in `app/src/main/res/drawable-nodpi/`,
+`retro_browser.png`, `retro_settings.png` and `retro_maps.png` in `app/src/main/iconpacks/retro/res/drawable-nodpi/`,
 with the originals in `tools/retro_icons/third_party/serenity/`.
 
 BSD 2-Clause License

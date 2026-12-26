@@ -37,14 +37,10 @@
         <item name="android:paddingHorizontal">4dp</item>
         <item name="android:singleLine">true</item>
         <item name="android:ellipsize">end</item>
-        <item name="android:textColor">@android:color/white</item>
-        <item name="android:textSize">18sp</item>
-    </style>
-
-    <style name="SoftKeyDivider">
-        <item name="android:layout_width">1dp</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:background">@android:color/white</item>
+        <item name="android:background">?attr/themeSoftKey</item>
+        <item name="android:textColor">?attr/themeSoftKeyText</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
 
@@ -131,7 +127,7 @@
         <item name="android:background">?attr/themeTitleFill</item>
     </style>
 
-    <style name="Theme.Fliplauncher.RetroPopup" parent="Theme.Fliplauncher.Popup">
+    <style name="Theme.Fliplauncher.Window" parent="Theme.Fliplauncher.Popup">
         <item name="android:windowBackground">?attr/themeWindow</item>
     </style>
 </resources>

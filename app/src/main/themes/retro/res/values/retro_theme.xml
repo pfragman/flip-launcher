@@ -21,6 +21,7 @@
         <item name="themeWindowText">@color/retro_black</item>
         <item name="themeWindowTextFaint">@color/retro_window_text_faint</item>
         <item name="themeField">@drawable/retro_field</item>
+        <item name="themeStatusField">@drawable/retro_status_field</item>
 
         <item name="themeRow">@drawable/retro_row</item>
         <item name="themeRowTextFocused">@color/retro_black</item>
@@ -39,6 +40,10 @@
         <item name="themeProgressColor">@color/retro_navy</item>
         <item name="themeProgressColorPaused">@color/retro_shade</item>
 
+        <item name="themeSoftKeyBar">@drawable/retro_task_bar</item>
+        <item name="themeSoftKey">@drawable/retro_button_up</item>
+        <item name="themeSoftKeyText">@color/retro_black</item>
+
         <!-- The stock phone's look, on purpose: apps sit straight on the wallpaper. -->
         <item name="themePageCell">@drawable/grid_cell_background</item>
 
@@ -50,5 +55,7 @@
         <item name="themeIconKeepAlive">@drawable/retro_heart</item>
         <item name="themeIconSetup">@drawable/retro_computer</item>
         <item name="themeIconCalls">@drawable/retro_phone</item>
+        <item name="themeIconPack">@drawable/retro_package</item>
+        <item name="themeIconRemove">@drawable/retro_trash</item>
     </style>
 </resources>

@@ -20,6 +20,7 @@ import com.pfragman.fliplauncher.data.FavoritesOptions
 import com.pfragman.fliplauncher.data.FavoritesRepository
 import com.pfragman.fliplauncher.data.LaunchableApp
 import com.pfragman.fliplauncher.data.SettingsRepository
+import com.pfragman.fliplauncher.ui.settings.stepped
 
 /**
  * Favorites as an icon grid (3 x 4 by default, like the keypad). Every cell takes D-pad focus;
@@ -143,16 +144,16 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), SoftKeyPage, Pa
 
     private fun openPageSettings() {
         val entries = listOf(
-            PageSettingsDialog.Entry(getString(R.string.page_setting_columns), { options().columns.toString() }) {
-                update(FavoritesOptions::withNextColumns)
+            PageSettingsDialog.Stepped(getString(R.string.page_setting_columns), { options().columns.toString() }) { direction ->
+                update { stepped(it, direction, FavoritesOptions::withNextColumns) }
             },
-            PageSettingsDialog.Entry(getString(R.string.page_setting_rows), { options().rows.toString() }) {
-                update(FavoritesOptions::withNextRows)
+            PageSettingsDialog.Stepped(getString(R.string.page_setting_rows), { options().rows.toString() }) { direction ->
+                update { stepped(it, direction, FavoritesOptions::withNextRows) }
             },
-            PageSettingsDialog.Entry(getString(R.string.page_setting_show), ::showLabel) {
+            PageSettingsDialog.Switch(getString(R.string.page_setting_show_names), { options().showNames }) {
                 update { it.copy(showNames = !it.showNames) }
             },
-            PageSettingsDialog.Entry(getString(R.string.page_setting_key_numbers), { onOff(options().showKeys) }) {
+            PageSettingsDialog.Switch(getString(R.string.page_setting_key_numbers), { options().showKeys }) {
                 update { it.copy(showKeys = !it.showKeys) }
             }
         )
@@ -178,12 +179,6 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites), SoftKeyPage, Pa
     private fun update(change: (FavoritesOptions) -> FavoritesOptions) {
         settingsRepository.setFavoritesOptions(change(options()))
     }
-
-    private fun showLabel(): String {
-        return getString(if (options().showNames) R.string.favorites_show_icons_names else R.string.favorites_show_icons)
-    }
-
-    private fun onOff(enabled: Boolean): String = getString(if (enabled) R.string.settings_on else R.string.settings_off)
 
     private fun loadFavorites(focusSlot: Int?) {
         val options = options()

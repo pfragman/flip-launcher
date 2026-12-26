@@ -13,10 +13,12 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.annotation.AttrRes
 import com.pfragman.fliplauncher.R
 import com.pfragman.fliplauncher.icons.IconBitmaps
 import com.pfragman.fliplauncher.theme.slotColor
 import com.pfragman.fliplauncher.theme.slotDrawable
+import com.pfragman.fliplauncher.theme.slotResource
 
 /**
  * One line of the Settings page, drawn straight on the wallpaper: the name on the left and the
@@ -86,13 +88,21 @@ class SettingsItemView @JvmOverloads constructor(
             info = typed.getString(R.styleable.SettingsItemView_settingInfo)
             val icon = typed.getResourceId(R.styleable.SettingsItemView_settingIcon, 0)
             if (icon != 0) {
-                iconView.setImageBitmap(IconBitmaps.pixelArt(resources, icon, dp(ICON_DP)))
-                iconView.visibility = View.VISIBLE
-                setPadding(dp(3), dp(3), dp(8), dp(3))
+                showIcon(icon, ICON_DP)
             }
         } finally {
             typed.recycle()
         }
+    }
+
+    /** The small picture in this theme slot, in front of the title. */
+    fun setIcon(@AttrRes slot: Int) = showIcon(context.slotResource(slot), LIST_ICON_DP)
+
+    private fun showIcon(picture: Int, sizeDp: Int) {
+        iconView.layoutParams = iconView.layoutParams.apply { width = dp(sizeDp); height = dp(sizeDp) }
+        iconView.setImageBitmap(IconBitmaps.pixelArt(resources, picture, dp(sizeDp)))
+        iconView.visibility = View.VISIBLE
+        setPadding(dp(3), dp(3), dp(8), dp(3))
     }
 
     /** A small keycap before the title, naming the key that picks this line. */
@@ -252,5 +262,6 @@ class SettingsItemView @JvmOverloads constructor(
     companion object {
         private const val MIN_HEIGHT_DP = 32
         private const val ICON_DP = 32
+        private const val LIST_ICON_DP = 24
     }
 }

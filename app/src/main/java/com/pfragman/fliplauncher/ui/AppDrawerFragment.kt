@@ -165,11 +165,9 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
     }
 
     private fun openPageSettings() {
-        val show = PageSettingsDialog.Entry(
-            title = getString(R.string.page_setting_show),
-            value = { getString(if (settingsRepository.getAppDrawerShowIcons()) R.string.settings_mode_icons else R.string.settings_mode_text_only) },
-            onSelect = { settingsRepository.setAppDrawerShowIcons(!settingsRepository.getAppDrawerShowIcons()) }
-        )
+        val show = PageSettingsDialog.Switch(getString(R.string.page_setting_show_icons), settingsRepository::getAppDrawerShowIcons) {
+            settingsRepository.setAppDrawerShowIcons(!settingsRepository.getAppDrawerShowIcons())
+        }
         PageSettingsDialog(requireContext(), getString(R.string.page_settings_app_list), listOf(show)) {
             appAdapter.updateShowIcons(settingsRepository.getAppDrawerShowIcons())
         }.show()
@@ -209,12 +207,19 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
             showIconGrid(app, packs.first())
             return true
         }
-        val choices = packs.map { pack ->
-            ChoiceDialog.Choice(pack.label, getString(R.string.icon_picker_pick)) { showIconGrid(app, pack) }
-        } + listOfNotNull(
-            ChoiceDialog.Choice(getString(R.string.icon_picker_default)) { setIcon(app, null) }.takeIf { hasPickedIcon }
-        )
-        ChoiceDialog(requireContext(), app.label, choices).show()
+        val window = ListWindow(requireContext())
+        window.setTitle(app.label)
+        fun row(title: String, icon: Int, action: () -> Unit) = window.addRow(title) {
+            window.dialog.dismiss()
+            action()
+        }.setIcon(icon)
+        packs.forEach { pack ->
+            row(pack.label, if (pack.packageName == IconPacks.RETRO) R.attr.themeIconIcons else R.attr.themeIconPack) { showIconGrid(app, pack) }
+        }
+        if (hasPickedIcon) {
+            row(getString(R.string.icon_picker_default), R.attr.themeIconRemove) { setIcon(app, null) }
+        }
+        window.show()
         return true
     }
 
