@@ -11,10 +11,8 @@
     <color name="retro_wallpaper_text">#FFFFFF</color>
     <color name="retro_wallpaper_text_faint">#D8DCF0</color>
 
-    <color name="retro_quiet_key">#8C3A3A3A</color>
-    <color name="retro_quiet_light">#40FFFFFF</color>
-    <color name="retro_quiet_dark">#80000000</color>
-    <color name="retro_quiet_text">#D0D0D0</color>
+    <color name="retro_modifier_key_light">#B4B4B4</color>
+    <color name="retro_modifier_key_dark">#505050</color>
 
     <style name="ThemeSlots.Retro" parent="">
         <item name="themeWindow">@drawable/retro_window</item>
@@ -52,10 +50,10 @@
         <item name="themeDpadMap">@drawable/retro_dpad_map</item>
         <item name="themeDpadText">@color/retro_wallpaper_text</item>
 
-        <!-- Quiet on purpose: no bar, only see-through keys, so the page above stays the main thing. -->
+        <!-- No bar and the title bars' grey: readable on any wallpaper, while the page above stays the main thing. -->
         <item name="themeModifierKeyBar">@android:color/transparent</item>
-        <item name="themeModifierKey">@drawable/retro_key_quiet</item>
-        <item name="themeModifierKeyText">@color/retro_quiet_text</item>
+        <item name="themeModifierKey">@drawable/retro_modifier_key</item>
+        <item name="themeModifierKeyText">@color/retro_title_text</item>
 
         <!-- The stock phone's look, on purpose: apps sit straight on the wallpaper. -->
         <item name="themePageCell">@drawable/grid_cell_background</item>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A raised button in the grey of the title bars: clear to see, but quieter than the light buttons on a page. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="@color/retro_black" /></item>
+    <item android:bottom="1dp" android:end="1dp" android:start="1dp" android:top="1dp"><color android:color="@color/retro_modifier_key_dark" /></item>
+    <item android:bottom="2dp" android:end="2dp" android:start="1dp" android:top="1dp"><color android:color="@color/retro_modifier_key_light" /></item>
+    <item android:bottom="2dp" android:end="2dp" android:start="2dp" android:top="2dp"><color android:color="@color/retro_shade" /></item>
+</layer-list>
