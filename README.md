@@ -7,6 +7,30 @@ so nothing you do with it can leave the phone.
 Made for and tested on a Kyocera DIGNO Keitai 4 (Android 10, 480x854, 1 GB RAM). Nothing in the code depends
 on that model; it runs on Android 8.1 and newer.
 
+## Motivation
+
+While I ended up really liking the stock launcher my Kyocera A203KC came with, surprisingly might I add, I
+decided to make my own due to its lack of customisability and some important features I needed to make my
+day-to-day easier and more enjoyable.
+
+What you get is a **keypad-first launcher** that enables complete customisation of the buttons and tries to
+deliver any action you desire in as few clicks as possible while looking, in my opinion, quite nice.
+
+I would greatly appreciate any feedback! Especially, please please please, any **bug or feature requests as a
+GitHub issue** in the official repo!
+
+I will not get in your way any more now, so I hope you simply do not notice me anymore!
+
+## Screenshots
+
+| Home | App list | Favorites |
+| --- | --- | --- |
+| <img src="docs/screenshots/home.png" width="200" alt="Home with the clock and the date"> | <img src="docs/screenshots/app-list.png" width="200" alt="App list with Retro icons and the alphabet on the right"> | <img src="docs/screenshots/favorites.png" width="200" alt="Twelve favorites in a grid"> |
+
+| Quick settings | Settings | Options for an app |
+| --- | --- | --- |
+| <img src="docs/screenshots/quick-settings.png" width="200" alt="Six controls with a message below them"> | <img src="docs/screenshots/settings.png" width="200" alt="Launcher Settings with its six sections"> | <img src="docs/screenshots/app-options.png" width="200" alt="Window with Change icon and App info"> |
+
 ## What the keys do on home
 
 | Key | Opens |
