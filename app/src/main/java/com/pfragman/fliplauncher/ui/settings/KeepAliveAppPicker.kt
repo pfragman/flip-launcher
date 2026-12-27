@@ -17,21 +17,18 @@ import com.pfragman.fliplauncher.ui.SettingInfoDialog
 internal class KeepAliveAppPicker(
     private val context: Context,
     private val store: KeepAliveStore,
-    private val onPicked: (packageName: String, isSure: Boolean) -> Unit
+    private val onPicked: (packageName: String) -> Unit
 ) {
     private val window = ListWindow(context)
 
     fun show() {
         window.setTitle(context.getString(R.string.keep_alive_add_title))
-        val entries = candidates().associateWith { BackgroundEntry.find(context, it.packageName) }
-        val (supported, unsupported) = entries.keys.partition { entries[it] != null }
+        val (supported, unsupported) = candidates().partition { BackgroundEntry.find(context, it.packageName) != null }
         window.setMessage(if (supported.isEmpty()) context.getString(R.string.keep_alive_none_supported) else null)
         supported.forEach { app ->
-            // Without a provider it depends on the phone, see BackgroundEntry.
-            val isSure = entries[app]?.provider != null
-            window.addRow(app.label, if (isSure) null else context.getString(R.string.keep_alive_unsure)) {
+            window.addRow(app.label) {
                 window.dialog.dismiss()
-                onPicked(app.packageName, isSure)
+                onPicked(app.packageName)
             }
         }
         if (unsupported.isNotEmpty()) {

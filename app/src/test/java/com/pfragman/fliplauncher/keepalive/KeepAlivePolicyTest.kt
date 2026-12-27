@@ -50,6 +50,25 @@ class KeepAlivePolicyTest {
         assertEquals(now + KeepAlivePolicy.SETTLE_MS, KeepAlivePolicy.restartAt(history, KeepAlivePolicy.RIGHT_AWAY, now))
     }
 
+    /** The phone refused it, so the app never ran and did not crash; the next chance is taken at once. */
+    @Test
+    fun barredStart_countsAsNeitherARestartNorACrash() {
+        val barred = KeepAlivePolicy.afterBarredStart(RestartHistory(lastStartMs = now - minute, quickDeaths = 1))
+        val history = KeepAlivePolicy.afterDeath(barred, now)
+        assertEquals(1, history.quickDeaths)
+        val fresh = KeepAlivePolicy.afterDeath(KeepAlivePolicy.afterBarredStart(RestartHistory(lastStartMs = now - minute)), now)
+        assertEquals(now + KeepAlivePolicy.SETTLE_MS, KeepAlivePolicy.restartAt(fresh, 60, now))
+    }
+
+    /** Some phones end an app when its window is closed, just before or after home shows. */
+    @Test
+    fun deathAroundComingHome_isTheUserClosingTheApp() {
+        val cases = listOf(now - 6_000L to false, now - 4_000L to true, now to true, now + 4_000L to true, now + 6_000L to false, null to false)
+        cases.forEach { (homeShown, expected) ->
+            assertEquals("home shown at $homeShown", expected, KeepAlivePolicy.isClosedByUser(diedMs = now, homeShownMs = homeShown))
+        }
+    }
+
     @Test
     fun lowMemory_holdsARestartBackButNotForever() {
         assertTrue(KeepAlivePolicy.shouldWaitForMemory(isLowMemory = true, waits = 0))

@@ -1,5 +1,7 @@
 package com.pfragman.fliplauncher.keepalive
 
+import kotlin.math.abs
+
 /** When an app was last started again, and how many times in a row it died soon after that. */
 data class RestartHistory(val lastStartMs: Long? = null, val quickDeaths: Int = 0)
 
@@ -16,6 +18,7 @@ object KeepAlivePolicy {
     const val SETTLE_MS = 3_000L
     const val LOW_MEMORY_WAIT_MS = 60_000L
     private const val MAX_LOW_MEMORY_WAITS = 10
+    private const val CLOSING_MS = 5_000L
     private const val MINUTE_MS = 60_000L
     private const val QUICK_DEATH_MS = 5 * MINUTE_MS
     private val BACKOFF_MINUTES = listOf(0, 1, 5, 15, 30)
@@ -27,6 +30,14 @@ object KeepAlivePolicy {
         val quick = nowMs - lastStart < QUICK_DEATH_MS
         return history.copy(quickDeaths = if (quick) history.quickDeaths + 1 else 0)
     }
+
+    /** Some phones end an app when the user closes its window, just before or after home shows. That is no crash. */
+    fun isClosedByUser(diedMs: Long, homeShownMs: Long?): Boolean {
+        return homeShownMs != null && abs(diedMs - homeShownMs) <= CLOSING_MS
+    }
+
+    /** The phone refused to start the app, so that was no restart, and the next death no quick one. */
+    fun afterBarredStart(history: RestartHistory): RestartHistory = history.copy(lastStartMs = null)
 
     fun restartAt(history: RestartHistory, gapMinutes: Int, nowMs: Long): Long {
         val backoff = BACKOFF_MINUTES[history.quickDeaths.coerceIn(BACKOFF_MINUTES.indices)] * MINUTE_MS

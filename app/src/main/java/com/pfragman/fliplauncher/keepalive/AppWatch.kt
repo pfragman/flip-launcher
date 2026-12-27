@@ -4,13 +4,11 @@ import android.app.ActivityManager
 import android.app.AlarmManager
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Handler
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
-import kotlin.concurrent.thread
 
 /**
  * Watches one app through a connection to one of its services: Android reports when the app's
@@ -25,6 +23,8 @@ internal class AppWatch(
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private var connection: Connection? = null
     private var history = RestartHistory()
+    private var diedMs = 0L
+    private var homeShownMs: Long? = null
     private var memoryWaits = 0
     private var waiting = false
     private val restartAlarm = AlarmManager.OnAlarmListener(::onRestartDue)
@@ -32,14 +32,43 @@ internal class AppWatch(
     /** Connects without counting it as a restart; also starts the app if it is not running. */
     fun start() {
         if (connection == null && !waiting) {
+            store.setBlocked(packageName, false)
             connect(isRestart = false)
         }
+    }
+
+    /**
+     * The user may have opened a barred app, which lifts the bar; Android does not tell. Trying does no
+     * harm while it is still barred: the phone just refuses again.
+     */
+    fun onHomeShown() {
+        homeShownMs = SystemClock.elapsedRealtime()
+        if (store.isBlocked(packageName)) {
+            reconnect()
+        } else if (waiting && KeepAlivePolicy.isClosedByUser(diedMs, homeShownMs)) {
+            scheduleAfterDeath()
+        }
+    }
+
+    /** Without a connection a running app has no protection, so this does not wait for the next restart. */
+    fun onSeenRunning() {
+        if (connection == null || store.isBlocked(packageName)) {
+            reconnect()
+        }
+    }
+
+    private fun reconnect() {
+        alarms.cancel(restartAlarm)
+        waiting = false
+        disconnect()
+        connect(isRestart = false)
     }
 
     fun stop() {
         alarms.cancel(restartAlarm)
         waiting = false
         disconnect()
+        KeepAliveNotices.hideStopped(context, packageName)
     }
 
     /** May be told of one death several times: by the connection and by the phone stopping the app. */
@@ -48,10 +77,17 @@ internal class AppWatch(
             return
         }
         disconnect()
-        val now = SystemClock.elapsedRealtime()
-        history = KeepAlivePolicy.afterDeath(history, now)
+        diedMs = SystemClock.elapsedRealtime()
+        history = KeepAlivePolicy.afterDeath(history, diedMs)
         memoryWaits = 0
-        schedule(KeepAlivePolicy.restartAt(history, store.gapMinutes(), now))
+        scheduleAfterDeath()
+    }
+
+    private fun scheduleAfterDeath() {
+        if (KeepAlivePolicy.isClosedByUser(diedMs, homeShownMs)) {
+            history = RestartHistory()
+        }
+        schedule(KeepAlivePolicy.restartAt(history, store.gapMinutes(), diedMs))
     }
 
     /** The user picked another gap, so a restart that is still to come moves with it. */
@@ -84,30 +120,9 @@ internal class AppWatch(
 
     /** Does nothing when the app is gone or no longer lets others in; it is tried again when the app changes. */
     private fun connect(isRestart: Boolean) {
-        val entry = BackgroundEntry.find(context, packageName) ?: return
+        val service = BackgroundEntry.find(context, packageName) ?: return
         val opened = Connection(isRestart)
         connection = opened
-        val provider = entry.provider
-        if (provider == null) {
-            bind(opened, entry.service)
-            return
-        }
-        // Waits for the app to come up, which takes seconds on a slow phone.
-        thread(name = "keep-alive") {
-            wakeThrough(provider)
-            handler.post { bind(opened, entry.service) }
-        }
-    }
-
-    /** Only asks for the provider and lets go again; nothing is read. Unstable, or its death would end the launcher too. */
-    private fun wakeThrough(provider: String) {
-        runCatching { context.contentResolver.acquireUnstableContentProviderClient(provider)?.close() }
-    }
-
-    private fun bind(opened: Connection, service: Intent) {
-        if (connection !== opened) {
-            return
-        }
         if (runCatching { context.bindService(service, opened, BIND_FLAGS) }.getOrDefault(false)) {
             handler.postDelayed({ opened.checkConnected() }, START_TIMEOUT_MS)
         } else {
@@ -152,6 +167,7 @@ internal class AppWatch(
             }
             connected = true
             store.setBlocked(packageName, false)
+            KeepAliveNotices.hideStopped(context, packageName)
             if (isRestart) {
                 isRestart = false
                 store.setLastRestart(packageName, System.currentTimeMillis())
@@ -159,13 +175,18 @@ internal class AppWatch(
         }
 
         /**
-         * Some phones keep an app that crashed from starting until the user opens it. The connection
-         * stays, so the app is watched again from then on.
+         * Some phones keep an app that crashed from starting until the user opens it. The user is told
+         * once; a notice they cleared does not come back with every try.
          */
         fun checkConnected() {
-            if (connection === this && !connected) {
-                isRestart = false
+            if (connection !== this || connected) {
+                return
+            }
+            isRestart = false
+            history = KeepAlivePolicy.afterBarredStart(history)
+            if (!store.isBlocked(packageName)) {
                 store.setBlocked(packageName, true)
+                KeepAliveNotices.showStopped(context, packageName)
             }
         }
 
@@ -178,11 +199,14 @@ internal class AppWatch(
     }
 
     private companion object {
-        /** The app keeps its own low priority: the phone may still end it when memory runs out. */
-        const val BIND_FLAGS = Context.BIND_AUTO_CREATE or Context.BIND_WAIVE_PRIORITY
+        /**
+         * Lends the app the launcher's priority (see [KeepAliveNotices.holdPriority]), but not its right to
+         * use the network while the phone sleeps.
+         */
+        const val BIND_FLAGS = Context.BIND_AUTO_CREATE or Context.BIND_NOT_FOREGROUND
         const val ALARM_TAG = "fliplauncher:keepalive"
         const val WAKE_LOCK_TAG = "fliplauncher:keepalive"
         const val AWAKE_MS = 20_000L
-        const val START_TIMEOUT_MS = 30_000L
+        const val START_TIMEOUT_MS = 60_000L
     }
 }

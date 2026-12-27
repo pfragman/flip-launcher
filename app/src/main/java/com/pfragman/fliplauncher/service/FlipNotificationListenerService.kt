@@ -43,9 +43,10 @@ class FlipNotificationListenerService : NotificationListenerService() {
             return
         }
         NotificationDebugLogger.logPosted(sbn)
-        if (isOwnTimer(sbn)) {
+        if (isOwnOngoing(sbn)) {
             return
         }
+        KeepAlive.onAppSeen(sbn.packageName)
         snapshots[sbn.key] = NotificationParser.fromStatusBarNotification(sbn)
         dispatchState()
     }
@@ -68,12 +69,12 @@ class FlipNotificationListenerService : NotificationListenerService() {
 
     private fun reloadAll() {
         snapshots.clear()
-        activeNotifications?.filterNot(::isOwnTimer)?.forEach { snapshots[it.key] = NotificationParser.fromStatusBarNotification(it) }
+        activeNotifications?.filterNot(::isOwnOngoing)?.forEach { snapshots[it.key] = NotificationParser.fromStatusBarNotification(it) }
         dispatchState()
     }
 
-    /** The ringing timer has a window of its own under the controls. */
-    private fun isOwnTimer(sbn: StatusBarNotification): Boolean = sbn.packageName == packageName && sbn.isOngoing
+    /** The ringing timer has a window of its own under the controls, and Keep alive's notice only satisfies Android. */
+    private fun isOwnOngoing(sbn: StatusBarNotification): Boolean = sbn.packageName == packageName && sbn.isOngoing
 
     private fun dispatchState() {
         val state = NotificationStateSelector.selectSnapshots(snapshots.values.toList())

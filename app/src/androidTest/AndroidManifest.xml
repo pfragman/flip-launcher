@@ -12,6 +12,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- Stands in for a chat app that Keep alive looks after. -->
+        <service
+            android:name="com.pfragman.fliplauncher.TestKeptService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.content.SyncAdapter" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

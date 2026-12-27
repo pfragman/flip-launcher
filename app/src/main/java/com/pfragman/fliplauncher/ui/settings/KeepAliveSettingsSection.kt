@@ -87,17 +87,14 @@ class KeepAliveSettingsSection(override val root: View) : SettingsSection {
         window.show()
     }
 
-    private fun onAppPicked(packageName: String, isSure: Boolean) {
+    private fun onAppPicked(packageName: String) {
         store.add(packageName)
         KeepAlive.refresh()
         render()
         appRows[packageName]?.requestFocus()
-        val note = when {
-            !isSure -> R.string.keep_alive_unsure_info
-            store.packages().size >= MANY_APPS -> R.string.keep_alive_many
-            else -> return
+        if (store.packages().size >= MANY_APPS) {
+            SettingInfoDialog.show(context, labelOf(packageName), context.getString(R.string.keep_alive_many))
         }
-        SettingInfoDialog.show(context, labelOf(packageName), context.getString(note))
     }
 
     private fun restartText(packageName: String): String {

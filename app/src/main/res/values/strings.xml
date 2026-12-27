@@ -42,19 +42,21 @@
     <string name="keep_alive_app_message">%1$s. The launcher starts this app again in the background when it crashes or is stopped.</string>
     <string name="keep_alive_remove">Take off the list</string>
     <string name="keep_alive_blocked">Open it once</string>
-    <string name="keep_alive_unsure">May not work</string>
-    <string name="keep_alive_unsure_info">Some phones do not let this app start in the background after a crash. If that happens, the list says so, and you have to open the app once yourself.</string>
+    <string name="keep_alive_running">Keeping your apps running</string>
+    <string name="keep_alive_channel_stopped">Stopped apps</string>
+    <string name="keep_alive_stopped_title">%1$s was stopped</string>
+    <string name="keep_alive_stopped_text">Open it once to get its notifications again.</string>
     <string name="keep_alive_unsupported">Not supported…</string>
     <string name="keep_alive_unsupported_info">These apps can only be started by opening them on the screen, so the launcher cannot restart them in the background: %1$s.</string>
     <string name="keep_alive_none_supported">None of the other apps can be restarted in the background.</string>
-    <string name="keep_alive_many">Every app on this list takes up memory. With three or more, they may push each other out and restart more often.</string>
+    <string name="keep_alive_many">The phone holds on to every app on this list. With three or more, little memory is left and it closes other apps sooner.</string>
     <plurals name="keep_alive_count">
         <item quantity="one">%1$d app</item>
         <item quantity="other">%1$d apps</item>
     </plurals>
     <string name="settings_info_keep_alive_gap">Right away brings notifications back fastest. With a number of minutes, the first crash is still answered at once, but the next restart waits until that time has passed. An app that keeps crashing always waits longer each time.</string>
     <string name="settings_info_keep_alive_access">Keep alive only works while the launcher may read notifications, because that keeps the launcher itself running. Opens the phone\'s settings to allow it.</string>
-    <string name="settings_info_keep_alive_add">The launcher starts the app again in the background when it crashes, so its notifications keep coming. An app you stop yourself also comes back while it is on the list.</string>
+    <string name="settings_info_keep_alive_add">The phone closes an app on this list last when memory runs out, and the launcher starts it again when it crashes, so its notifications keep coming. An app you stop yourself also comes back while it is on the list.</string>
     <string name="settings_section_setup">Setup</string>
     <string name="settings_setup_home_title">Default launcher</string>
     <string name="settings_setup_notifications_title">Notifications</string>

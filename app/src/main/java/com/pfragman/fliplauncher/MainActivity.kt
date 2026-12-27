@@ -22,6 +22,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.RecyclerView
 import com.pfragman.fliplauncher.data.SettingsRepository
+import com.pfragman.fliplauncher.keepalive.KeepAlive
 import com.pfragman.fliplauncher.keys.HomeKeys
 import com.pfragman.fliplauncher.keys.KeyAction
 import com.pfragman.fliplauncher.keys.KeyActionRunner
@@ -131,6 +132,7 @@ class MainActivity : AppCompatActivity(), LauncherHost {
         ensureCurrentPageVisible()
         wallpaperController.start()
         showRingingTimer()
+        KeepAlive.onHomeShown()
     }
 
     /** Android shows a ringing timer over another app only as a small notice; coming home brings its window. */
