@@ -73,6 +73,40 @@ ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest
 
 GitHub runs the unit tests, lint and a release build on every push to `main` and on pull requests.
 
+## Make a release
+
+Pushing a tag such as `v1.1.0` makes GitHub check the version, run the unit tests and lint, build the signed APK and
+publish it as a release. Nothing is published if one of these fails.
+
+1. In `app/build.gradle.kts`, set `versionName` to the new version and raise `versionCode` by one. Commit and push
+   to `main`.
+2. Run the device tests, because GitHub does not.
+3. Tag that commit and push the tag:
+
+```bash
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+### The release key
+
+A phone takes updates only from the key that signed the installed app, so keep the key file and its password in a
+password manager and a second place. Neither belongs in this repository. This is needed once:
+
+```bash
+keytool -genkeypair -keystore ~/flip-launcher-release.jks -storetype PKCS12 -alias release -keyalg RSA -keysize 4096 -validity 10000
+base64 -i ~/flip-launcher-release.jks | gh secret set RELEASE_KEYSTORE_BASE64
+gh secret set RELEASE_KEYSTORE_PASSWORD
+```
+
+To sign your own release builds with it too, add this to `~/.gradle/gradle.properties`. Without it they are signed
+with the debug key, and cannot be installed over a published release.
+
+```properties
+flipLauncherKeystore=/full/path/to/flip-launcher-release.jks
+flipLauncherKeystorePassword=...
+```
+
 ## Where things are
 
 Everything is in `app/src/main/java/com/pfragman/fliplauncher/`:
