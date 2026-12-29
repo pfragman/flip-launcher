@@ -1,7 +1,6 @@
 package com.pfragman.fliplauncher.ui
 
 import android.media.MediaMetadata
-import android.media.session.MediaController
 import android.media.session.PlaybackState
 import android.os.SystemClock
 import android.view.View
@@ -40,28 +39,29 @@ class MediaWindow(private val card: View, private val appLabels: AppLabels) {
 
     fun hide() {
         card.visibility = View.GONE
+        art.clear()
     }
 
     /**
-     * Shows the session that is playing, else a paused one that names its track; hides without either.
-     * True while the window has to be shown again in a second: the time runs, or the cover is still to come.
+     * Shows the player that is playing, else a paused one that names its track; hides without either.
+     * True while the window has to be shown again in a second, because the time runs.
      */
-    fun show(sessions: List<MediaController>): Boolean {
-        val playing = sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-        val controller = playing ?: sessions.firstOrNull {
+    fun show(players: List<Player>): Boolean {
+        val playing = players.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+        val player = playing ?: players.firstOrNull {
             it.playbackState?.state == PlaybackState.STATE_PAUSED && nowPlaying(it).title.isNotEmpty()
         }
-        if (controller == null) {
+        if (player == null) {
             hide()
             return false
         }
-        render(controller, isPlaying = playing != null)
-        return playing != null || art.isWaiting
+        render(player, isPlaying = playing != null)
+        return playing != null
     }
 
-    private fun render(controller: MediaController, isPlaying: Boolean) {
-        val appName = appLabels.labelFor(controller.packageName)
-        val track = nowPlaying(controller)
+    private fun render(player: Player, isPlaying: Boolean) {
+        val appName = appLabels.labelFor(player.packageName)
+        val track = nowPlaying(player)
         appView.text = appName
         titleView.text = track.title.ifEmpty { appName }
         artistView.text = track.artist
@@ -72,8 +72,8 @@ class MediaWindow(private val card: View, private val appLabels: AppLabels) {
         artistView.setTextColor(textColor)
         stateIcon.setImageResource(if (isPlaying) R.drawable.ic_media_play else R.drawable.ic_media_pause)
 
-        val position = currentPosition(controller.playbackState, isPlaying)
-        val duration = controller.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+        val position = currentPosition(player.playbackState, isPlaying)
+        val duration = player.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
         timeView.text = NowPlayingText.timeLabel(position, duration)
         if (position >= 0 && duration > 0) {
             progress.progress = (position.coerceAtMost(duration) * progress.max / duration).toInt()
@@ -83,11 +83,11 @@ class MediaWindow(private val card: View, private val appLabels: AppLabels) {
             progress.visibility = View.GONE
         }
         card.visibility = View.VISIBLE
-        art.show(controller, track = "${controller.packageName}\n${track.title}\n${track.artist}")
+        art.show(player.packageName, player.metadata, track = "${player.packageName}\n${track.title}\n${track.artist}")
     }
 
-    private fun nowPlaying(controller: MediaController): NowPlaying {
-        val metadata = controller.metadata ?: return NowPlaying("", "")
+    private fun nowPlaying(player: Player): NowPlaying {
+        val metadata = player.metadata ?: return NowPlaying("", "")
         val title = metadata.getString(MediaMetadata.METADATA_KEY_TITLE)
             ?: metadata.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
         val artist = metadata.getString(MediaMetadata.METADATA_KEY_ARTIST)

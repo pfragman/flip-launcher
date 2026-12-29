@@ -19,13 +19,9 @@ class MediaSessions(context: Context, private val onChanged: () -> Unit) {
         watch(sessions.orEmpty())
         onChanged()
     }
-    private val sessionChanged = object : MediaController.Callback() {
-        override fun onPlaybackStateChanged(state: PlaybackState?) = onChanged()
-        override fun onMetadataChanged(metadata: MediaMetadata?) = onChanged()
-    }
 
-    /** The active sessions, the most important first. */
-    var active: List<MediaController> = emptyList()
+    /** The active players, the most important first. */
+    var active: List<Player> = emptyList()
         private set
 
     fun start() {
@@ -43,8 +39,42 @@ class MediaSessions(context: Context, private val onChanged: () -> Unit) {
     }
 
     private fun watch(sessions: List<MediaController>) {
-        active.forEach { it.unregisterCallback(sessionChanged) }
-        active = sessions
-        active.forEach { it.registerCallback(sessionChanged) }
+        active.forEach(Player::forget)
+        active = sessions.map { Player(it, onChanged) }
     }
+}
+
+/**
+ * One player and what it last told. Asking it again is a trip to the system that brings the whole
+ * cover along, so its track and state are asked for once and then kept as the player sends them.
+ */
+class Player(private val controller: MediaController, private val onChanged: () -> Unit) {
+    private val changes = object : MediaController.Callback() {
+        override fun onPlaybackStateChanged(state: PlaybackState?) {
+            playbackState = state
+            onChanged()
+        }
+
+        override fun onMetadataChanged(metadata: MediaMetadata?) {
+            this@Player.metadata = metadata
+            onChanged()
+        }
+    }
+
+    val packageName: String = controller.packageName
+
+    var metadata: MediaMetadata?
+        private set
+
+    var playbackState: PlaybackState?
+        private set
+
+    init {
+        // Listening before asking, so nothing sent in between is lost.
+        controller.registerCallback(changes)
+        metadata = controller.metadata
+        playbackState = controller.playbackState
+    }
+
+    fun forget() = controller.unregisterCallback(changes)
 }

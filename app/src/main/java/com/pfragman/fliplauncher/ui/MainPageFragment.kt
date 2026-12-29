@@ -204,7 +204,7 @@ class MainPageFragment : Fragment(R.layout.fragment_main_page) {
         ensureSomethingFocused()
     }
 
-    /** Players tell when something changes; only the time left has to be counted here, while it runs. */
+    /** Players tell when something changes, the cover included; only the time left has to be counted here, while it runs. */
     private fun showMedia() {
         mainHandler.removeCallbacks(mediaRefresh)
         if (mediaWindow.show(mediaSessions.active)) {
