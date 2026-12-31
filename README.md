@@ -126,3 +126,11 @@ Everything is in `app/src/main/java/com/pfragman/fliplauncher/`:
 
 [PLAN.md](PLAN.md) lists what is done and what is next. Third-party icons are credited in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## License
+
+Copyright (C) 2026 pfragman
+
+flip-launcher is free software under the [GNU General Public License, version 3](LICENSE). You may use, change and
+share it, and a changed version that you share must stay under the same license with its source. It comes with no
+warranty. The SerenityOS icons keep their own license, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
