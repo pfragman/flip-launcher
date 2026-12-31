@@ -1,5 +1,6 @@
 package com.pfragman.fliplauncher.ui
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -15,6 +16,8 @@ import com.pfragman.fliplauncher.data.AppChanges
 import com.pfragman.fliplauncher.data.AppLauncher
 import com.pfragman.fliplauncher.data.AppRepository
 import com.pfragman.fliplauncher.data.FavoritesRepository
+import com.pfragman.fliplauncher.data.HiddenApps
+import com.pfragman.fliplauncher.data.HiddenAppsStore
 import com.pfragman.fliplauncher.data.IconSettings
 import com.pfragman.fliplauncher.data.LaunchableApp
 import com.pfragman.fliplauncher.data.SettingsRepository
@@ -28,7 +31,8 @@ import com.pfragman.fliplauncher.keys.ModifierKey
  * letters some app starts with. RIGHT goes to the rail, LEFT from the rail comes back,
  * LEFT from the list returns home. UP on the first row goes to the last one and DOWN on the last
  * row to the first, in the list and in the rail. 2-9 jump by letter. Left modifier key: View options.
- * Right modifier key: another icon, App info and Uninstall for the focused app.
+ * Right modifier key: another icon, App info, Hide and Uninstall for the focused app. A hidden app
+ * leaves this list only; the View options bring it back.
  * Opened from a favorites cell, center puts the app into that cell instead of launching it,
  * the right modifier key empties the cell and the left one cancels. Opened from Settings > Keys, center
  * makes the app what that key opens.
@@ -44,6 +48,7 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
     )
     private val favoritesRepository by lazy { FavoritesRepository(requireContext()) }
     private lateinit var settingsRepository: SettingsRepository
+    private lateinit var hiddenApps: HiddenAppsStore
     private lateinit var appList: RecyclerView
     private lateinit var alphabetRail: RecyclerView
     private lateinit var emptyText: TextView
@@ -61,6 +66,7 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         settingsRepository = SettingsRepository(requireContext())
+        hiddenApps = HiddenAppsStore(requireContext())
         appList = view.findViewById(R.id.app_list)
         alphabetRail = view.findViewById(R.id.alphabet_rail)
         emptyText = view.findViewById(R.id.empty_text)
@@ -93,16 +99,24 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         list.swapAdapter(adapter, false)
     }
 
-    private fun loadApps() {
-        allApps = appRepository.getLaunchableApps(requireContext())
-        appAdapter.updateShowIcons(settingsRepository.getAppDrawerShowIcons())
-        sections = AlphabetSections.sectionsFor(allApps.map { it.label })
-        railAdapter.submitList(sections)
+    private fun visibleApps(context: Context): List<LaunchableApp> {
+        return HiddenApps.visible(appRepository.getLaunchableApps(context), hiddenApps.keys())
+    }
 
+    private fun showListOrEmptyText() {
         val hasApps = allApps.isNotEmpty()
         appList.visibility = if (hasApps) View.VISIBLE else View.GONE
         alphabetRail.visibility = if (hasApps) View.VISIBLE else View.GONE
         emptyText.visibility = if (hasApps) View.GONE else View.VISIBLE
+    }
+
+    private fun loadApps() {
+        allApps = visibleApps(requireContext())
+        appAdapter.updateShowIcons(settingsRepository.getAppDrawerShowIcons())
+        sections = AlphabetSections.sectionsFor(allApps.map { it.label })
+        railAdapter.submitList(sections)
+
+        showListOrEmptyText()
         currentSection = AppSection.All
         appAdapter.submitList(allApps) { focusAppAt(0) }
         if (settingsRepository.getAppDrawerShowIcons()) {
@@ -114,7 +128,7 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
     private fun reloadInBackground() {
         val appContext = requireContext().applicationContext
         Thread {
-            val apps = appRepository.getLaunchableApps(appContext)
+            val apps = visibleApps(appContext)
             appList.post { if (view != null) showChangedApps(apps) }
         }.start()
     }
@@ -122,7 +136,10 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
     private fun showChangedApps(apps: List<LaunchableApp>) {
         val position = appList.focusedChild?.let(appList::getChildAdapterPosition) ?: RecyclerView.NO_POSITION
         val focused = appAdapter.currentList.getOrNull(position)
+        // After the last app was hidden nothing holds the focus, so the first one to return takes it.
+        val nothingFocused = view?.findFocus() == null
         allApps = apps
+        showListOrEmptyText()
         sections = AlphabetSections.sectionsFor(apps.map { it.label })
         railAdapter.submitList(sections)
         if (currentSection !in sections) {
@@ -132,6 +149,7 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         appAdapter.submitList(shown) {
             // Only a removed app takes the focus with it; its neighbour gets it.
             if (focused != null && focused !in shown) focusAppAt(position.coerceAtMost(shown.lastIndex))
+            if (nothingFocused) focusAppAt(0)
         }
     }
 
@@ -209,9 +227,36 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         val show = PageSettingsDialog.Switch(getString(R.string.page_setting_show_icons), settingsRepository::getAppDrawerShowIcons) {
             settingsRepository.setAppDrawerShowIcons(!settingsRepository.getAppDrawerShowIcons())
         }
-        PageSettingsDialog(requireContext(), getString(R.string.page_settings_app_list), listOf(show)) {
+        val hidden = PageSettingsDialog.Link(getString(R.string.hidden_apps_title), ::hiddenCount, ::openHiddenApps)
+        PageSettingsDialog(requireContext(), getString(R.string.page_settings_app_list), listOf(show, hidden)) {
             appAdapter.updateShowIcons(settingsRepository.getAppDrawerShowIcons())
         }.show()
+    }
+
+    private fun hiddenNow(): List<LaunchableApp> {
+        return HiddenApps.hidden(appRepository.getLaunchableApps(requireContext()), hiddenApps.keys())
+    }
+
+    private fun hiddenCount(): String {
+        val count = if (isAdded) hiddenNow().size else 0
+        return if (count == 0) getString(R.string.hidden_apps_none) else count.toString()
+    }
+
+    private fun openHiddenApps(onClosed: () -> Unit) {
+        if (hiddenNow().isEmpty()) {
+            ShortMessage.show(requireContext(), R.string.hidden_apps_empty, isLong = true)
+            return
+        }
+        HiddenAppsDialog(requireContext(), hiddenApps) {
+            if (view != null) showChangedApps(visibleApps(requireContext()))
+            onClosed()
+        }.show()
+    }
+
+    private fun hide(app: LaunchableApp) {
+        hiddenApps.hide(app.componentKey)
+        showChangedApps(visibleApps(requireContext()))
+        ShortMessage.show(requireContext(), getString(R.string.app_hidden, app.label), isLong = true)
     }
 
     private fun focusedApp(): LaunchableApp? {
@@ -232,6 +277,7 @@ class AppDrawerFragment : Fragment(R.layout.fragment_app_drawer), AppDrawerAdapt
         }
         row(R.string.app_menu_icon) { openIconPicker(app) }
         row(R.string.app_menu_info) { openForApp(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app) }
+        row(R.string.app_menu_hide) { hide(app) }
         if (AppLauncher.canUninstall(requireContext(), app)) {
             row(R.string.app_menu_uninstall) { openForApp(Intent.ACTION_DELETE, app) }
         }

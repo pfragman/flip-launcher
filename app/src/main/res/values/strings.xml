@@ -109,7 +109,13 @@
     <string name="modifier_key_options">Options</string>
     <string name="app_menu_icon">Change icon</string>
     <string name="app_menu_info">App info</string>
+    <string name="app_menu_hide">Hide</string>
     <string name="app_menu_uninstall">Uninstall</string>
+    <string name="app_hidden">%1$s is hidden. Press View to bring it back.</string>
+    <string name="hidden_apps_title">Hidden apps</string>
+    <string name="hidden_apps_message">Press Center on an app to show it in the list again.</string>
+    <string name="hidden_apps_none">None</string>
+    <string name="hidden_apps_empty">No app is hidden. To hide one, press Options on it.</string>
     <string name="favorites_empty_cell">Empty, choose an app</string>
     <string name="icon_picker_default">Use the default icon</string>
     <string name="icon_picker_loading">Loading icons…</string>

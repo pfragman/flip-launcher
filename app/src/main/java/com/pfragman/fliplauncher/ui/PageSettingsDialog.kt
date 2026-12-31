@@ -17,6 +17,9 @@ class PageSettingsDialog(
 
     class Switch(title: String, val isOn: () -> Boolean, val onToggle: () -> Unit) : Entry(title)
 
+    /** Opens a window of its own on Center; that window calls the function it is given when it has closed. */
+    class Link(title: String, val value: () -> String, val onOpen: (onClosed: () -> Unit) -> Unit) : Entry(title)
+
     private val rows = ArrayList<SettingsItemView>()
 
     fun show() {
@@ -34,6 +37,7 @@ class PageSettingsDialog(
             row.setOnStep { direction -> change { entry.onStep(direction) } }
         }
         is Switch -> window.addRow(entry.title) { change(entry.onToggle) }
+        is Link -> window.addRow(entry.title) { entry.onOpen(::render) }
     }
 
     private fun change(action: () -> Unit) {
@@ -46,6 +50,7 @@ class PageSettingsDialog(
         when (val entry = entries[index]) {
             is Stepped -> row.setValue(entry.value())
             is Switch -> row.setChecked(entry.isOn())
+            is Link -> row.setValue(entry.value())
         }
     }
 }
